@@ -2,15 +2,21 @@
   "provider": "elevenlabs",
   "connection": "ElevenLabs connector in Claude (verified 2026-12-12, Starter plan, 40,000 credits/month)",
   "ezutachan": {
-    "status": "NOT CHOSEN - waiting for Maki to pick from samples",
-    "shortlist": [
-      {"name": "Liam - Energetic, Social Media Creator", "voice_id": "TX3LPaxmHKxFdv7VOQHJ"},
-      {"name": "Luke - Upbeat Gaming Commentator", "voice_id": "XwoZPZxbynR76suxXMHd"},
-      {"name": "Alex Carter - Storytelling Voice", "voice_id": "FeoalHspEHYuGOOVka3I"},
-      {"name": "Sebastian", "voice_id": "CPs397O3uFoJBBgEwAcs"}
-    ],
-    "model_id": "eleven_v3",
-    "settings": {}
+    "status": "APPROVED by Maki 2026-12-12",
+    "name": "Luke - Upbeat Gaming Commentator",
+    "voice_id": "XwoZPZxbynR76suxXMHd",
+    "model_id": "eleven_v4",
+    "generations_per_line": 1,
+    "style": "young American, upbeat, casual storyteller; not announcer-like",
+    "settings": {},
+    "cost_note": "eleven_v4 = 0.5 credits per character; word timestamps come back free with each generation"
   },
-  "supporting": {}
+  "supporting": {
+    "friend_benchmark": {
+      "name": "Jessica - Playful, Bright, Warm",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "model_id": "eleven_v4",
+      "used_for": "benchmark friend (cast: mia)"
+    }
+  }
 }
