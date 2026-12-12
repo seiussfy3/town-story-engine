@@ -1,0 +1,283 @@
+{
+ "fps": 30,
+ "face_style": "classic",
+ "caption_style": "group",
+ "cast": {
+  "ezutachan": "ezutachan",
+  "mia": "mia"
+ },
+ "beats": [
+  {
+   "text": "In this town, everyone gets a letter that tells them what happens tomorrow.",
+   "set": "driveway",
+   "place": {
+    "ezutachan": [
+     -5,
+     -4,
+     -60
+    ],
+    "mia": [
+     -1.5,
+     6.0,
+     -30
+    ]
+   },
+   "props": [
+    {
+     "prop": "mailbox",
+     "pos": [
+      9.8,
+      6.8,
+      0
+     ],
+     "yaw": -90
+    }
+   ],
+   "do": [
+    {
+     "who": "ezutachan",
+     "do": "run",
+     "to": [
+      8.0,
+      8.4
+     ],
+     "at": 0
+    },
+    {
+     "who": "mia",
+     "do": "hold",
+     "item": "letter",
+     "at": 0
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "face": "happy",
+     "at": "w4"
+    },
+    {
+     "who": "ezutachan",
+     "do": "hold",
+     "item": "envelope",
+     "at": "w7"
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "happy",
+     "at": "w7"
+    },
+    {
+     "who": "ezutachan",
+     "do": "sfx",
+     "name": "cloth",
+     "gain": 0.6,
+     "at": "w7"
+    },
+    {
+     "who": "mia",
+     "do": "walk",
+     "to": [
+      1.0,
+      8.6
+     ],
+     "at": "w8"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "ezutachan",
+     "size": "wide",
+     "height": "chest",
+     "az": 15,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.35
+    },
+    {
+     "at": "w4",
+     "on": [
+      "ezutachan",
+      "prop:mailbox"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": -20,
+     "world_az": true
+    }
+   ],
+   "life": [
+    2,
+    0
+   ]
+  },
+  {
+   "text": "Mine says I'm finding twenty bucks! What's yours say?",
+   "set": "driveway",
+   "place": {
+    "ezutachan": [
+     5.6,
+     8.6,
+     65
+    ],
+    "mia": [
+     0.6,
+     8.6,
+     -55
+    ]
+   },
+   "props": [
+    {
+     "prop": "mailbox",
+     "pos": [
+      9.8,
+      6.8,
+      0
+     ],
+     "yaw": -90
+    }
+   ],
+   "do": [
+    {
+     "who": "mia",
+     "do": "hold",
+     "item": "letter",
+     "at": 0
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "mia",
+     "do": "hop",
+     "at": "w5"
+    },
+    {
+     "who": "ezutachan",
+     "do": "hold",
+     "item": "envelope",
+     "at": 0,
+     "arm": "down"
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "mia",
+     "size": "medium",
+     "height": "chest",
+     "az": -30
+    },
+    {
+     "at": "w6",
+     "on": [
+      "ezutachan",
+      "mia"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true
+    }
+   ],
+   "life": [
+    1,
+    0
+   ]
+  },
+  {
+   "text": "It's... completely blank.",
+   "set": "driveway",
+   "place": {
+    "ezutachan": [
+     5.6,
+     8.6,
+     50
+    ],
+    "mia": [
+     0.6,
+     8.6,
+     -55
+    ]
+   },
+   "props": [
+    {
+     "prop": "mailbox",
+     "pos": [
+      9.8,
+      6.8,
+      0
+     ],
+     "yaw": -90
+    }
+   ],
+   "do": [
+    {
+     "who": "ezutachan",
+     "do": "hold",
+     "item": "letter_blank",
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "shock",
+     "at": "w1"
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "face": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "ezutachan",
+     "do": "sfx",
+     "name": "hit_soft",
+     "gain": 0.7,
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "ezutachan",
+     "size": "close",
+     "height": "chest",
+     "az": 25,
+     "world_az": true
+    },
+    {
+     "at": "w1",
+     "on": "ezutachan",
+     "size": "medium",
+     "height": "chest",
+     "az": 45,
+     "world_az": true,
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  }
+ ]
+}

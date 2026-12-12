@@ -130,7 +130,7 @@ HELD = {}
 BELLY = {}
 
 
-def _hand_item(kind, arm):
+def _hand_item(kind, arm, down=False):
     import bmesh  # noqa
     def bx(name, size, loc, color, emit=0.0):
         me = bpy.data.meshes.new(name)
@@ -149,7 +149,7 @@ def _hand_item(kind, arm):
         import proplib
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
         import propinfo
-        loc, rot = propinfo.grip(kind)
+        loc, rot = propinfo.grip_down(kind) if down else propinfo.grip(kind)
         root = proplib.build(kind, parent=arm)
         root.location = loc
         root.rotation_euler = tuple(math.radians(a) for a in rot)
@@ -168,8 +168,8 @@ for aname, items in (data.get("held") or {}).items():
     arm = rigs[aname]["parts"].get("Right Arm")
     if arm is None:
         continue
-    for kind, t0, t1 in items:
-        HELD.setdefault(aname, []).append((_hand_item(kind, arm), t0, t1))
+    for kind, t0, t1, *mode in items:
+        HELD.setdefault(aname, []).append((_hand_item(kind, arm, down="down" in mode), t0, t1))
 
 for aname, rig in rigs.items():
     if any("girth" in fr["actors"].get(aname, {}) for fr in frames[:: max(1, len(frames) // 40)] + frames[-1:]):

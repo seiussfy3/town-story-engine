@@ -995,6 +995,39 @@
     "verb:run",
     "prop:finish_ribbon"
    ]
+  },
+  {
+   "words": [
+    "letter",
+    "letters",
+    "envelope"
+   ],
+   "need": [
+    "held:letter",
+    "held:letter_blank",
+    "held:envelope",
+    "prop:letter",
+    "prop:letter_blank",
+    "prop:envelope",
+    "prop:mailbox"
+   ]
+  },
+  {
+   "words": [
+    "mailbox"
+   ],
+   "need": [
+    "prop:mailbox"
+   ]
+  },
+  {
+   "words": [
+    "blank"
+   ],
+   "need": [
+    "held:letter_blank",
+    "prop:letter_blank"
+   ]
   }
  ]
 }

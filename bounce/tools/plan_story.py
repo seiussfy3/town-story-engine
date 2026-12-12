@@ -432,10 +432,15 @@ def sink_to(a, t, depth, dur=0.35):
         girth_to(a, t, depth / GIRTH_AT, dur)            # heavier = bigger belly (and back when lifted)
 
 
-def hold_item(a, item, t0, t1):
+def hold_item(a, item, t0, t1, down=False):
     if not hasattr(a, "held"):
         a.held = []
-    a.held.append([item, round(t0, 3), round(t1, 3)])
+    a.held.append([item, round(t0, 3), round(t1, 3)] + (["down"] if down else []))
+
+
+def _tool_hold_at(a, t):
+    """True while `a` holds a prop up in the classic tool grip (right arm forward)."""
+    return any(t0 - 1e-6 <= t <= t1 + 1e-6 for (t0, t1) in getattr(a, "tool_holds", []))
 
 
 def _depth_at(a, t):
@@ -483,6 +488,11 @@ def build_beat(plan, i):
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
     busy, falls, walkers, reactions = set(), [], [], []
+    for d in b.get("do", []):                        # tool holds first, so a hop listed before its hold keeps it
+        if d.get("do") == "hold" and d.get("item", "phone") not in ("phone", "camera") and d.get("arm") != "down":
+            a = actors[d["who"]]
+            a.tool_holds = getattr(a, "tool_holds", []) + [(at(d.get("at", 0.0)),
+                                                            at(d["until"]) if "until" in d else dur)]
     for d in b.get("do", []):
         verb = d["do"]
         t = at(d.get("at", 0.0))
@@ -536,7 +546,14 @@ def build_beat(plan, i):
         elif verb == "jump":
             J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), height=d.get("height"), scene=S)
         elif verb == "hop":
-            J.hop(a, t, scene=S)
+            grip = _tool_hold_at(a, t)
+            t_land = J.hop(a, t, scene=S)
+            if grip:                                 # holding a prop up: the right arm keeps its grip through the hop
+                for c, v in (("rarm.swing", 88.0), ("rarm.raise", -4.0)):
+                    ch = a.ch[c]
+                    ch.keys = [k for k in ch.keys if not (t - 1.0 / FPS - 1e-6 <= k[0] <= t_land + 1e-6)]
+                    ch.key(t - 1.0 / FPS, v)
+                    ch.key(t_land, v)
         elif verb == "pose":
             A.pose(a, t, d["pose"], face=d.get("face"))
             reactions.append((t, a))
@@ -590,7 +607,7 @@ def build_beat(plan, i):
         elif verb == "hold":                         # {"item": any propinfo.HAND item, "until", "arm": "down"}
             t_end = at(d["until"]) if "until" in d else dur
             item = d.get("item", "phone")
-            hold_item(a, item, t, t_end)
+            hold_item(a, item, t, t_end, down=d.get("arm") == "down" and item not in ("phone", "camera"))
             if item not in ("phone", "camera") and d.get("arm") != "down":   # classic Roblox tool hold
                 A.pose(a, t, {"rarm.swing": 88, "rarm.raise": -4}, face=d.get("face"))
                 if t_end < dur - 0.2:

@@ -160,7 +160,7 @@ bevelled, Roblox-style) and `core/propinfo.py` (sizes, which can be held, furnit
 - Place: `"props": [{"prop": "cookie_jar", "on": "dining_table", "x": 2}]` (sits on the table top) or
   `{"prop": "lamp_broken", "name": "lamp", "pos": [x, y, z], "yaw": 25}`. `name` is the word the line uses.
 - Hold: `{"who": "leo", "do": "hold", "item": "controller", "at": "w2", "until": "w9"}` puts it in the right hand
-  with the classic Roblox tool hold (arm out front). `"arm": "down"` keeps the arm at the side.
+  with the classic Roblox tool hold (arm out front). `"arm": "down"` carries it at the side (it hangs from the fist; use it when a raised item would cover a face or another held item). A `hop` while holding keeps the item up.
 - Frame it: a shot `"on": ["leo", "prop:controller"]` or `"on": "prop:night-lights"`. `check` fails a prop the line
   names that is never clearly in frame (PROP).
 - Have: controller, mug, knife, soda, toothbrush, ticket, remote, cookie, pizza_slice, homework, tray (hand);
