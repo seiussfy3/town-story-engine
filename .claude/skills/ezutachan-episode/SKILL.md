@@ -22,7 +22,7 @@ them, or the voice provider, without Maki saying so.
 - Use Maki's words exactly. No added lines, no calls to action.
 - Split into lines in `ezutachan/episodes/Ezutachan_Episode_NNN/lines.json` (same format as
   `ezutachan/benchmark/lines.json`): `id`, `speaker`, `kind` (`narration` | `dialogue` | `thought`), `text`,
-  `voice_id`, `file`, `words`, `duration`. Narration is Ezutachan's voice and never moves a mouth; only `dialogue`
+  `voice_id`, `file`, `words`, `duration`, plus top-level `credits_used` (from the account after generating). Narration is Ezutachan's voice and never moves a mouth; only `dialogue`
   lines get lip sync.
 - Supporting voices: reuse the one in `voice-registry.json` for that character; for a new character pick one from
   the ElevenLabs voice list and add it to the registry.

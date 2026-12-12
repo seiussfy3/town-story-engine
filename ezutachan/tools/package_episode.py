@@ -160,9 +160,10 @@ def main():
 
     chk = run([sys.executable, os.path.join(ROOT, "make_video.py"), "check", os.path.basename(clip)], cwd=ROOT)
     chk_tail = [ln for ln in chk.stdout.strip().splitlines() if ln.strip()][-12:]
-    chars = None
+    chars, used = None, None
     if a.lines and os.path.isfile(a.lines):
         L = json.load(open(a.lines))
+        used = L.get("credits_used") if isinstance(L, dict) else None     # what the account actually spent
         L = L.get("lines", L) if isinstance(L, dict) else L
         chars = sum(len(x.get("text", "")) for x in L)
 
@@ -189,10 +190,12 @@ def main():
         f.write("## Voice lines\n\n")
         for ln in lines:
             f.write("- %.2f-%.2f s  %s (%s): %s\n" % (ln["t0"], ln["t1"], ln["speaker"], ln["kind"], ln["text"]))
-        if chars is not None:
+        if used is not None:
+            f.write("\nElevenLabs: %s credits spent (from the account), %d characters of script.\n" % (used, chars))
+        elif chars is not None:
             f.write("\nElevenLabs: %d characters, about %d credits for one take of every line "
-                    "(estimate at %.1f credits per character).\n" % (chars, round(chars * CREDITS_PER_CHAR),
-                                                                    CREDITS_PER_CHAR))
+                    "(estimate at %.1f credits per character; voice tags add a little).\n"
+                    % (chars, round(chars * CREDITS_PER_CHAR), CREDITS_PER_CHAR))
         f.write("\n## Files\n\n")
         for fn in sorted(os.listdir(out)):
             f.write("- %s\n" % fn)

@@ -116,6 +116,8 @@ def frames_of(t0, t1):
 def _at(b, v, T0):
     """'wN[+-x]' or seconds-from-beat-start -> segment-local seconds."""
     if isinstance(v, (int, float)):
+        if v == 0:                                   # "at": 0 = the beat's first frame (faces, holds show on it)
+            return 0.0
         return max(0.0, b["_t0"] - T0 + v)
     m = re.match(r"w(\d+)\s*([+-]\s*[\d.]+)?$", str(v).strip())
     if not m:
@@ -609,7 +611,12 @@ def build_beat(plan, i):
             item = d.get("item", "phone")
             hold_item(a, item, t, t_end, down=d.get("arm") == "down" and item not in ("phone", "camera"))
             if item not in ("phone", "camera") and d.get("arm") != "down":   # classic Roblox tool hold
-                A.pose(a, t, {"rarm.swing": 88, "rarm.raise": -4}, face=d.get("face"))
+                if t < 1.5 / FPS:                    # held since before the cut: the arm is already up on frame 1
+                    a.key(0.0, {"rarm.swing": 88, "rarm.raise": -4})
+                    if d.get("face"):
+                        a.face(t, d["face"])
+                else:
+                    A.pose(a, t, {"rarm.swing": 88, "rarm.raise": -4}, face=d.get("face"))
                 if t_end < dur - 0.2:
                     A.pose(a, t_end, {"rarm.swing": 0, "rarm.raise": 0})
         elif verb == "selfie":                       # arm up, flash, click, sinks a notch
