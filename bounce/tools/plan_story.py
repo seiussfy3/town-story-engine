@@ -455,6 +455,8 @@ def build_beat(plan, i):
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
+    if plan.p.get("face_style"):
+        S.face_style = plan.p["face_style"]
     if b.get("look"):
         S.look = b["look"]
     cast = plan.p["cast"]
@@ -896,7 +898,89 @@ def build_beat(plan, i):
                 C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
     else:
         _auto_shots(S, i, group, falls, walkers, reactions, dur)
+    _lipsync(plan, S, actors, T0, dur)
     return S
+
+
+# ------------------------------------------------------------------ lip sync (dialogue lines only)
+
+def _lip_env(plan):
+    """Loudness of audio/vo.wav in 10 ms steps (None when there is no voice yet)."""
+    if not hasattr(plan, "_env"):
+        plan._env = None
+        p = os.path.join(plan.clip, "audio", "vo.wav")
+        if os.path.exists(p):
+            import wave
+            import numpy as np
+            w = wave.open(p)
+            sr, ch = w.getframerate(), w.getnchannels()
+            a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+            w.close()
+            if ch > 1:
+                a = a.reshape(-1, ch).mean(1)
+            hop = sr // 100
+            m = len(a) // hop
+            plan._env = np.sqrt((a[:m * hop].reshape(m, hop) ** 2).mean(1))
+    return plan._env
+
+
+def _lipsync(plan, S, actors, T0, dur):
+    """Mouth shapes for whoever speaks a dialogue line (timings.json "lines", made by
+    ezutachan/tools/dialogue_track.py). Narration and thoughts never move a mouth. The mouth follows the real
+    voice loudness (closed in pauses), with an "o" shape on o/u/w sounds and closed lips on m/b/p; the eyes and
+    brows stay those of the current expression (faces "<expr>__m1|m2|m3")."""
+    tm = plan.tm or {}
+    lines = tm.get("lines") or []
+    if not lines:
+        return
+    import numpy as np
+    words, times = tm["words"], tm["times"]
+    env = _lip_env(plan)
+    step = 1.0 / 12.0                                    # at most 12 mouth changes a second
+    for ln in lines:
+        if ln.get("kind") != "dialogue" or ln.get("speaker") not in actors:
+            continue
+        if ln["t1"] <= T0 or ln["t0"] >= T0 + dur:
+            continue
+        a = actors[ln["speaker"]]
+        base_keys = list(a.face_keys)
+
+        def base_at(t):
+            cur = ""
+            for tt, n in base_keys:
+                if tt <= t:
+                    cur = n or ""
+            return cur
+
+        def mouth_face(t, m):
+            b = base_at(t)
+            return (b or "neutral") + "__" + m if m else (b or "neutral")
+
+        peak = 1.0
+        if env is not None:
+            seg = env[int(ln["t0"] * 100): int(ln["t1"] * 100) + 1]
+            peak = float(np.percentile(seg, 95)) if len(seg) else 1.0
+            peak = peak or 1.0
+        for wi in range(ln["w0"], ln["w1"]):
+            ws, we = times[wi]
+            word = _norm(words[wi]) or "a"
+            t = ws
+            while t < we - 0.03:
+                tl = t - T0
+                if 0 <= tl < dur:
+                    lvl = float(env[int(t * 100): int((t + step) * 100) + 1].mean()) / peak if env is not None else 0.6
+                    ch = word[min(len(word) - 1, int((t - ws) / max(we - ws, 1e-3) * len(word)))]
+                    if lvl < 0.18 or ch in "mbp":
+                        m = None
+                    elif ch in "ouw":
+                        m = "m3"
+                    else:
+                        m = "m2" if lvl > 0.55 else "m1"
+                    a.face(round(tl, 4), mouth_face(tl, m))
+                t += step
+            tl = we - T0
+            if 0 <= tl < dur:
+                a.face(round(tl, 4) + 1e-4, mouth_face(tl, None))
 
 
 def _blocked(S, t, others, samples=(0.05, 0.5)):
@@ -965,7 +1049,9 @@ def _auto_shots(S, i, group, falls, walkers, reactions, dur):
 # ------------------------------------------------------------------ module interface for story_render / run.py
 
 def load(clip):
+    global FPS
     plan = Plan(clip)
+    FPS = int(plan.p.get("fps", FPS))                 # plan.json "fps": 30 for Ezutachan videos (default 24)
     segs = plan.segments()
 
     def build(index=None):

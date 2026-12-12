@@ -115,8 +115,17 @@ for k, w in enumerate(words):
     text = w.strip('".,!?;:¿¡').lower()
     if text:
         caps.append([t0, t1, text, "word"])
-data = dict(fps=FPS, captions=caps, effects=[])
-post.captions(fdir, data)
+plan_p = os.path.join(clip, "plan.json")
+cap_style = json.load(open(plan_p, encoding="utf8")).get("caption_style", "word") if os.path.exists(plan_p) else "word"
+if cap_style == "group":                       # Ezutachan default: 2-4 words, yellow active word, + SRT file
+    breaks = [ln["w0"] for ln in tm.get("lines", [])]
+    groups = post.group_captions(words, times, tm["duration"], breaks)
+    json.dump(groups, open(os.path.join(clip, "caption_groups.json"), "w"), indent=1)
+    post.group_burn(fdir, groups, FPS)
+    post.write_srt(groups, os.path.join(clip, "out.srt"))
+else:
+    data = dict(fps=FPS, captions=caps, effects=[])
+    post.captions(fdir, data)
 
 # ------------------------------------------------------------------ 4. audio + encode
 subprocess.run([sys.executable, os.path.join(ROOT, "audio_tools", "mix.py"), "%.3f" % tm["duration"]], cwd=clip,
