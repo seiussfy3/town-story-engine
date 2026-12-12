@@ -1,0 +1,14 @@
+{
+  "status": "draft until benchmark approval",
+  "font": "Montserrat ExtraBold (assets/fonts/Montserrat-800.ttf, OFL)",
+  "engine_default_font": "Fredoka Bold",
+  "color": "#FFFFFF",
+  "highlight_color": "#FFD400",
+  "outline": "thick black",
+  "shadow": "soft black",
+  "words_per_group": "1 (matches Maki's style reference video); 2-5 word mode available if preferred",
+  "position": "centre, about 61% down the screen, inside 9:16 safe area",
+  "animation": "small pop-in",
+  "timing_source": "ElevenLabs word timestamps, else forced alignment",
+  "export_srt": true
+}

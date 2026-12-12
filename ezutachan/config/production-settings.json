@@ -1,0 +1,13 @@
+{
+  "brand": "Ezutachan",
+  "formats": ["In this town...", "In this world..."],
+  "platforms": ["YouTube Shorts", "TikTok", "Facebook Reels", "Instagram Reels"],
+  "engine": "town-story-engine (Blender 3D, R6 blocky rigs) - see ezutachan/README.md",
+  "default_duration_s": [45, 60],
+  "max_duration_s": 90,
+  "script_only_message_means": "full video production",
+  "user_script_rule": "use the user's words exactly; no added lines, no calls to action",
+  "episode_naming": "Ezutachan_Episode_{NNN}",
+  "benchmark_status": "not started",
+  "approved": false
+}

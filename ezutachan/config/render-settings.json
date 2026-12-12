@@ -1,0 +1,13 @@
+{
+  "resolution": "1080x1920",
+  "fps": 30,
+  "container": "mp4",
+  "video_codec": "h264",
+  "pixel_format": "yuv420p",
+  "audio_codec": "aac",
+  "audio_sample_rate": 48000,
+  "preview": {"res": "540x960", "samples": 8},
+  "final": {"res": "1080x1920", "samples": 24, "quality": "final"},
+  "blender_min_version": "5.0",
+  "where_to_render": "previews: cloud (CPU, slow but works); finals: Maki's computer (GPU) - pending decision"
+}

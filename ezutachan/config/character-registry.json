@@ -1,0 +1,12 @@
+{
+  "ezutachan": {
+    "status": "design proposed, model not built yet",
+    "role": "main character, Maki's brand avatar",
+    "official_design": "black zip-up hoodie with white drawstrings, white T-shirt, dark blue loose jeans, white sneakers, messy dark-brown side-swept hair, light peach skin, classic R6 blocky body, simple black eyes",
+    "references": "assets/references/ezutachan/ - files ending -2, -4, -6, -8, -10, -12 show the official hoodie design",
+    "rejected_variant": "navy collared jacket in files ending -1, -3, -5, -7, -9, -11 (note: the expressions sheet -5 is in this group; use it for face expressions only)",
+    "model": "assets/avatars_classic/ezutachan/ (to be built)",
+    "voice": "see voice-registry.json"
+  },
+  "supporting": "33 ready characters in assets/avatars_classic (see assets/cast_lineup.jpg); recurring ones get added here with their voice"
+}

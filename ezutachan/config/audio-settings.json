@@ -1,0 +1,16 @@
+{
+  "official_music": {
+    "file": "assets/audio/background-music/ezutachan_theme.mp3",
+    "source": "/mnt/project-files/In this town roblox background music.mp3",
+    "duration_s": 182.47,
+    "format": "mp3 320 kbps 44.1 kHz stereo",
+    "verified_readable": true,
+    "rights": "UNCONFIRMED - Maki to confirm they may use it on monetized Shorts",
+    "do_not_change_pitch_or_speed": true
+  },
+  "music_db_under_voice": 22,
+  "ducking": true,
+  "target_lufs": -14,
+  "true_peak_db": -1,
+  "note": "the engine's audio_tools/mix.py already ducks music and masters to -14 LUFS / -1 dBTP"
+}

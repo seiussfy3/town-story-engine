@@ -11,3 +11,9 @@ cast_lineup.png
 
 # your own recording notes
 FILMING_NOTES.md
+
+# Ezutachan private brand assets (kept in the project folder, not in this public repo)
+ezutachan/assets/references/
+ezutachan/assets/audio/
+ezutachan/episodes/*/
+!ezutachan/episodes/.keep
