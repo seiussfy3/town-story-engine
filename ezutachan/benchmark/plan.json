@@ -17,9 +17,9 @@
      -60
     ],
     "mia": [
-     -1.5,
-     6.0,
-     -30
+     -6.5,
+     7.5,
+     -60
     ]
    },
    "props": [
@@ -78,7 +78,7 @@
      "who": "mia",
      "do": "walk",
      "to": [
-      1.0,
+      0.6,
       8.6
      ],
      "at": "w8"
@@ -88,9 +88,9 @@
     {
      "at": 0,
      "on": "ezutachan",
-     "size": "wide",
+     "size": "medium",
      "height": "chest",
-     "az": 15,
+     "az": -30,
      "world_az": true,
      "follow": true,
      "move": "push",
