@@ -1,11 +1,13 @@
 {
   "ezutachan": {
-    "status": "design APPROVED by Maki 2026-12-12 (A: black hoodie); 3D model being built",
+    "status": "design APPROVED by Maki 2026-12-12 (A: black hoodie); 3D model BUILT 2026-12-13 on Maki's PC",
+    "hair": {"catalog_id": 13379434904, "name": "Brown Fringed Hair", "backup_id": 6323945641},
+    "skin": "#F5CDB0",
     "role": "main character, Maki's brand avatar",
     "official_design": "black zip-up hoodie with white drawstrings, white T-shirt, dark blue loose jeans, white sneakers, messy dark-brown side-swept hair, light peach skin, classic R6 blocky body, simple black eyes",
     "references": "assets/references/ezutachan/ - files ending -2, -4, -6, -8, -10, -12 show the official hoodie design",
     "rejected_variant": "navy collared jacket in files ending -1, -3, -5, -7, -9, -11 (note: the expressions sheet -5 is in this group; use it for face expressions only)",
-    "model": "assets/avatars_classic/ezutachan/ (to be built)",
+    "model": "assets/avatars_classic/ezutachan/ (recipe avatars_classic/ezutachan.json; pictures in ezutachan/characters/ezutachan/)",
     "voice": "see voice-registry.json"
   },
   "supporting": "33 ready characters in assets/avatars_classic (see assets/cast_lineup.jpg); recurring ones get added here with their voice"

@@ -1,6 +1,6 @@
 # Ezutachan setup status
 
-Last updated: 2026-12-12 (readiness check, Phase 1)
+Last updated: 2026-12-13 (Maki's computer set up, Ezutachan built)
 
 ## Verified working (in the Claude cloud machine)
 
@@ -18,6 +18,22 @@ Last updated: 2026-12-12 (readiness check, Phase 1)
 | Engine fonts | OK | Fredoka, Montserrat 800/900 (OFL) |
 | Characters | 33 ready-made | `assets/cast_lineup.jpg` |
 
+## Maki's computer (checked 2026-12-13)
+
+| item | result |
+|---|---|
+| Machine | Windows 10 Pro 19045, AMD Ryzen 5 2500U (4 cores / 8 threads), 14.9 GB RAM, C: 178 GB free |
+| Graphics | AMD Radeon Vega 8 (built-in, 1 GB shared) + Radeon 530 (2 GB). No NVIDIA card. |
+| Installed | Git 2.52, Python 3.12.10 (all users, packages in Program Files), FFmpeg 8.0.1, Blender 5.1.2 (same as the cloud) |
+| `setup_check.py` | ALL READY; Roblox Player + Studio installed; ROBLOX_API_KEY in keys.env works |
+| Character building | works (Ezutachan built here) |
+| EEVEE (the video renderer) | **crashes** in the AMD OpenGL driver (atio6axx.dll), even on an empty scene. Vulkan refused: drivers too old. |
+| Cycles on the CPU | works (turnaround: 4 views in about 5.5 min) |
+
+So this PC cannot draw videos yet. Fix options: update the AMD graphics driver, or set Blender to the
+"Power saving" GPU in Windows graphics settings, then re-test; otherwise render in the cloud.
+Note: Claude's desktop app redirects files written into AppData; install tools system-wide or under Downloads.
+
 ## Not available / limits
 
 | item | status |
@@ -26,7 +42,7 @@ Last updated: 2026-12-12 (readiness check, Phase 1)
 | ElevenLabs direct API from code | not tested; the connector works, so voices are made through it |
 | Free Microsoft voice (edge) | blocked by the cloud network; not needed (ElevenLabs is the official voice) |
 | Lip sync | not in the engine yet - to build |
-| Ezutachan 3D character | not built yet - waiting on design approval |
+| Ezutachan 3D character | BUILT 2026-12-13 (hair: Brown Fringed Hair 13379434904), see characters/ezutachan/ |
 
 ## Waiting on Maki
 
@@ -35,7 +51,8 @@ Last updated: 2026-12-12 (readiness check, Phase 1)
 3. Monthly ElevenLabs spending limit.
 4. Where final videos render: your computer (GPU, fast) or the cloud (slow).
 5. Confirm you have the rights to use the background music on monetized videos.
-6. Optional: a free Roblox API key in keys.env (lets the character use real catalog hair).
+6. ~~Optional: a free Roblox API key in keys.env~~ done 2026-12-13 (in keys.env on Maki's PC, not in git).
+7. Fix or decide local video rendering (EEVEE crashes on this PC's AMD driver, see above).
 
 ## Decisions made
 
