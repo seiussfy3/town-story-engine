@@ -1,6 +1,6 @@
 # Ezutachan setup status
 
-Last updated: 2026-12-12 (readiness check, Phase 1)
+Last updated: 2026-12-12 (Phase 1 done; benchmark in progress)
 
 ## Verified working (in the Claude cloud machine)
 
@@ -25,19 +25,22 @@ Last updated: 2026-12-12 (readiness check, Phase 1)
 | GPU | none in the cloud machine (4 CPUs, 15 GB RAM, 60 GB disk). Full 1080x1920 renders here would take many hours per episode. |
 | ElevenLabs direct API from code | not tested; the connector works, so voices are made through it |
 | Free Microsoft voice (edge) | blocked by the cloud network; not needed (ElevenLabs is the official voice) |
-| Lip sync | not in the engine yet - to build |
-| Ezutachan 3D character | not built yet - waiting on design approval |
+| Lip sync | built: dialogue lines move the speaker's mouth from the real voice; narration keeps mouths still |
+| Ezutachan 3D character | design A approved; being built on Maki's computer (needs the local Roblox install) |
 
 ## Waiting on Maki
 
-1. Approve the official design: black hoodie (recommended) or navy jacket.
-2. Pick Ezutachan's ElevenLabs voice from samples.
-3. Monthly ElevenLabs spending limit.
-4. Where final videos render: your computer (GPU, fast) or the cloud (slow).
-5. Confirm you have the rights to use the background music on monetized videos.
-6. Optional: a free Roblox API key in keys.env (lets the character use real catalog hair).
+1. Approve Ezutachan's turnaround picture (once it is built on your computer).
+2. Approve the benchmark clip; then the settings are locked.
+3. Confirm you have the rights to use the background music on monetized videos.
+4. For new cloud sessions, pick the "Ezutachan studio" environment (it can download ElevenLabs audio).
 
 ## Decisions made
+
+- 2026-12-12 Maki: look A (black zip hoodie), voice Luke, ElevenLabs limit 40,000 credits/month (only what each
+  video needs), finals and character building on Maki's computer, repo stays public (fork), Roblox key in keys.env.
+- Engine additions: Ezutachan face set + lip sync, 2-4 word captions (white, black outline, yellow active word,
+  Montserrat ExtraBold) + SRT, 30 fps, voice track joiner, episode packager with measured report.
 
 - Official clothing proposal: black zip-up hoodie (6 of 12 sheets + the written brief agree).
 - Architecture: Blender engine + ElevenLabs + engine post-production. Remotion and Three.js not needed for now.
