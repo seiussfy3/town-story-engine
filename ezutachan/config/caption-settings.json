@@ -6,9 +6,9 @@
   "highlight_color": "#FFD400",
   "outline": "thick black",
   "shadow": "soft black",
-  "words_per_group": "1 (matches Maki's style reference video); 2-5 word mode available if preferred",
-  "position": "centre, about 61% down the screen, inside 9:16 safe area",
+  "words_per_group": "2-4 words per caption (max 18 letters), break at sentence ends, pauses and speaker changes; caption_style 'group' in plan.json",
+  "position": "centre, two lines max, baseline about 70% down the screen (bounce/tools/post.py GROUP base=0.70): below faces and held props, above the platform UI at the bottom",
   "animation": "small pop-in",
-  "timing_source": "ElevenLabs word timestamps, else forced alignment",
+  "timing_source": "word times from forced alignment of the ElevenLabs audio (ezutachan/tools/align_lines.py, free, offline); ElevenLabs TTS via the connector gives no word times",
   "export_srt": true
 }

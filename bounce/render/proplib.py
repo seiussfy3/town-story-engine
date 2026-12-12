@@ -567,19 +567,20 @@ def map_paper(k):
 
 
 def letter(k):
-    """Tomorrow's letter, written: a white sheet held up in the fist (face toward +y), with lines of writing."""
-    k.box((1.25, 0.03, 1.6), (0, 0, 0.8), "#fbfaf5", rough=0.85, bevel=0.0)
-    k.box((0.8, 0.035, 0.09), (-0.12, 0.002, 1.42), "#1e3a8a", bevel=0.0)          # title line
+    """Tomorrow's letter, written: a white sheet held up in the fist (face toward +y), with lines of writing.
+    1.0 x 1.28 studs (was 1.25 x 1.6: too big next to an R6 head, it hid the face and the arm in close shots)."""
+    k.box((1.0, 0.03, 1.28), (0, 0, 0.64), "#fbfaf5", rough=0.85, bevel=0.0)
+    k.box((0.64, 0.035, 0.08), (-0.1, 0.002, 1.13), "#1e3a8a", bevel=0.0)          # title line
     for i in range(6):
-        w = 1.0 if i % 3 != 2 else 0.62
-        k.box((w, 0.035, 0.045), (-(1.0 - w) / 2, 0.002, 1.2 - i * 0.16), "#334155", bevel=0.0)
-    k.box((0.3, 0.035, 0.05), (0.32, 0.002, 0.18), "#334155", bevel=0.0)           # signature
+        w = 0.8 if i % 3 != 2 else 0.5
+        k.box((w, 0.035, 0.04), (-(0.8 - w) / 2, 0.002, 0.96 - i * 0.13), "#334155", bevel=0.0)
+    k.box((0.24, 0.035, 0.04), (0.26, 0.002, 0.15), "#334155", bevel=0.0)          # signature
 
 
 def letter_blank(k):
     """The same letter with nothing written on it (the reveal)."""
-    k.box((1.25, 0.03, 1.6), (0, 0, 0.8), "#fbfaf5", rough=0.85, bevel=0.0)
-    k.box((1.25, 0.034, 0.05), (0, 0.001, 1.58), "#e7e2d4", bevel=0.0)              # fold crease
+    k.box((1.0, 0.03, 1.28), (0, 0, 0.64), "#fbfaf5", rough=0.85, bevel=0.0)
+    k.box((1.0, 0.034, 0.04), (0, 0.001, 1.26), "#e7e2d4", bevel=0.0)               # fold crease
 
 
 def envelope(k):

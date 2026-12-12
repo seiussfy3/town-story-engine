@@ -230,7 +230,7 @@ def encode(fdir, mp4, fps):
 # 2-4 words at a time, max 2 lines, UPPERCASE Montserrat ExtraBold, white with a thick black outline and a soft
 # shadow, the word being spoken in yellow, a small pop when a new group appears. Middle-lower screen, kept inside
 # the 9:16 safe area (clear of the right-side buttons and the bottom description).
-GROUP = dict(font=os.path.join(ROOT, "assets", "fonts", "Montserrat-800.ttf"), cap=27.0 / 540, base=0.635,
+GROUP = dict(font=os.path.join(ROOT, "assets", "fonts", "Montserrat-800.ttf"), cap=27.0 / 540, base=0.70,
              pitch=46.0 / 960, stroke=4.6 / 540, wrap=0.78, color=(255, 255, 255), active=(255, 212, 0),
              max_words=4, max_chars=18, pause=0.35, tail=0.2, upper=True)
 

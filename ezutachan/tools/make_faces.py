@@ -148,17 +148,27 @@ EZU_SET = {
 }
 
 
+# Ezutachan's fringe hangs lower than the classic face's eye line, so his eyes, brows and tears sit lower than the
+# classic layout (in 256 units). Checked on close-up renders 2026-12-13: with 0 the fringe hid most of the eyes.
+EZU_EYES_DY = 26
+EZU_MOUTH_DY = 10
+
+
 def ezu_face(expr, mouth_kind=None):
     e, b, m, extra = EZU_SET[expr]
-    im, d = canvas()
+    top, d = canvas()
     eyes(d, e)
     brows(d, b)
-    if mouth_kind:
-        mouth(d, mouth_kind)
-    elif m:
-        mouth(d, m)
     if extra == "tears":
         tears(d)
+    low, d2 = canvas()
+    if mouth_kind:
+        mouth(d2, mouth_kind)
+    elif m:
+        mouth(d2, m)
+    im, _ = canvas()
+    im.alpha_composite(top, (0, EZU_EYES_DY * SS))
+    im.alpha_composite(low, (0, EZU_MOUTH_DY * SS))
     return finish(im)
 
 

@@ -24,8 +24,8 @@ PROPS = {
     "homework":     dict(size=(1.3, 1.7, 0.12), hand=True),
     "phone":        dict(size=(0.55, 0.12, 0.95), hand=True),          # built in blender_render._hand_item
     "camera":       dict(size=(1.0, 0.6, 0.65), hand=True),
-    "letter":       dict(size=(1.25, 0.04, 1.6), hand=True),           # Ezutachan benchmark (2026-12-12)
-    "letter_blank": dict(size=(1.25, 0.04, 1.6), hand=True),
+    "letter":       dict(size=(1.0, 0.04, 1.28), hand=True),           # Ezutachan benchmark (2026-12-12)
+    "letter_blank": dict(size=(1.0, 0.04, 1.28), hand=True),
     "envelope":     dict(size=(1.5, 0.06, 0.95), hand=True),
     # table / floor props
     "lamp":         dict(size=(1.4, 1.4, 3.2)),
@@ -125,8 +125,9 @@ def grip(name):
 
 def grip_down(name):
     """-> (loc, rot_deg) for an item carried at the side ("arm": "down"): it hangs from the fist, flat face forward
-    (arm local +y = forward when the arm hangs, -z = down)."""
-    return (0.0, 0.0, -1.55), (0.0, 180.0, 0.0)
+    (arm local +y = forward when the arm hangs, -z = down). The arm part's origin is its centre, so its fist end is at
+    -1.0: the item's top edge sits just inside the fist (it hung 0.55 below the hand and read as floating)."""
+    return (0.0, 0.0, -0.85), (0.0, 180.0, 0.0)
 
 
 def size(name):
