@@ -17,3 +17,6 @@ ezutachan/assets/references/
 ezutachan/assets/audio/
 ezutachan/episodes/*/
 !ezutachan/episodes/.keep
+
+# benchmark audio (private)
+ezutachan/benchmark/audio/
