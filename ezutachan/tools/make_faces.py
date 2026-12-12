@@ -1,0 +1,208 @@
+"""Make the face pictures used for expressions and lip sync.
+
+    python ezutachan/tools/make_faces.py
+
+1. Ezutachan's own face set (from his reference sheets: solid black oval eyes, short dark-brown brows, simple
+   black mouth lines, a red open mouth when shocked) -> assets/faces_by_avatar/ezutachan/<expression>.png
+2. Lip-sync mouth shapes for every expression, for Ezutachan and for the classic faces everyone else wears:
+   <expression>__m1 (small open), __m2 (wide open), __m3 (round "o").
+   Classic ones -> assets/generated/faces_classic/<expression>__mK.png
+
+All pictures are 512x512 RGBA decals laid out like the classic 256x256 Roblox faces (eyes ~y 57-93, mouth ~y 150-205
+in 256 units), so they sit on the head exactly where the normal face sits.
+"""
+import os
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CLASSIC = os.path.join(ROOT, "assets", "generated", "faces_classic")
+EZU = os.path.join(ROOT, "assets", "faces_by_avatar", "ezutachan")
+SS = 8                 # supersampling: draw on 256*SS, save at 512
+OUTPX = 512
+BLACK = (18, 18, 20, 255)
+BROW = (52, 34, 24, 255)
+RED = (196, 38, 46, 255)
+DARK = (92, 14, 22, 255)
+TONGUE = (232, 110, 120, 255)
+WHITE = (250, 250, 250, 255)
+TEAR = (120, 185, 255, 235)
+
+
+def canvas():
+    im = Image.new("RGBA", (256 * SS, 256 * SS), (0, 0, 0, 0))
+    return im, ImageDraw.Draw(im)
+
+
+def S(*v):
+    return [x * SS for x in v]
+
+
+def finish(im):
+    return im.resize((OUTPX, OUTPX), Image.LANCZOS)
+
+
+# ------------------------------------------------------------------ parts (coordinates in 256 units)
+
+def eyes(d, kind="open", look=0.0):
+    for cx in (105, 151):
+        cx += look
+        if kind == "open":
+            d.ellipse(S(cx - 9.5, 56, cx + 9.5, 94), fill=BLACK)
+        elif kind == "wide":
+            d.ellipse(S(cx - 11, 52, cx + 11, 96), fill=BLACK)
+            d.ellipse(S(cx - 5, 60, cx + 1, 70), fill=WHITE)
+        elif kind == "half":
+            d.chord(S(cx - 9.5, 56, cx + 9.5, 94), 0, 180, fill=BLACK)
+        elif kind == "happy":          # ^ ^
+            d.arc(S(cx - 12, 66, cx + 12, 92), 200, 340, fill=BLACK, width=6 * SS)
+        elif kind == "closed":
+            d.arc(S(cx - 12, 60, cx + 12, 84), 20, 160, fill=BLACK, width=5 * SS)
+
+
+def brows(d, kind="calm"):
+    # (left inner y, left outer y) mirrored for the right brow
+    shapes = {"calm": (44, 44), "up": (36, 38), "angry": (50, 38), "sad": (38, 48), "worried": (36, 46),
+              "focused": (46, 40)}
+    if kind == "sus":
+        d.line(S(93, 46, 117, 46), fill=BROW, width=7 * SS)
+        d.line(S(139, 34, 163, 40), fill=BROW, width=7 * SS)
+        return
+    inner, outer = shapes[kind]
+    d.line(S(93, outer, 116, inner), fill=BROW, width=7 * SS)
+    d.line(S(140, inner, 163, outer), fill=BROW, width=7 * SS)
+
+
+def mouth(d, kind):
+    if kind == "smile":
+        d.arc(S(102, 140, 154, 186), 25, 155, fill=BLACK, width=5 * SS)
+    elif kind == "flat":
+        d.line(S(112, 172, 144, 172), fill=BLACK, width=5 * SS)
+    elif kind == "frown":
+        d.arc(S(106, 166, 150, 200), 205, 335, fill=BLACK, width=5 * SS)
+    elif kind == "smirk":
+        d.arc(S(110, 146, 160, 182), 20, 120, fill=BLACK, width=5 * SS)
+    elif kind == "wavy":
+        pts = [(108 + i * 2, 174 + 3 * np.sin(i * 0.55)) for i in range(21)]
+        d.line([tuple(S(*p)) for p in pts], fill=BLACK, width=5 * SS, joint="curve")
+    elif kind == "grin":                       # wide open smile with teeth
+        d.chord(S(98, 136, 158, 200), 0, 180, fill=BLACK)
+        d.chord(S(103, 140, 153, 194), 0, 180, fill=DARK)
+        d.rectangle(S(104, 168, 152, 175), fill=WHITE)
+        d.ellipse(S(114, 180, 142, 200), fill=TONGUE)
+        d.chord(S(98, 136, 158, 200), 0, 180, outline=BLACK, width=4 * SS)
+    elif kind in ("m1", "talk"):              # small open
+        d.ellipse(S(115, 162, 141, 184), fill=BLACK)
+        d.ellipse(S(119, 166, 137, 181), fill=DARK)
+        d.ellipse(S(122, 174, 134, 182), fill=TONGUE)
+    elif kind == "m2":                          # wide open
+        d.chord(S(104, 148, 152, 196), 0, 180, fill=BLACK)
+        d.chord(S(109, 152, 147, 191), 0, 180, fill=DARK)
+        d.ellipse(S(116, 178, 140, 192), fill=TONGUE)
+    elif kind == "m3":                          # round o
+        d.ellipse(S(117, 158, 139, 188), fill=BLACK)
+        d.ellipse(S(121, 162, 135, 184), fill=DARK)
+    elif kind == "shock":                       # red "o" like the reference sheets
+        d.ellipse(S(116, 158, 140, 190), fill=BLACK)
+        d.ellipse(S(119.5, 161.5, 136.5, 186.5), fill=RED)
+    elif kind == "scream":
+        d.ellipse(S(108, 150, 148, 200), fill=BLACK)
+        d.ellipse(S(112, 154, 144, 196), fill=DARK)
+        d.ellipse(S(118, 182, 138, 196), fill=TONGUE)
+
+
+def tears(d):
+    for cx in (105, 151):
+        d.rounded_rectangle(S(cx - 4, 92, cx + 4, 150), radius=4 * SS, fill=TEAR)
+
+
+# expression -> (eyes, brows, mouth, extra)
+EZU_SET = {
+    "neutral": ("open", "calm", "smile", None),
+    "happy": ("happy", "up", "grin", None),
+    "joy": ("happy", "up", "grin", None),
+    "grin": ("open", "up", "grin", None),
+    "talk": ("open", "calm", "talk", None),
+    "shock": ("open", "up", "shock", None),
+    "surprised": ("wide", "up", "shock", None),
+    "scream": ("wide", "up", "scream", None),
+    "terror": ("wide", "worried", "scream", None),
+    "worried": ("open", "worried", "wavy", None),
+    "sad": ("open", "sad", "frown", None),
+    "cry": ("closed", "sad", "frown", "tears"),
+    "sob": ("closed", "sad", "scream", "tears"),
+    "teary": ("open", "sad", "wavy", "tears"),
+    "angry": ("open", "angry", "frown", None),
+    "furious": ("open", "angry", "scream", None),
+    "smug": ("half", "calm", "smirk", None),
+    "sus": ("half", "sus", "flat", None),
+    "confused": ("open", "sus", "wavy", None),
+    "thinking": ("open", "sus", "smirk", None),
+    "blank": ("open", "calm", None, None),
+    "determined": ("open", "focused", "flat", None),
+    "sleep": ("closed", "calm", "flat", None),
+    "love": ("happy", "up", "grin", None),
+    "evil": ("half", "angry", "smirk", None),
+}
+
+
+def ezu_face(expr, mouth_kind=None):
+    e, b, m, extra = EZU_SET[expr]
+    im, d = canvas()
+    eyes(d, e)
+    brows(d, b)
+    if mouth_kind:
+        mouth(d, mouth_kind)
+    elif m:
+        mouth(d, m)
+    if extra == "tears":
+        tears(d)
+    return finish(im)
+
+
+def classic_without_mouth(path):
+    """Classic 256 face -> (face with its mouth removed, at 512). Tears (blue) and eyes stay."""
+    im = Image.open(path).convert("RGBA").resize((256, 256), Image.LANCZOS)
+    a = np.array(im)
+    mask = ndimage.binary_dilation(a[..., 3] > 4, iterations=2)
+    lab, n = ndimage.label(mask)
+    for i, sl in enumerate(ndimage.find_objects(lab)):
+        y0, y1 = sl[0].start, sl[0].stop
+        comp = lab == i + 1
+        px = a[comp & (a[..., 3] > 60)][:, :3].astype(int)
+        blue = len(px) and (px[:, 2] - px[:, 0]).mean() > 60
+        if (y0 + y1) / 2 > 128 and not blue:      # below the middle = mouth
+            a[comp, 3] = 0
+    return Image.fromarray(a).resize((OUTPX, OUTPX), Image.LANCZOS)
+
+
+def mouth_layer(kind):
+    im, d = canvas()
+    mouth(d, kind)
+    return finish(im)
+
+
+def main():
+    os.makedirs(EZU, exist_ok=True)
+    for expr in EZU_SET:
+        ezu_face(expr).save(os.path.join(EZU, expr + ".png"))
+        for k in ("m1", "m2", "m3"):
+            ezu_face(expr, k).save(os.path.join(EZU, "%s__%s.png" % (expr, k)))
+    n = 0
+    for f in sorted(os.listdir(CLASSIC)):
+        if not f.endswith(".png") or "__" in f:
+            continue
+        base = classic_without_mouth(os.path.join(CLASSIC, f))
+        for k in ("m1", "m2", "m3"):
+            out = base.copy()
+            out.alpha_composite(mouth_layer(k))
+            out.save(os.path.join(CLASSIC, "%s__%s.png" % (f[:-4], k)))
+            n += 1
+    print("Ezutachan faces:", len(EZU_SET) * 4, "-> " + EZU)
+    print("classic lip-sync faces:", n, "-> " + CLASSIC)
+
+
+if __name__ == "__main__":
+    main()

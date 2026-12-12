@@ -24,8 +24,12 @@ PROPS = {
     "homework":     dict(size=(1.3, 1.7, 0.12), hand=True),
     "phone":        dict(size=(0.55, 0.12, 0.95), hand=True),          # built in blender_render._hand_item
     "camera":       dict(size=(1.0, 0.6, 0.65), hand=True),
+    "letter":       dict(size=(1.25, 0.04, 1.6), hand=True),           # Ezutachan benchmark (2026-12-12)
+    "letter_blank": dict(size=(1.25, 0.04, 1.6), hand=True),
+    "envelope":     dict(size=(1.5, 0.06, 0.95), hand=True),
     # table / floor props
     "lamp":         dict(size=(1.4, 1.4, 3.2)),
+    "mailbox":      dict(size=(1.2, 2.1, 4.4)),
     "lamp_broken":  dict(size=(3.0, 2.4, 0.6)),
     "mud":          dict(size=(4.5, 3.5, 0.06)),
     "cookie_jar":   dict(size=(1.3, 1.3, 1.7)),
@@ -117,6 +121,12 @@ def grip(name):
     sx, sy, sz = info.get("size", (0.5, 0.5, 0.5))
     loc = info.get("grip", (0.0, -sz * 0.5 + 0.25, -1.6 - max(0.0, sy / 2 - 0.35)))
     return loc, info.get("hold_rot", (-90.0, 0.0, 0.0))
+
+
+def grip_down(name):
+    """-> (loc, rot_deg) for an item carried at the side ("arm": "down"): it hangs from the fist, flat face forward
+    (arm local +y = forward when the arm hangs, -z = down)."""
+    return (0.0, 0.0, -1.55), (0.0, 180.0, 0.0)
 
 
 def size(name):

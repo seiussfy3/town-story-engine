@@ -15,6 +15,7 @@ fade with a half-life of `half` 30-fps frames (slap f278: 170 -> 157 -> 147 -> 1
 import glob
 import math
 import os
+import re
 import subprocess
 
 import cv2
@@ -223,3 +224,139 @@ def sheet(fdir, out, fps, per=None, cols=6, w=180):
 def encode(fdir, mp4, fps):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", os.path.join(fdir, "%04d.png"),
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "medium", mp4], check=True)
+
+
+# ------------------------------------------------------------------ grouped captions (Ezutachan default)
+# 2-4 words at a time, max 2 lines, UPPERCASE Montserrat ExtraBold, white with a thick black outline and a soft
+# shadow, the word being spoken in yellow, a small pop when a new group appears. Middle-lower screen, kept inside
+# the 9:16 safe area (clear of the right-side buttons and the bottom description).
+GROUP = dict(font=os.path.join(ROOT, "assets", "fonts", "Montserrat-800.ttf"), cap=27.0 / 540, base=0.635,
+             pitch=46.0 / 960, stroke=4.6 / 540, wrap=0.78, color=(255, 255, 255), active=(255, 212, 0),
+             max_words=4, max_chars=18, pause=0.35, tail=0.2, upper=True)
+
+
+def group_captions(words, times, duration, breaks=(), cfg=None):
+    """Words + [start, end] times -> [{"t0", "t1", "words": [...], "times": [...]}].
+    A group ends at sentence punctuation, a pause, a speaker change (`breaks` = word indexes that start a new
+    line), or when it reaches max_words / max_chars. A group shows from its first word until its last word ends
+    (+ a short tail), never overlapping the next group and never running past the end."""
+    g = dict(GROUP, **(cfg or {}))
+    out, cur = [], []
+    breaks = set(breaks)
+
+    def flush():
+        if cur:
+            out.append(cur[:])
+            cur.clear()
+
+    for k, w in enumerate(words):
+        clean = w.strip()
+        if not clean.strip('".,!?;:…'):
+            continue
+        if cur and (k in breaks or times[k][0] - times[cur[-1]][1] > g["pause"]):
+            flush()
+        txt = " ".join(words[i] for i in cur + [k])
+        if cur and (len(cur) >= g["max_words"] or len(txt) > g["max_chars"] * 2):
+            flush()
+        cur.append(k)
+        if (re.search(r"[.!?…]$", clean) or (clean.endswith(",") and len(cur) >= 2)
+                or len(" ".join(words[i] for i in cur)) > g["max_chars"] * 1.6):
+            flush()
+    flush()
+    groups = []
+    for n, idx in enumerate(out):
+        t0 = times[idx[0]][0]
+        t1 = times[idx[-1]][1] + g["tail"]
+        if n + 1 < len(out):
+            t1 = min(t1, times[out[n + 1][0]][0])
+        t1 = min(t1, duration)
+        ws = [_cap_word(words[i], g) for i in idx]
+        groups.append(dict(t0=round(t0, 3), t1=round(max(t1, t0 + 0.1), 3), words=ws,
+                           times=[times[i] for i in idx]))
+    return groups
+
+
+def _cap_word(w, g):
+    w = w.strip().strip('",;:')
+    w = re.sub(r"\.{2,}|…", "", w)
+    w = w.rstrip(".")
+    return w.upper() if g["upper"] else w
+
+
+def _group_font(px):
+    key = ("group", px)
+    if key not in _font_cache:
+        _font_cache[key] = ImageFont.truetype(GROUP["font"], px)
+    return _font_cache[key]
+
+
+def draw_group(img, grp, t):
+    W, H = img.size
+    g = GROUP
+    k = (t - grp["t0"]) * 30.0
+    scale = 1.0
+    if k < 3:
+        u = min(1.0, max(0.0, k / 3.0))
+        scale = 0.82 + 0.18 * (1 - (1 - u) ** 2)
+    # cap height -> font size (Montserrat cap height ~0.70 em)
+    px = max(8, int(round(g["cap"] * W * scale / 0.70)))
+    font = _group_font(px)
+    sw = max(1, int(round(g["stroke"] * W * scale)))
+    space = font.getlength(" ")
+    widths = [font.getlength(w) for w in grp["words"]]
+    lines, cur, cw = [], [], 0.0
+    for i, w in enumerate(widths):
+        add = w + (space if cur else 0)
+        if cur and cw + add > g["wrap"] * W:
+            lines.append(cur); cur, cw = [], 0.0
+            add = w
+        cur.append(i); cw += add
+    if cur:
+        lines.append(cur)
+    lines = lines[:2]
+    active = None
+    for i, (s, e) in enumerate(grp["times"]):
+        if s <= t + 1e-6:
+            active = i
+    base0 = g["base"] * H - (len(lines) - 1) * g["pitch"] * H / 2
+    placed = []
+    for li, ln in enumerate(lines):
+        lw = sum(widths[i] for i in ln) + space * (len(ln) - 1)
+        x = (W - lw) / 2
+        y = base0 + li * g["pitch"] * H
+        for i in ln:
+            placed.append((i, x, y))
+            x += widths[i] + space
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(sh)
+    for i, x, y in placed:
+        d.text((x + sw * 0.4, y + sw * 1.3), grp["words"][i], font=font, anchor="ls", fill=(0, 0, 0, 120),
+               stroke_width=sw, stroke_fill=(0, 0, 0, 120))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(1.0, sw * 1.0))))
+    d = ImageDraw.Draw(img)
+    for i, x, y in placed:
+        d.text((x, y), grp["words"][i], font=font, anchor="ls", fill=(0, 0, 0, 255), stroke_width=sw,
+               stroke_fill=(0, 0, 0, 255))
+    for i, x, y in placed:
+        col = g["active"] if i == active else g["color"]
+        d.text((x, y), grp["words"][i], font=font, anchor="ls", fill=col + (255,))
+
+
+def group_burn(fdir, groups, fps):
+    for f in sorted(glob.glob(os.path.join(fdir, "*.png"))):
+        t = (int(os.path.basename(f)[:-4]) - 1) / fps
+        live = [g for g in groups if g["t0"] <= t + 1e-6 < g["t1"]]
+        if not live:
+            continue
+        img = Image.open(f).convert("RGBA")
+        draw_group(img, live[-1], t)
+        img.convert("RGB").save(f)
+
+
+def write_srt(groups, path):
+    def ts(s):
+        ms = int(round(s * 1000))
+        return "%02d:%02d:%02d,%03d" % (ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
+    with open(path, "w", encoding="utf8") as f:
+        for n, g in enumerate(groups, 1):
+            f.write("%d\n%s --> %s\n%s\n\n" % (n, ts(g["t0"]), ts(g["t1"]), " ".join(g["words"])))

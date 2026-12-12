@@ -565,6 +565,40 @@ def map_paper(k):
     _maze_lines(k, 1.4, 1.05, 0.03, 0.58)
 
 
+
+def letter(k):
+    """Tomorrow's letter, written: a white sheet held up in the fist (face toward +y), with lines of writing."""
+    k.box((1.25, 0.03, 1.6), (0, 0, 0.8), "#fbfaf5", rough=0.85, bevel=0.0)
+    k.box((0.8, 0.035, 0.09), (-0.12, 0.002, 1.42), "#1e3a8a", bevel=0.0)          # title line
+    for i in range(6):
+        w = 1.0 if i % 3 != 2 else 0.62
+        k.box((w, 0.035, 0.045), (-(1.0 - w) / 2, 0.002, 1.2 - i * 0.16), "#334155", bevel=0.0)
+    k.box((0.3, 0.035, 0.05), (0.32, 0.002, 0.18), "#334155", bevel=0.0)           # signature
+
+
+def letter_blank(k):
+    """The same letter with nothing written on it (the reveal)."""
+    k.box((1.25, 0.03, 1.6), (0, 0, 0.8), "#fbfaf5", rough=0.85, bevel=0.0)
+    k.box((1.25, 0.034, 0.05), (0, 0.001, 1.58), "#e7e2d4", bevel=0.0)              # fold crease
+
+
+def envelope(k):
+    """A sealed envelope, held up, with a red wax seal."""
+    k.box((1.5, 0.05, 0.95), (0, 0, 0.48), "#f1e7cf", rough=0.85, bevel=0.01)
+    k.box((1.5, 0.055, 0.04), (0, 0.001, 0.62), "#d8cbae", rot=(0, 18, 0), bevel=0.0)
+    k.box((1.5, 0.055, 0.04), (0, 0.001, 0.62), "#d8cbae", rot=(0, -18, 0), bevel=0.0)
+    k.cyl(0.12, 0.05, (0, 0.04, 0.5), "#b91c1c", rot=(90, 0, 0), bevel=0.01)
+
+
+def mailbox(k):
+    """A classic curbside mailbox on a wooden post, flag up (front = +y)."""
+    k.box((0.35, 0.35, 3.0), (0, 0, 1.5), "#7c4a24", rough=0.8, bevel=0.04)
+    k.box((1.1, 2.0, 0.8), (0, 0, 3.3), "#1d4ed8", rough=0.45, bevel=0.06)
+    k.cyl(0.55, 2.0, (0, 0, 3.7), "#1d4ed8", rot=(90, 0, 0), rough=0.45, bevel=0.03)
+    k.box((1.12, 0.06, 1.1), (0, 1.02, 3.55), "#1e40af", rough=0.45, bevel=0.03)   # door
+    k.box((0.06, 0.12, 0.7), (0.6, -0.4, 4.0), "#9ca3af", bevel=0.01)              # flag arm
+    k.box((0.07, 0.5, 0.3), (0.62, -0.25, 4.25), "#ef4444", bevel=0.02)            # flag
+
 def map_stack(k):
     """A tall wobbly stack of paper maps (stack several to reach a ceiling)."""
     r = random.Random(9)
@@ -611,7 +645,8 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
+    "letter letter_blank envelope mailbox").split()}
 
 
 def build(name, parent=None):

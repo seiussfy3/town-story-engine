@@ -116,6 +116,8 @@ def frames_of(t0, t1):
 def _at(b, v, T0):
     """'wN[+-x]' or seconds-from-beat-start -> segment-local seconds."""
     if isinstance(v, (int, float)):
+        if v == 0:                                   # "at": 0 = the beat's first frame (faces, holds show on it)
+            return 0.0
         return max(0.0, b["_t0"] - T0 + v)
     m = re.match(r"w(\d+)\s*([+-]\s*[\d.]+)?$", str(v).strip())
     if not m:
@@ -432,10 +434,15 @@ def sink_to(a, t, depth, dur=0.35):
         girth_to(a, t, depth / GIRTH_AT, dur)            # heavier = bigger belly (and back when lifted)
 
 
-def hold_item(a, item, t0, t1):
+def hold_item(a, item, t0, t1, down=False):
     if not hasattr(a, "held"):
         a.held = []
-    a.held.append([item, round(t0, 3), round(t1, 3)])
+    a.held.append([item, round(t0, 3), round(t1, 3)] + (["down"] if down else []))
+
+
+def _tool_hold_at(a, t):
+    """True while `a` holds a prop up in the classic tool grip (right arm forward)."""
+    return any(t0 - 1e-6 <= t <= t1 + 1e-6 for (t0, t1) in getattr(a, "tool_holds", []))
 
 
 def _depth_at(a, t):
@@ -455,6 +462,8 @@ def build_beat(plan, i):
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
+    if plan.p.get("face_style"):
+        S.face_style = plan.p["face_style"]
     if b.get("look"):
         S.look = b["look"]
     cast = plan.p["cast"]
@@ -481,6 +490,11 @@ def build_beat(plan, i):
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
     busy, falls, walkers, reactions = set(), [], [], []
+    for d in b.get("do", []):                        # tool holds first, so a hop listed before its hold keeps it
+        if d.get("do") == "hold" and d.get("item", "phone") not in ("phone", "camera") and d.get("arm") != "down":
+            a = actors[d["who"]]
+            a.tool_holds = getattr(a, "tool_holds", []) + [(at(d.get("at", 0.0)),
+                                                            at(d["until"]) if "until" in d else dur)]
     for d in b.get("do", []):
         verb = d["do"]
         t = at(d.get("at", 0.0))
@@ -534,7 +548,14 @@ def build_beat(plan, i):
         elif verb == "jump":
             J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), height=d.get("height"), scene=S)
         elif verb == "hop":
-            J.hop(a, t, scene=S)
+            grip = _tool_hold_at(a, t)
+            t_land = J.hop(a, t, scene=S)
+            if grip:                                 # holding a prop up: the right arm keeps its grip through the hop
+                for c, v in (("rarm.swing", 88.0), ("rarm.raise", -4.0)):
+                    ch = a.ch[c]
+                    ch.keys = [k for k in ch.keys if not (t - 1.0 / FPS - 1e-6 <= k[0] <= t_land + 1e-6)]
+                    ch.key(t - 1.0 / FPS, v)
+                    ch.key(t_land, v)
         elif verb == "pose":
             A.pose(a, t, d["pose"], face=d.get("face"))
             reactions.append((t, a))
@@ -588,9 +609,14 @@ def build_beat(plan, i):
         elif verb == "hold":                         # {"item": any propinfo.HAND item, "until", "arm": "down"}
             t_end = at(d["until"]) if "until" in d else dur
             item = d.get("item", "phone")
-            hold_item(a, item, t, t_end)
+            hold_item(a, item, t, t_end, down=d.get("arm") == "down" and item not in ("phone", "camera"))
             if item not in ("phone", "camera") and d.get("arm") != "down":   # classic Roblox tool hold
-                A.pose(a, t, {"rarm.swing": 88, "rarm.raise": -4}, face=d.get("face"))
+                if t < 1.5 / FPS:                    # held since before the cut: the arm is already up on frame 1
+                    a.key(0.0, {"rarm.swing": 88, "rarm.raise": -4})
+                    if d.get("face"):
+                        a.face(t, d["face"])
+                else:
+                    A.pose(a, t, {"rarm.swing": 88, "rarm.raise": -4}, face=d.get("face"))
                 if t_end < dur - 0.2:
                     A.pose(a, t_end, {"rarm.swing": 0, "rarm.raise": 0})
         elif verb == "selfie":                       # arm up, flash, click, sinks a notch
@@ -896,7 +922,89 @@ def build_beat(plan, i):
                 C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
     else:
         _auto_shots(S, i, group, falls, walkers, reactions, dur)
+    _lipsync(plan, S, actors, T0, dur)
     return S
+
+
+# ------------------------------------------------------------------ lip sync (dialogue lines only)
+
+def _lip_env(plan):
+    """Loudness of audio/vo.wav in 10 ms steps (None when there is no voice yet)."""
+    if not hasattr(plan, "_env"):
+        plan._env = None
+        p = os.path.join(plan.clip, "audio", "vo.wav")
+        if os.path.exists(p):
+            import wave
+            import numpy as np
+            w = wave.open(p)
+            sr, ch = w.getframerate(), w.getnchannels()
+            a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+            w.close()
+            if ch > 1:
+                a = a.reshape(-1, ch).mean(1)
+            hop = sr // 100
+            m = len(a) // hop
+            plan._env = np.sqrt((a[:m * hop].reshape(m, hop) ** 2).mean(1))
+    return plan._env
+
+
+def _lipsync(plan, S, actors, T0, dur):
+    """Mouth shapes for whoever speaks a dialogue line (timings.json "lines", made by
+    ezutachan/tools/dialogue_track.py). Narration and thoughts never move a mouth. The mouth follows the real
+    voice loudness (closed in pauses), with an "o" shape on o/u/w sounds and closed lips on m/b/p; the eyes and
+    brows stay those of the current expression (faces "<expr>__m1|m2|m3")."""
+    tm = plan.tm or {}
+    lines = tm.get("lines") or []
+    if not lines:
+        return
+    import numpy as np
+    words, times = tm["words"], tm["times"]
+    env = _lip_env(plan)
+    step = 1.0 / 12.0                                    # at most 12 mouth changes a second
+    for ln in lines:
+        if ln.get("kind") != "dialogue" or ln.get("speaker") not in actors:
+            continue
+        if ln["t1"] <= T0 or ln["t0"] >= T0 + dur:
+            continue
+        a = actors[ln["speaker"]]
+        base_keys = list(a.face_keys)
+
+        def base_at(t):
+            cur = ""
+            for tt, n in base_keys:
+                if tt <= t:
+                    cur = n or ""
+            return cur
+
+        def mouth_face(t, m):
+            b = base_at(t)
+            return (b or "neutral") + "__" + m if m else (b or "neutral")
+
+        peak = 1.0
+        if env is not None:
+            seg = env[int(ln["t0"] * 100): int(ln["t1"] * 100) + 1]
+            peak = float(np.percentile(seg, 95)) if len(seg) else 1.0
+            peak = peak or 1.0
+        for wi in range(ln["w0"], ln["w1"]):
+            ws, we = times[wi]
+            word = _norm(words[wi]) or "a"
+            t = ws
+            while t < we - 0.03:
+                tl = t - T0
+                if 0 <= tl < dur:
+                    lvl = float(env[int(t * 100): int((t + step) * 100) + 1].mean()) / peak if env is not None else 0.6
+                    ch = word[min(len(word) - 1, int((t - ws) / max(we - ws, 1e-3) * len(word)))]
+                    if lvl < 0.18 or ch in "mbp":
+                        m = None
+                    elif ch in "ouw":
+                        m = "m3"
+                    else:
+                        m = "m2" if lvl > 0.55 else "m1"
+                    a.face(round(tl, 4), mouth_face(tl, m))
+                t += step
+            tl = we - T0
+            if 0 <= tl < dur:
+                a.face(round(tl, 4) + 1e-4, mouth_face(tl, None))
 
 
 def _blocked(S, t, others, samples=(0.05, 0.5)):
@@ -965,7 +1073,9 @@ def _auto_shots(S, i, group, falls, walkers, reactions, dur):
 # ------------------------------------------------------------------ module interface for story_render / run.py
 
 def load(clip):
+    global FPS
     plan = Plan(clip)
+    FPS = int(plan.p.get("fps", FPS))                 # plan.json "fps": 30 for Ezutachan videos (default 24)
     segs = plan.segments()
 
     def build(index=None):

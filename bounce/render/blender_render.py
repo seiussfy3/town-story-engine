@@ -130,7 +130,7 @@ HELD = {}
 BELLY = {}
 
 
-def _hand_item(kind, arm):
+def _hand_item(kind, arm, down=False):
     import bmesh  # noqa
     def bx(name, size, loc, color, emit=0.0):
         me = bpy.data.meshes.new(name)
@@ -149,7 +149,7 @@ def _hand_item(kind, arm):
         import proplib
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
         import propinfo
-        loc, rot = propinfo.grip(kind)
+        loc, rot = propinfo.grip_down(kind) if down else propinfo.grip(kind)
         root = proplib.build(kind, parent=arm)
         root.location = loc
         root.rotation_euler = tuple(math.radians(a) for a in rot)
@@ -168,8 +168,8 @@ for aname, items in (data.get("held") or {}).items():
     arm = rigs[aname]["parts"].get("Right Arm")
     if arm is None:
         continue
-    for kind, t0, t1 in items:
-        HELD.setdefault(aname, []).append((_hand_item(kind, arm), t0, t1))
+    for kind, t0, t1, *mode in items:
+        HELD.setdefault(aname, []).append((_hand_item(kind, arm, down="down" in mode), t0, t1))
 
 for aname, rig in rigs.items():
     if any("girth" in fr["actors"].get(aname, {}) for fr in frames[:: max(1, len(frames) // 40)] + frames[-1:]):
@@ -405,13 +405,36 @@ for name, rig in rigs.items():
             if n.type == "TEX_IMAGE":
                 face_nodes[name] = (n, n.image)
 face_imgs = {}
+FACE_STYLE = data.get("face_style")
+FACES_CLASSIC = os.path.join(ROOT, "assets", "generated", "faces_classic")
+FACES_BY_AVATAR = os.path.join(ROOT, "assets", "faces_by_avatar")
+# cartoon-only expression names -> the closest classic one ("classic" face style)
+FACE_ALIAS = {"joy": "happy", "love": "happy", "blushing": "happy", "terror": "shock", "scream": "shock",
+              "surprised": "shock", "dizzy": "shock", "pain": "worried", "teary": "sad", "sob": "cry",
+              "furious": "angry", "evil": "smug", "sleep": "blank", "confused": "sus", "thinking": "sus",
+              "determined": "neutral"}
 
 
-def face_image(fname):
-    if fname not in face_imgs:
-        p = os.path.join(FACES, fname + ".png")
-        face_imgs[fname] = bpy.data.images.load(p, check_existing=True) if os.path.exists(p) else None
-    return face_imgs[fname]
+def face_image(fname, avatar=None):
+    """Face picture for an expression (optionally with a lip-sync mouth: "<expr>__m2").
+    Order: the avatar's own face set (assets/faces_by_avatar/<avatar>/), then classic faces (face_style
+    "classic"), then the cartoon faces; a missing mouth variant falls back to the plain expression."""
+    key = (fname, avatar)
+    if key not in face_imgs:
+        base, _, mouth = fname.partition("__")
+        alias = FACE_ALIAS.get(base, base)
+        names = [fname, alias + ("__" + mouth if mouth else "")]
+        dirs = []
+        if avatar:
+            dirs.append(os.path.join(FACES_BY_AVATAR, avatar))
+        if FACE_STYLE == "classic":
+            dirs.append(FACES_CLASSIC)
+        dirs.append(FACES)
+        cands = [os.path.join(d, n + ".png") for d in dirs for n in names]
+        cands += [os.path.join(d, n + ".png") for d in dirs for n in (base, alias)]
+        p = next((c for c in cands if os.path.exists(c)), None)
+        face_imgs[key] = bpy.data.images.load(p, check_existing=True) if p else None
+    return face_imgs[key]
 
 
 # ------------------------------------------------------------------ compositor: bloom + grade
@@ -597,7 +620,10 @@ def _apply_frame(scn, *_):
         fn = st.get("face")
         if name in face_nodes:
             node, orig = face_nodes[name]
-            node.image = (face_image(fn) if fn else None) or orig   # None = the avatar's own face
+            av = data["actors"].get(name)
+            if not fn and av and os.path.isdir(os.path.join(FACES_BY_AVATAR, av)):
+                fn = "neutral"                        # an avatar with its own face set wears its own neutral
+            node.image = (face_image(fn, av) if fn else None) or orig   # None = the avatar's own face
     bsets.update_effects(scn.frame_current, data, fr)
     bsets.update_cutaways(fr["cam"]["pos"], fr["cam"].get("target"))
     bsets.apply_shot_hides(fr.get("cut", 0), (scn.frame_current - 1) / data["fps"])   # per shot, never mid-shot
