@@ -1,10 +1,11 @@
 {
   "elevenlabs_plan": "Starter (40,000 credits/month)",
-  "measured_cost": "eleven_v3 speech about 0.5 credits per character (estimate for a 97-character line: 48.5 credits)",
+  "measured_cost": "eleven_v4 speech: 0.5 credits per character (measured 2026-12-13: 33-character line = 16 credits; benchmark 3 lines = 97.5)",
   "approx_per_60s_episode": "900-1,100 characters of script = about 450-550 credits for one take",
   "monthly_spend_limit_credits": 40000,
   "approved_by_maki": true,
   "rule": "no paid generation beyond the approved limit; cache every voice line and sound effect",
   "per_episode_rule": "spend only what the episode's lines need: one take per line (generations_count 1), cache every line by text+voice+model, never regenerate unchanged lines, reuse cached sound effects; target <= ~1,500 credits per 60-90 s episode including sound effects",
-  "retakes": "only for a clearly broken line (wrong word, glitch), max 1 retake per line"
+  "retakes": "only for a clearly broken line (wrong word, glitch), max 1 retake per line",
+  "credits_used_this_period": "115 of 40,000 on 2026-12-13; resets 2027-01-12 09:39 (Asia/Shanghai)"
 }

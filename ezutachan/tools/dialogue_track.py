@@ -4,7 +4,8 @@
 
 lines.json: {"lines": [{"id", "speaker", "kind": "narration"|"dialogue"|"thought", "file", "text",
                         "words": [[word, start, end], ...], "gap": 0.25 (optional pause before the line)}]}
-Word times are seconds inside each line's own file (ElevenLabs returns them with every generation, free).
+Word times are seconds inside each line's own file. The ElevenLabs connector returns audio only, so fill them
+with `python ezutachan/tools/align_lines.py <lines.json>` (free, offline) after downloading the lines.
 
 Writes, in <clip_dir>:
   audio/vo.wav      48 kHz mono, every line levelled to the same loudness, lines joined in order

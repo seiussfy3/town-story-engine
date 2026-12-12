@@ -2,7 +2,7 @@
 # Build the Ezutachan benchmark clip: voice track from the 3 ElevenLabs lines, official music, plan, checks.
 #   bash ezutachan/benchmark/make_benchmark.sh [preview|final]
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && (pwd -W 2>/dev/null || pwd))"   # pwd -W: Windows path in Git Bash, so python can open it
 C="$ROOT/bounce/clips/ezu_benchmark"
 mkdir -p "$C/audio"
 cp "$ROOT/ezutachan/benchmark/plan.json" "$C/plan.json"

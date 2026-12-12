@@ -33,8 +33,12 @@ them, or the voice provider, without Maki saying so.
   Check `account_get_usage` first; stop and ask Maki if the episode would pass the monthly 40,000.
 - One take per line (`generations_count` 1). Never regenerate a line whose text, voice and model are unchanged:
   if lines.json already has a file for it, reuse it. At most one retake for a clearly broken line.
-- Each generation returns word timestamps for free: store them in `words` as `[word, start, end]` seconds.
-- Download the audio files next to lines.json (they stay out of git).
+- Download each finished line next to lines.json (they stay out of git): `creative_get_generations` gives a
+  `full_res_url`; `curl -s -f -o <file> "<url>"` works on Maki's PC (verified 2026-12-13).
+- The connector returns no word timings. Fill `words` with `python ezutachan/tools/align_lines.py <lines.json>`
+  (free, offline pocketsphinx alignment, snapped to the real speech; it refuses a line it cannot align). Every
+  line should say `missed 0`. Only for a line it fails, use Scribe speech-to-text with timestamps on the
+  connector (costs credits).
 
 ## 3. Stage
 
@@ -51,6 +55,9 @@ them, or the voice provider, without Maki saying so.
   --frames N-N --out ...`) and look at them: faces visible, props not overlapping, subject not tiny.
 
 ## 4. Render (Maki's computer)
+
+Takes about 3.2 h per 60 s (6.4 s per finished frame). Windows sleeps after 30 min idle: first ask the Claude app
+to keep the PC awake (`request_keep_awake`), and run the render in the background.
 
 `python bounce/tools/story_render.py bounce/clips/<name> --res 1080x1920 --samples 24 --quality final --jobs 3`
 -> `out.mp4` + `out.srt` + `caption_groups.json`. The mix ducks the music and masters to -14 LUFS, -1 dBTP.

@@ -11,7 +11,7 @@ ElevenLabs voice, the official music and the per-episode records.
 |---|---|---|
 | 3D characters, sets, animation, cameras, lighting | **Blender 5.x** via `bounce/` | real R6 rigs + Roblox anims + 40+ built-in sets already look like Roblox stories |
 | voice + dialogue | **ElevenLabs** (Claude connector) | Maki's chosen voice service; one voice per character, cached per line |
-| word timing for captions | ElevenLabs Scribe word timestamps, else the engine's forced alignment | real timings, never guessed |
+| word timing for captions | `ezutachan/tools/align_lines.py` (free offline forced alignment of the known script to each line's real audio); ElevenLabs Scribe only for a line it cannot align | real timings, never guessed; the connector returns audio without word times |
 | captions, music ducking, -14 LUFS master, encode | engine post step (`story_render.py`, `audio_tools/mix.py`, FFmpeg) | already built and tested |
 | Remotion | **not used for now** | the engine already does the timeline, captions and mix; add it only if a caption style needs it |
 | Three.js / React Three Fiber | **not used** | Blender gives better lighting and uses the real Roblox meshes |
