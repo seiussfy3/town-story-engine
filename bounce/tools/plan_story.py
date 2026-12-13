@@ -362,6 +362,7 @@ def _sink_layer(a):
             else:
                 break
         return {"root.z": -d} if d else {}
+    a.sink_fn = fn                                   # the bake records the depth, so only real sinking digs a hole
 
 
 # ------------------------------------------------------------------ cooties: bug stages + flying (2026-11-19)

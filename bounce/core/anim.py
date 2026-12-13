@@ -665,6 +665,9 @@ class Scene:
                         else:
                             break
                     fr["actors"][a.name]["girth"] = round(g, 4)
+                sink_fn = getattr(a, "sink_fn", None)                # depth below the floor from sink/pop (studs)
+                if sink_fn:
+                    fr["actors"][a.name]["sink"] = round(-sink_fn(a, t).get("root.z", 0.0), 4)
                 if getattr(a, "bug_keys", None):                      # cooties stage 0..3 (plan_story bug/cure)
                     g = 0.0
                     for (t0, val, dur) in sorted(a.bug_keys):

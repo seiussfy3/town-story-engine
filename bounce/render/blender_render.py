@@ -332,8 +332,18 @@ def _bug_update(name, st, vis, t_now):
             o.hide_render = (not vis) or w <= 0.02
 
 
-# holes: anyone below the floor stands in a visible pit (dark hole + cracked rim chunks) that follows them
+# holes: anyone below the floor stands in a visible pit (dark hole + cracked rim chunks) that follows them.
+# Depth comes from the baked "sink" (sink/pop verbs). Without it, only a body more than 0.25 stud under the
+# floor counts: the walk/run bounce dips the root up to ~0.15 below 0 and must not dig a hole (2026-12-13).
 HOLES = {}
+GAIT_DIP = 0.25
+
+
+def _hole_depth(st):
+    if "sink" in st:
+        return st["sink"]
+    d = -st["loc"][2]
+    return d if d > GAIT_DIP else 0.0
 
 
 def _make_hole(aname):
@@ -374,7 +384,7 @@ def _make_hole(aname):
 
 
 for aname in rigs:
-    if any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -0.08 for fr in frames):
+    if any(_hole_depth(fr["actors"][aname]) > 0.08 for fr in frames if aname in fr["actors"]):
         _make_hole(aname)
 
 GROUND = {}      # (round x, round y) -> top of the floor there (sidewalks and paths sit above z = 0)
@@ -603,7 +613,7 @@ def _apply_frame(scn, *_):
                 o.hide_render = not show
         if name in HOLES:
             root, objs = HOLES[name]
-            depth = -st["loc"][2]
+            depth = _hole_depth(st)
             show = vis and depth > 0.08
             for o in objs:
                 o.hide_render = not show

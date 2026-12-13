@@ -5,7 +5,8 @@
 1. Ezutachan's own face set (from his reference sheets: solid black oval eyes, short dark-brown brows, simple
    black mouth lines, a red open mouth when shocked) -> assets/faces_by_avatar/ezutachan/<expression>.png
 2. Lip-sync mouth shapes for every expression, for Ezutachan and for the classic faces everyone else wears:
-   <expression>__m1 (small open), __m2 (wide open), __m3 (round "o").
+   <expression>__m1 (small open), __m2 (wide open), __m3 (round "o"); shapes follow the mood (talk_mouth):
+   red for shocked faces, an open frown for sad/angry/worried, a plain oval for blank/suspicious ones.
    Classic ones -> assets/generated/faces_classic/<expression>__mK.png
 
 All pictures are 512x512 RGBA decals laid out like the classic 256x256 Roblox faces (eyes ~y 57-93, mouth ~y 150-205
@@ -104,6 +105,19 @@ def mouth(d, kind):
     elif kind == "m3":                          # round o
         d.ellipse(S(117, 158, 139, 188), fill=BLACK)
         d.ellipse(S(121, 162, 135, 184), fill=DARK)
+    elif kind == "m2o":                         # wide open, plain tall oval (blank / suspicious / tired faces)
+        d.ellipse(S(111, 150, 145, 198), fill=BLACK)
+        d.ellipse(S(115, 154, 141, 194), fill=DARK)
+        d.ellipse(S(119, 181, 137, 194), fill=TONGUE)
+    elif kind == "m2f":                         # wide open frown: flat bottom, round top (sad / angry / worried)
+        d.chord(S(104, 162, 152, 210), 180, 360, fill=BLACK)
+        d.chord(S(109, 167, 147, 205), 180, 360, fill=DARK)
+        d.rectangle(S(117, 180, 139, 185), fill=TONGUE)
+    elif kind in ("m1r", "m2r", "m3r"):         # red talking mouths for the shocked faces (match the red "o")
+        box = {"m1r": (116, 163, 140, 185), "m2r": (111, 150, 145, 200), "m3r": (118, 157, 138, 189)}[kind]
+        d.ellipse(S(*box), fill=BLACK)
+        x0, y0, x1, y1 = box
+        d.ellipse(S(x0 + 3.5, y0 + 3.5, x1 - 3.5, y1 - 3.5), fill=RED)
     elif kind == "shock":                       # red "o" like the reference sheets
         d.ellipse(S(116, 158, 140, 190), fill=BLACK)
         d.ellipse(S(119.5, 161.5, 136.5, 186.5), fill=RED)
@@ -146,6 +160,23 @@ EZU_SET = {
     "love": ("happy", "up", "grin", None),
     "evil": ("half", "angry", "smirk", None),
 }
+
+
+# lip-sync mouths follow the mood: a grin-shaped open mouth on a shocked or sad face reads as laughing
+TALK_RED = {"shock", "surprised", "scream", "terror"}
+TALK_FROWN = {"sad", "cry", "sob", "teary", "angry", "furious", "worried"}
+TALK_OVAL = {"blank", "sus", "confused", "determined", "sleep"}
+
+
+def talk_mouth(expr, k):
+    """Mouth shape name for lip-sync frame k ("m1" small, "m2" wide, "m3" round) on expression expr."""
+    if expr in TALK_RED:
+        return k + "r"
+    if k == "m2" and expr in TALK_FROWN:
+        return "m2f"
+    if k == "m2" and expr in TALK_OVAL:
+        return "m2o"
+    return k
 
 
 # Ezutachan's fringe hangs lower than the classic face's eye line, so his eyes, brows and tears sit lower than the
@@ -199,7 +230,7 @@ def main():
     for expr in EZU_SET:
         ezu_face(expr).save(os.path.join(EZU, expr + ".png"))
         for k in ("m1", "m2", "m3"):
-            ezu_face(expr, k).save(os.path.join(EZU, "%s__%s.png" % (expr, k)))
+            ezu_face(expr, talk_mouth(expr, k)).save(os.path.join(EZU, "%s__%s.png" % (expr, k)))
     n = 0
     for f in sorted(os.listdir(CLASSIC)):
         if not f.endswith(".png") or "__" in f:
@@ -207,7 +238,7 @@ def main():
         base = classic_without_mouth(os.path.join(CLASSIC, f))
         for k in ("m1", "m2", "m3"):
             out = base.copy()
-            out.alpha_composite(mouth_layer(k))
+            out.alpha_composite(mouth_layer(talk_mouth(f[:-4], k)))
             out.save(os.path.join(CLASSIC, "%s__%s.png" % (f[:-4], k)))
             n += 1
     print("Ezutachan faces:", len(EZU_SET) * 4, "-> " + EZU)
