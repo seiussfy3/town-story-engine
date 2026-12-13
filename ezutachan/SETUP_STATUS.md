@@ -1,7 +1,7 @@
 # Ezutachan setup status
 
-Last updated: 2026-12-13 07:50 (Asia/Shanghai). Full readiness check on Maki's computer. Benchmark clip rendered
-(first version); waiting on Maki's review. Not yet locked for script-only production.
+Last updated: 2026-12-13 09:15 (Asia/Shanghai). Full readiness check on Maki's computer done. Benchmark v2
+rendered with the look fixes; waiting on Maki's review. Not yet locked for script-only production.
 
 ## Verified working on Maki's computer (checked 2026-12-13, every row tested, not assumed)
 
@@ -26,22 +26,28 @@ Last updated: 2026-12-13 07:50 (Asia/Shanghai). Full readiness check on Maki's c
 | Claude skills | ezutachan-episode, make-town-video, town-story-scripts, new-character, setup (repo); in-this-town-producer, remotion, blocky-3d-story-video (installed) | skill list |
 | Blender MCP | running (Claude desktop extension); not needed by the engine | process list |
 
-## Benchmark (first version, 2026-12-13)
+## Benchmark v2 (2026-12-13, current)
 
-`bounce/clips/ezu_benchmark/out.mp4` + `out.srt`: 11.43 s, 1080x1920, 30 fps, H.264 High yuv420p, AAC 48 kHz,
--14.6 LUFS integrated, -3.9 dBTP true peak, music bed about 24 dB under the voice, 16 sound effects, 0 black frames,
-9 caption groups. Shows: Ezutachan running then holding an envelope, Mia (Jessica voice) with her letter, a
-happy-to-shocked face change, dialogue lip sync, 4+ camera angles, driveway set with houses and extras.
+`bounce/clips/ezu_benchmark/Ezutachan_Benchmark_v2.mp4` + `.srt` (v1 kept next to it): 11.43 s, 1080x1920,
+30 fps, H.264 High yuv420p, AAC 48 kHz stereo, 8.8 MB, -14.6 LUFS integrated, LRA 2.4, -3.9 dBTP true peak,
+voice RMS -19.6 dB, music bed -43.6 dB (about 24 dB under the voice), 16 sound effects, 0 black frames,
+9 caption groups. No new ElevenLabs credits: v2 reuses the v1 voice lines.
 
-Problems I found by looking at frames (to fix before Maki locks the look):
-1. Ezutachan's eyes are mostly hidden under his fringe in medium and close shots; the references show clear eyes.
-2. His jeans are light, faded and ripped; the references show dark, clean indigo jeans.
-3. When he holds the envelope at his side in the two-shot it sits at knee height and reads as floating.
-4. In the "completely blank" shots the held letter floats beside him near the mailbox post instead of clearly in
-   his hand.
-5. Mia's head is darker than her arms and legs (cast colour mismatch).
-6. Captions sit on his chest (not his face). Fine for now; watch it in close-ups.
-I cannot watch or listen to video: voice, music level and lip-sync timing need Maki's ears.
+Fixed since v1 (each checked on rendered frames):
+1. Eyes: his face is drawn lower (`make_faces.py` EZU_EYES_DY=26, EZU_MOUTH_DY=10) so the fringe no longer hides it.
+2. Jeans: repainted clean dark indigo (`ezutachan/characters/ezutachan/pants.png`), character rebuilt.
+3. Held items: `propinfo.grip_down` puts the item at the fist, so the envelope and letter sit in his hand.
+   Letters are smaller (1.0 x 1.28) so they no longer cover the close-up.
+4. Captions moved from 63.5% to 70% down the screen (`post.py` GROUP base): off chests and held papers.
+5. Engine bug found in v1 and v2a: a ground "hole" flashed under running feet (the run bounce dips below the
+   floor). Holes now come only from real sinking (baked "sink" depth). Checked: no hole when running, hole still
+   appears for a sink.
+6. Talking mouths follow the mood (`make_faces.py` talk_mouth): red ovals when shocked, open frown when sad or
+   worried, instead of a grin shape on every face.
+
+Still open (small): Mia's face is darker than her arms in sunlight. Her colours match; it is the shadow of her
+hair (lighting), not a cast error. I cannot watch or listen to video: voice, music level and lip-sync timing need
+Maki's ears.
 
 ## Not installed (on purpose)
 
@@ -63,13 +69,14 @@ I cannot watch or listen to video: voice, music level and lip-sync timing need M
 ## Waiting on Maki
 
 1. Watch and listen to the benchmark (voice, music level, lip sync, captions).
-2. OK the look fixes above (clear eyes, dark jeans), then approve the fixed benchmark. Then settings are locked.
+2. Approve benchmark v2 (or say what to change). Then settings are locked.
 3. Confirm you have the rights to use the background music on monetized videos.
 
 ## Decisions made
 
 - 2026-12-12 Maki: look A (black zip hoodie), voice Luke, ElevenLabs limit 40,000 credits/month (only what each
   video needs), finals and character building on Maki's computer, repo stays public (fork), Roblox key in keys.env.
+- Code is pushed to GitHub branch `claude/project-thread-w3idaf` (push works from this PC).
 - Engine additions: Ezutachan face set + lip sync, 2-4 word captions (white, black outline, yellow active word,
   Montserrat ExtraBold) + SRT, 30 fps, voice track joiner, episode packager with measured report, free word aligner.
 - Official clothing: black zip-up hoodie (sheets -2, -4, -6, -8, -10, -12 + the written brief agree). Navy jacket
