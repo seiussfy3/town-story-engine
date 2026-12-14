@@ -64,8 +64,15 @@ if not args.only_post:
             cmd += ["--reuse"]
         os.makedirs(out, exist_ok=True)
         env = dict(os.environ, SEG=str(i))
-        r = subprocess.run(cmd, env=env, capture_output=True, text=True)
-        ok = "done ->" in r.stdout
+        for attempt in range(3):         # Blender dies when Windows sleeps or the GPU driver resets: carry on from
+            r = subprocess.run(cmd, env=env, capture_output=True, text=True)   # the frames already made (--keep)
+            ok = "done ->" in r.stdout
+            if ok or not glob.glob(os.path.join(out, "frames", "*.png")):
+                break
+            print("segment %d %s stopped after %d frames, continuing it" % (
+                i, story.SEGMENTS[i][0], len(glob.glob(os.path.join(out, "frames", "*.png")))), flush=True)
+            if "--keep" not in cmd:
+                cmd += ["--keep"]
         kept = " (unchanged, kept)" if "unchanged:" in r.stdout else ""
         print("segment %d %s %s%s" % (i, story.SEGMENTS[i][0], "ok" if ok else "FAILED", kept), flush=True)
         if not ok:

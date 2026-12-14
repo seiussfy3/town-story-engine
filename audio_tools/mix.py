@@ -1,6 +1,6 @@
 # python audio_tools/mix.py [total_seconds]   run inside the clip folder   (reads audio/vo.wav, sfx.json, optional audio/music.(wav|mp3)) -> audio/final_audio.wav
 # numpy only. Builds a quiet upbeat bed if no music file exists, places sound effects, ducks the bed under the voice,
-# then masters to the reference loudness (-14 LUFS, true peak under -1 dB; two-pass, linear gain).
+# then masters to the reference loudness (-14 LUFS measured with EBU R128, peak limiter, true peak under -1 dBTP).
 import json, os, sys, wave, subprocess, glob
 import numpy as np
 SR = 48000
@@ -95,17 +95,39 @@ music *= 10 ** ((vr - float(os.environ.get("MUSIC_DB", 22)) - rms(music)) / 20);
 mf = min(n // 3, int(1.0 * SR)); music[-mf:] *= np.linspace(1, 0, mf) ** 1.5   # music fades out over the last second
 mix = vo + music + sfx + amb; fade = int(0.05 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
 save('audio/mix.wav', mix * 0.8)
-# two-pass loudness: measure, then apply one linear gain so the result lands on -14 LUFS (one pass landed ~0.8 LU low)
+# loudness: gentle compression, a measured gain to -14 LUFS (EBU R128) and a peak limiter at -2 dBFS (true peak about
+# -1.5 dBTP), measured again and corrected. (loudnorm one-pass landed ~0.8 LU low, its two-pass linear mode ~0.4 LU low.)
 COMP = 'acompressor=threshold=-18dB:ratio=3:attack=5:release=80'
-LN = 'loudnorm=I=-14:TP=-1.5:LRA=11'
-m = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', 'audio/mix.wav', '-af', COMP + ',' + LN + ':print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
-try:
-    j = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
-    LN += ':measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true' % (j['input_i'], j['input_tp'], j['input_lra'], j['input_thresh'], j['target_offset'])
-except (ValueError, KeyError):
-    pass                                   # measurement failed: fall back to the one-pass filter
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'audio/mix.wav', '-af', COMP + ',' + LN, '-ar', '48000', '-ac', '2', 'audio/final_audio.wav'], check=True)
-rep = {'seconds': round(n / SR, 2), 'voice_rms_db': round(float(vr), 1), 'bed_rms_db': round(float(rms(music)), 1), 'sfx_events': int(len(json.load(open('sfx.json')))) if os.path.exists('sfx.json') else 0, 'sfx_rms_db': round(float(rms(sfx[np.abs(sfx) > 1e-4])) if np.abs(sfx).max() > 0 else -99, 1), 'amb_rms_db': round(float(rms(amb)), 1), 'music': mfile or 'synth bed'}
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'audio/mix.wav', '-af', COMP, '-ar', '48000', '-ac', '2', 'audio/_c.wav'], check=True)
+
+
+def r128(path):
+    """-> (integrated LUFS, true peak dBTP) of a file."""
+    import re
+    e = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    e = e[e.rindex('Summary:'):]
+    return float(re.search(r'I:\s+(-?[\d.]+) LUFS', e).group(1)), float(re.search(r'Peak:\s+(-?[\d.]+|-inf) dBFS', e).group(1))
+
+
+LIM = 'alimiter=limit=0.79:attack=3:release=60:level=0:latency=1'      # -2 dBFS peaks, no added delay
+
+
+def master(gain):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'audio/_c.wav', '-af', 'volume=%.2fdB,%s' % (gain, LIM),
+                    '-ar', '48000', '-ac', '2', 'audio/final_audio.wav'], check=True)
+    return r128('audio/final_audio.wav')
+
+
+li, tp = r128('audio/_c.wav')
+g = -14.0 - li
+lo, to = master(g)
+for _ in range(2):                         # the limiter shaves a little loudness off: correct and measure again
+    if abs(lo + 14.0) <= 0.15:
+        break
+    g += -14.0 - lo
+    lo, to = master(g)
+os.remove('audio/_c.wav')
+rep = {'seconds': round(n / SR, 2), 'voice_rms_db': round(float(vr), 1), 'bed_rms_db': round(float(rms(music)), 1), 'sfx_events': int(len(json.load(open('sfx.json')))) if os.path.exists('sfx.json') else 0, 'sfx_rms_db': round(float(rms(sfx[np.abs(sfx) > 1e-4])) if np.abs(sfx).max() > 0 else -99, 1), 'amb_rms_db': round(float(rms(amb)), 1), 'music': mfile or 'synth bed', 'lufs': lo, 'true_peak_db': to}
 json.dump(rep, open('audio/mix_report.json', 'w'))
 print(json.dumps(rep))
 if os.path.exists('audio/_t.wav'): os.remove('audio/_t.wav')

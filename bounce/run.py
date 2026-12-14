@@ -48,6 +48,17 @@ def load_scene(path):
     return mod.build()
 
 
+def render_stamp(args, bake):
+    """Fingerprint of everything that decides the pictures: render settings, the baked animation, the render code."""
+    import hashlib
+    h = hashlib.sha1(json.dumps([args.res, args.samples, args.quality, args.look, args.blur, args.dof,
+                                 args.frames]).encode())
+    h.update(open(bake, "rb").read())
+    for f in sorted(glob.glob(os.path.join(HERE, "render", "**", "*.py"), recursive=True)):
+        h.update(open(f, "rb").read())
+    return h.hexdigest()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("scene")
@@ -81,14 +92,8 @@ def main():
         return
 
     fdir = os.path.join(out, "frames")
+    stamp, st = render_stamp(args, bake), os.path.join(out, "stamp.txt")
     if args.reuse:
-        import hashlib
-        h = hashlib.sha1(json.dumps([args.res, args.samples, args.quality, args.look, args.blur, args.dof,
-                                     args.frames]).encode())
-        h.update(open(bake, "rb").read())
-        for f in sorted(glob.glob(os.path.join(HERE, "render", "**", "*.py"), recursive=True)):
-            h.update(open(f, "rb").read())
-        stamp, st = h.hexdigest(), os.path.join(out, "stamp.txt")
         same = os.path.exists(st) and open(st).read().split()[:1] == [stamp]
         have = len(glob.glob(os.path.join(fdir, "*.png")))
         if same and have >= len(data["frames"]):
@@ -96,7 +101,7 @@ def main():
             print("done ->", out)
             return
         args.keep = same and have > 0
-        open(st, "w").write(stamp + "\n")
+    open(st, "w").write(stamp + "\n")          # what these frames were drawn from (for a later --reuse)
     if os.path.isdir(fdir) and args.keep:              # resume: the newest frame may be half-written, redo it
         done = sorted(glob.glob(os.path.join(fdir, "*.png")))
         if done:

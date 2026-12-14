@@ -73,7 +73,7 @@ Maki's ears.
 
 ## Limits to know
 
-- A full-quality render takes about 2.1 hours per 60 s episode (1.6 h for 45 s, 3.2 h for 90 s) on this PC (16 samples, 2 jobs; changed 2026-12-14 from 3.2 h). If it stops, `make_clip.sh ... resume` carries on from the last finished frame.
+- A full-quality render takes about 2.1 hours per 60 s episode (1.6 h for 45 s, 3.2 h for 90 s) on this PC (16 samples, 2 jobs; changed 2026-12-14 from 3.2 h). A Blender job killed by a sleep restarts by itself from its last frame; if the whole render stops, `make_clip.sh ... resume` carries on and keeps every finished beat.
   Low-res previews are much faster. Renders keep about 1.5 GB of frames per 11 s, so about 8 GB per 60 s episode
   until the episode is packaged and its frames are cleaned up.
 - Windows puts this PC to sleep after 30 min idle on mains power. Long renders need the PC awake: before a render Claude asks the

@@ -92,7 +92,8 @@ first ask the Claude app to keep the PC awake (`request_keep_awake`), and run th
 refuses to start while the staging check has problems. The mix ducks the music 21 dB under the voice, fades it
 out at the end and masters to -14 LUFS (two-pass), true peak under -1 dBTP.
 
-If the render stops (sleep, crash, power), or after fixing one beat in the final:
+A Blender job that dies mid-beat (it happens when Windows sleeps: seen 2026-12-14) is restarted by itself up to
+twice and continues from its last frame. If the whole render stops (power, app closed), or after fixing one beat:
 `bash ezutachan/tools/make_clip.sh <source> <clip name> resume` keeps every finished beat whose animation did not
 change and continues a half-done one from its last frame. Check `tasklist` for blender.exe first: a render started
 earlier may still be running. After changing a character's look or anything in `assets/`, use `final` instead.
