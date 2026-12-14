@@ -17,6 +17,8 @@ import act as A
 import sit as SI
 
 EXTRAS = ["ben", "zoe", "theo", "nora", "kai", "lily", "milo", "ivy", "dex", "teacher", "principal", "mayor", "jax"]
+# extras that look too much like a main character to stand behind them (same hair mesh / similar hoodie)
+LOOKALIKES = {"washington": ("jax",), "ezutachan": ()}
 _count = {}
 
 

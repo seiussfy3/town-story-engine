@@ -2,14 +2,37 @@
   "provider": "elevenlabs",
   "connection": "ElevenLabs connector in Claude (verified 2026-12-12, Starter plan, 40,000 credits/month)",
   "ezutachan": {
-    "status": "APPROVED by Maki 2026-12-12",
+    "status": "APPROVED by Maki 2026-12-12; locked with benchmark v2 2026-12-14",
     "name": "Luke - Upbeat Gaming Commentator",
     "voice_id": "XwoZPZxbynR76suxXMHd",
     "model_id": "eleven_v4",
     "generations_per_line": 1,
     "style": "young American, upbeat, casual storyteller; not announcer-like",
     "settings": {},
-    "cost_note": "eleven_v4 = 0.5 credits per character; word timestamps come back free with each generation"
+    "cost_note": "eleven_v4 = 0.5 credits per character. The connector returns audio only (no word times): word times come from ezutachan/tools/align_lines.py (free, offline).",
+    "pronunciation_note": "the name 'Ezutachan' was first spoken in the Washington test scene (2026-12-14); if Maki says it is wrong, respell it in the prompt only (captions keep the real spelling)"
+  },
+  "washington": {
+    "status": "CHOSEN 2026-12-14 for the test scene - waiting for Maki's approval (Maki listens; Claude cannot hear audio)",
+    "name": "Sheldon - Quirky, Clever, Enthusiastic",
+    "voice_id": "ujcXHLWtGPYXnqBoMBgg",
+    "model_id": "eleven_v4",
+    "generations_per_line": 1,
+    "style": "young American male, bright, expressive, funny, energetic, small voice cracks; clearly different from Ezutachan's laid-back Luke voice",
+    "settings": {},
+    "tags": "eleven_v4 inline audio tags work, one word each, e.g. [excited]; align_lines.py and dialogue_track.py drop them",
+    "alternatives": [
+      {
+        "name": "Jordan - Warm & Gritty",
+        "voice_id": "OwEAPhTFInN6VSRT9QXm",
+        "why": "witty sidekick, natural, a bit lower and grittier"
+      },
+      {
+        "name": "Liam - Energetic, Social Media Creator",
+        "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+        "why": "premade, energetic young American"
+      }
+    ]
   },
   "supporting": {
     "friend_benchmark": {

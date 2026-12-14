@@ -1,0 +1,330 @@
+{
+ "fps": 30,
+ "face_style": "classic",
+ "caption_style": "group",
+ "cast": {
+  "ezutachan": "ezutachan",
+  "washington": "washington"
+ },
+ "beats": [
+  {
+   "text": "My name is Ezutachan, and this is my friend Washington.",
+   "set": "park",
+   "place": {
+    "ezutachan": [
+     2.4,
+     2.0,
+     12
+    ],
+    "washington": [
+     -2.4,
+     2.0,
+     -12
+    ]
+   },
+   "do": [
+    {
+     "who": "ezutachan",
+     "do": "wave",
+     "at": 0
+    },
+    {
+     "who": "washington",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "point",
+     "xy": [
+      -2.4,
+      2.0
+     ],
+     "face": "happy",
+     "at": "w4"
+    },
+    {
+     "who": "washington",
+     "do": "wave",
+     "side": "l",
+     "face": "wink",
+     "at": "w9-0.1"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "ezutachan",
+      "washington"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "move": "push",
+     "amount": 0.3
+    },
+    {
+     "at": "w4",
+     "on": "washington",
+     "size": "medium",
+     "height": "chest",
+     "az": -20,
+     "world_az": true
+    }
+   ],
+   "life": [
+    2,
+    1
+   ]
+  },
+  {
+   "text": "Hi! Wait... are we on camera right now?",
+   "set": "park",
+   "place": {
+    "ezutachan": [
+     2.4,
+     2.0,
+     30
+    ],
+    "washington": [
+     -2.4,
+     2.0,
+     -12
+    ]
+   },
+   "do": [
+    {
+     "who": "washington",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "washington",
+     "do": "hop",
+     "at": 0
+    },
+    {
+     "who": "washington",
+     "do": "confused",
+     "at": "w1",
+     "until": "w5"
+    },
+    {
+     "who": "washington",
+     "do": "look",
+     "turn": 35,
+     "at": "w2"
+    },
+    {
+     "who": "washington",
+     "do": "turn",
+     "yaw": -50,
+     "at": "w5"
+    },
+    {
+     "who": "washington",
+     "do": "face",
+     "face": "surprised",
+     "at": "w5"
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "smug",
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "washington",
+     "size": "close",
+     "height": "chest",
+     "az": -15,
+     "world_az": true
+    },
+    {
+     "at": "w2",
+     "on": [
+      "washington",
+      "ezutachan"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true
+    }
+   ],
+   "life": [
+    2,
+    1
+   ],
+   "signs": [
+    {
+     "text": "REC",
+     "pos": [
+      0,
+      2.0,
+      5.9
+     ],
+     "show": "w5",
+     "color": "#ef4444",
+     "size": 0.8,
+     "sfx": "ui_pop"
+    }
+   ],
+   "not_shown": {
+    "camera": "meta joke: the camera is the one filming this video; shown as a red REC sign"
+   }
+  },
+  {
+   "text": "The whole time, buddy.",
+   "set": "park",
+   "place": {
+    "ezutachan": [
+     2.4,
+     2.0,
+     40
+    ],
+    "washington": [
+     -2.4,
+     2.0,
+     -50
+    ]
+   },
+   "do": [
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "smug",
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "nod",
+     "at": "w1"
+    },
+    {
+     "who": "washington",
+     "do": "face",
+     "face": "blank",
+     "at": 0
+    },
+    {
+     "who": "washington",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "washington",
+     "do": "sfx",
+     "name": "hit_soft",
+     "gain": 0.6,
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "ezutachan",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "world_az": true
+    },
+    {
+     "at": "w2",
+     "on": "washington",
+     "size": "close",
+     "height": "chest",
+     "az": -25,
+     "world_az": true,
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    2,
+    1
+   ]
+  },
+  {
+   "text": "Then watch my victory dance!",
+   "set": "park",
+   "place": {
+    "ezutachan": [
+     2.4,
+     2.0,
+     35
+    ],
+    "washington": [
+     -2.4,
+     2.0,
+     -15
+    ]
+   },
+   "do": [
+    {
+     "who": "washington",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "washington",
+     "do": "dance",
+     "at": "w3",
+     "until": "w4+2.2"
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "blank",
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "laugh",
+     "at": "w4+0.3",
+     "until": "w4+2.2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "washington",
+     "size": "medium",
+     "height": "chest",
+     "az": -20,
+     "world_az": true
+    },
+    {
+     "at": "w3",
+     "on": [
+      "washington",
+      "ezutachan"
+     ],
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w4+1.1",
+     "on": "washington",
+     "size": "medium",
+     "height": "chest",
+     "az": 15,
+     "world_az": true
+    }
+   ],
+   "life": [
+    2,
+    1
+   ]
+  }
+ ]
+}

@@ -9,6 +9,12 @@ Read first: `ezutachan/README.md`, `ezutachan/SETUP_STATUS.md`, `ezutachan/confi
 Ezutachan's look, voice (Luke, `XwoZPZxbynR76suxXMHd`), music and caption style are locked. Never swap any of
 them, or the voice provider, without Maki saying so.
 
+Washington (co-main, Ezutachan's best friend, added 2026-12-14) is in the cast of every episode by default:
+`"cast": {"ezutachan": "ezutachan", "washington": "washington"}`. His voice is in `voice-registry.json`
+(`washington`). Maki's words stay exact: never write lines for him into Maki's script. Stage him beside Ezutachan,
+reacting and complicating things (`wink`, `confused`, `scared`, `shock`, `celebrate`, `dance`, `laugh`). Lines the
+script gives to "Washington" (or "W:", "Wash:") are his dialogue. Never cast `jax` with him.
+
 ## 0. Machine
 
 - Cloud: `bash ezutachan/scripts/cloud_setup.sh` then `bash ezutachan/scripts/sync_assets.sh` (music + references

@@ -2,7 +2,8 @@
 
     python ezutachan/tools/dialogue_track.py <clip_dir> <lines.json> [audio_dir]
 
-lines.json: {"lines": [{"id", "speaker", "kind": "narration"|"dialogue"|"thought", "file", "text",
+lines.json: {"tail": 0.35 (optional silence after the last line, s),
+             "lines": [{"id", "speaker", "kind": "narration"|"dialogue"|"thought", "file", "text",
                         "words": [[word, start, end], ...], "gap": 0.25 (optional pause before the line)}]}
 Word times are seconds inside each line's own file. The ElevenLabs connector returns audio only, so fill them
 with `python ezutachan/tools/align_lines.py <lines.json>` (free, offline) after downloading the lines.
@@ -74,7 +75,7 @@ def main():
                           text=" ".join(w for w, _, _ in ws)))
         track.append(a)
         t += dur
-    tail = np.zeros(int(0.35 * SR), np.float32)
+    tail = np.zeros(int(float(json.load(open(spec, encoding="utf8")).get("tail", 0.35)) * SR), np.float32)
     v = np.concatenate(track + [tail])
     v = np.clip(v, -1, 1)
     w = wave.open(os.path.join(clip, "audio", "vo.wav"), "w")

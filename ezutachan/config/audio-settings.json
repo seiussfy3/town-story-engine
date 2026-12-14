@@ -8,9 +8,10 @@
     "rights": "UNCONFIRMED - Maki to confirm they may use it on monetized Shorts",
     "do_not_change_pitch_or_speed": true
   },
-  "music_db_under_voice": 22,
+  "music_db_under_voice": 21,
   "ducking": true,
   "target_lufs": -14,
   "true_peak_db": -1,
-  "note": "the engine's audio_tools/mix.py already ducks music and masters to -14 LUFS / -1 dBTP"
+  "note": "the engine's audio_tools/mix.py already ducks music and masters to -14 LUFS / -1 dBTP",
+  "music_note": "21 = story_render.py --music-db default, the level in the approved benchmark v2 (measured: music bed about 24 dB RMS under the voice). Locked 2026-12-14."
 }

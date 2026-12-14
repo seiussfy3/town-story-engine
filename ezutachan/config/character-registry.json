@@ -1,13 +1,38 @@
 {
   "ezutachan": {
-    "status": "design APPROVED by Maki 2026-12-12 (A: black hoodie); 3D model BUILT 2026-12-13 on Maki's PC",
-    "hair": {"catalog_id": 13379434904, "name": "Brown Fringed Hair", "backup_id": 6323945641},
+    "status": "design APPROVED by Maki 2026-12-12 (A: black hoodie); 3D model BUILT 2026-12-13; final look (visible eyes, dark indigo jeans) APPROVED with benchmark v2 2026-12-14 - locked",
+    "hair": {
+      "catalog_id": 13379434904,
+      "name": "Brown Fringed Hair",
+      "backup_id": 6323945641
+    },
     "skin": "#F5CDB0",
     "role": "main character, Maki's brand avatar",
     "official_design": "black zip-up hoodie with white drawstrings, white T-shirt, dark blue loose jeans, white sneakers, messy dark-brown side-swept hair, light peach skin, classic R6 blocky body, simple black eyes",
     "references": "assets/references/ezutachan/ - files ending -2, -4, -6, -8, -10, -12 show the official hoodie design",
     "rejected_variant": "navy collared jacket in files ending -1, -3, -5, -7, -9, -11 (note: the expressions sheet -5 is in this group; use it for face expressions only)",
     "model": "assets/avatars_classic/ezutachan/ (recipe avatars_classic/ezutachan.json; pictures in ezutachan/characters/ezutachan/)",
+    "voice": "see voice-registry.json"
+  },
+  "washington": {
+    "status": "3D model BUILT 2026-12-14 from Maki's reference picture; test scene sent 2026-12-14 - waiting for Maki's approval of look and voice",
+    "role": "co-main character: Ezutachan's best friend, recurring in every episode unless the script leaves him out; Ezutachan stays the brand's main identity",
+    "intro_line": "My name is Ezutachan, and this is my friend Washington.",
+    "hair": {
+      "catalog_id": 13344402340,
+      "name": "Blonde Spiky Hair (UGC by i_Sininho)",
+      "recolour": "#ECB865 golden blond (build_avatar accessory_colors)",
+      "backup_id": 13470517204
+    },
+    "skin": "#F7C9A3",
+    "official_design": "green pullover hoodie with white drawstrings and a front pocket, white T-shirt showing at the neck and hem, beige cargo pants with side flap pockets, black sneakers with white soles and laces, messy golden-blond spiky hair, light peach skin, classic R6 blocky body, solid rectangular hands",
+    "clothes": "painted by ezutachan/characters/washington/make_clothes.py (shirt.png, pants.png) from catalog textures 18454240818 (hoodie base) and 9343030936 (pants fabric)",
+    "face": "own face set assets/faces_by_avatar/washington/ (make_faces.py profile 'washington'): thin dark brows, wider resting grin, open smile with tongue, signature 'wink'; also 'laugh'",
+    "personality": "funny, loyal, friendly, slightly chaotic, curious, sometimes clueless; big dramatic reactions; often complicates the plan",
+    "acting_defaults": "resting face 'neutral' (cheeky grin); jokes and intros 'wink'; surprises 'shock'/'scared'; not getting it 'confused'; wins 'celebrate' or 'dance'; Ezutachan answers with 'smug', 'nod', 'laugh' or the 'facepalm' pose",
+    "references": "ezutachan/assets/references/washington/washington_reference_01.png (private, not in git; the picture wins over this text)",
+    "model": "assets/avatars_classic/washington/ (recipe avatars_classic/washington.json; turnaround ezutachan/characters/washington/turnaround.jpg)",
+    "lookalikes": "cast 'jax' has the same hair mesh family and a hoodie: never cast jax next to Washington (extras skip him automatically, crowd.LOOKALIKES)",
     "voice": "see voice-registry.json"
   },
   "supporting": "33 ready characters in assets/avatars_classic (see assets/cast_lineup.jpg); recurring ones get added here with their voice"

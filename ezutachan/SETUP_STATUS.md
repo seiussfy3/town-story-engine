@@ -1,7 +1,8 @@
 # Ezutachan setup status
 
-Last updated: 2026-12-13 09:15 (Asia/Shanghai). Full readiness check on Maki's computer done. Benchmark v2
-rendered with the look fixes; waiting on Maki's review. Not yet locked for script-only production.
+Last updated: 2026-12-14 (Asia/Shanghai). Maki APPROVED benchmark v2 on 2026-12-14: Ezutachan's look, voice,
+captions and music level are locked and script-only production is on. Washington added as co-main character the
+same day (test scene sent; his look and voice wait for Maki's OK).
 
 ## Verified working on Maki's computer (checked 2026-12-13, every row tested, not assumed)
 
@@ -26,7 +27,7 @@ rendered with the look fixes; waiting on Maki's review. Not yet locked for scrip
 | Claude skills | ezutachan-episode, make-town-video, town-story-scripts, new-character, setup (repo); in-this-town-producer, remotion, blocky-3d-story-video (installed) | skill list |
 | Blender MCP | running (Claude desktop extension); not needed by the engine | process list |
 
-## Benchmark v2 (2026-12-13, current)
+## Benchmark v2 (2026-12-13, APPROVED 2026-12-14)
 
 `bounce/clips/ezu_benchmark/Ezutachan_Benchmark_v2.mp4` + `.srt` (v1 kept next to it): 11.43 s, 1080x1920,
 30 fps, H.264 High yuv420p, AAC 48 kHz stereo, 8.8 MB, -14.6 LUFS integrated, LRA 2.4, -3.9 dBTP true peak,
@@ -49,6 +50,19 @@ Still open (small): Mia's face is darker than her arms in sunlight. Her colours 
 hair (lighting), not a cast error. I cannot watch or listen to video: voice, music level and lip-sync timing need
 Maki's ears.
 
+## Washington, co-main character (added 2026-12-14)
+
+| item | state |
+|---|---|
+| 3D model | built: `assets/avatars_classic/washington/` (recipe `avatars_classic/washington.json`), turnaround `ezutachan/characters/washington/turnaround.jpg` |
+| clothes | painted by `ezutachan/characters/washington/make_clothes.py` (green hoodie, white tee, beige cargo pants, black sneakers) |
+| hair | Blonde Spiky Hair 13344402340, recoloured golden with the new `accessory_colors` in `build_avatar.py` |
+| faces | 27 expressions x 4 mouths in `assets/faces_by_avatar/washington/` (`make_faces.py washington`), with his `wink` |
+| voice | ElevenLabs Sheldon `ujcXHLWtGPYXnqBoMBgg`, eleven_v4 (registry: `config/voice-registry.json`) |
+| acting verbs (all characters) | `laugh`, `dance`, `celebrate`, `scared`, `confused` (STORY_PIPELINE "Acting kit") |
+| test scene | `ezutachan/washington_test/` (`bash ezutachan/washington_test/make_test.sh final`), 4 lines, 82 credits |
+| default cast | both, every episode (`config/production-settings.json` "default_cast", "duo_rules") |
+
 ## Not installed (on purpose)
 
 | item | why not |
@@ -68,14 +82,16 @@ Maki's ears.
 
 ## Waiting on Maki
 
-1. Watch and listen to the benchmark (voice, music level, lip sync, captions).
-2. Approve benchmark v2 (or say what to change). Then settings are locked.
-3. Confirm you have the rights to use the background music on monetized videos.
+1. Watch and listen to the Washington test scene: his look, his voice (Sheldon), and how the voice says
+   "Ezutachan". Say if anything should change.
+2. Confirm you have the rights to use the background music on monetized videos.
 
 ## Decisions made
 
 - 2026-12-12 Maki: look A (black zip hoodie), voice Luke, ElevenLabs limit 40,000 credits/month (only what each
   video needs), finals and character building on Maki's computer, repo stays public (fork), Roblox key in keys.env.
+- 2026-12-14 Maki: benchmark v2 approved (settings locked). Washington added as recurring co-main character,
+  Ezutachan's best friend; recurring line "My name is Ezutachan, and this is my friend Washington."
 - Code is pushed to GitHub branch `claude/project-thread-w3idaf` (push works from this PC).
 - Engine additions: Ezutachan face set + lip sync, 2-4 word captions (white, black outline, yellow active word,
   Montserrat ExtraBold) + SRT, 30 fps, voice track joiner, episode packager with measured report, free word aligner.

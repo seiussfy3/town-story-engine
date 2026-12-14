@@ -23,6 +23,19 @@ Gaps the engine does not have yet (to be built during the benchmark):
 4. 2-5 word caption groups with a yellow active word + an SRT export (the engine does one word at a time).
 5. Episode packaging: `Ezutachan_Episode_NNN.*` files + report.
 
+## Main cast
+
+| who | role | model | voice |
+|---|---|---|---|
+| **Ezutachan** | lead, brand identity, narrator | `assets/avatars_classic/ezutachan` | Luke `XwoZPZxbynR76suxXMHd` (approved) |
+| **Washington** (2026-12-14) | co-main, Ezutachan's best friend: funny, loyal, a bit chaotic | `assets/avatars_classic/washington` | Sheldon `ujcXHLWtGPYXnqBoMBgg` (waiting for approval) |
+
+Both are in every episode by default (`config/production-settings.json` "default_cast" and "duo_rules"). Each
+has his own face set in `assets/faces_by_avatar/<name>/`. Details: `characters/<name>/README.md`.
+
+Acting verbs added for the duo (any character can use them): `laugh`, `dance`, `celebrate`, `scared`,
+`confused` (see `bounce/STORY_PIPELINE.md`, "Acting kit").
+
 ## Where things live
 
 - `config/` - permanent settings (character, voices, captions, audio, render, budget)

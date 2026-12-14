@@ -1,13 +1,41 @@
 {
   "brand": "Ezutachan",
-  "formats": ["In this town...", "In this world..."],
-  "platforms": ["YouTube Shorts", "TikTok", "Facebook Reels", "Instagram Reels"],
+  "formats": [
+    "In this town...",
+    "In this world..."
+  ],
+  "platforms": [
+    "YouTube Shorts",
+    "TikTok",
+    "Facebook Reels",
+    "Instagram Reels"
+  ],
   "engine": "town-story-engine (Blender 3D, R6 blocky rigs) - see ezutachan/README.md",
-  "default_duration_s": [45, 60],
+  "default_duration_s": [
+    45,
+    60
+  ],
   "max_duration_s": 90,
   "script_only_message_means": "full video production",
   "user_script_rule": "use the user's words exactly; no added lines, no calls to action",
   "episode_naming": "Ezutachan_Episode_{NNN}",
-  "benchmark_status": "not started",
-  "approved": false
+  "benchmark_status": "APPROVED by Maki 2026-12-14 (bounce/clips/ezu_benchmark/Ezutachan_Benchmark_v2.mp4)",
+  "approved": true,
+  "approved_on": "2026-12-14",
+  "locked_settings": "look (character-registry.json), voice (voice-registry.json), captions (caption-settings.json), music level and loudness (audio-settings.json), render (render-settings.json): change only when Maki asks",
+  "main_characters": {
+    "ezutachan": "main character and brand identity (narrator voice too)",
+    "washington": "co-main character, Ezutachan's best friend (added 2026-12-14)"
+  },
+  "default_cast": {
+    "ezutachan": "ezutachan",
+    "washington": "washington"
+  },
+  "duo_rules": [
+    "Washington is in every episode by default, beside Ezutachan; leave him out only when Maki's script clearly has no place for him",
+    "Maki's script words stay exact: never add lines for Washington; give him visual acting (reactions, gestures, complicating actions) inside the existing beats",
+    "the intro line 'My name is Ezutachan, and this is my friend Washington.' is used only when the script contains it (it is Maki's recurring line, not something to insert)",
+    "when Claude writes scripts (ideas or scriptwriting requests), Washington joins the plot, reacts and complicates things; Ezutachan stays the lead",
+    "thumbnails: put Washington beside Ezutachan when he matters to the story; Ezutachan is always the bigger face"
+  ]
 }

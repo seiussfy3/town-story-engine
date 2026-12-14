@@ -332,6 +332,20 @@ Built for the "cooties" video; reusable for any creature or transformation premi
 - **Tests:** `python bounce/run.py bounce/scenes/bugtest.py --fps 24 --sheet-only` (stages + every bug);
   `ONLY=marker,sandbox python bounce/run.py bounce/scenes/proptest.py --fps 24 --sheet-only` (any props).
 
+### Acting kit (2026-12-14, Ezutachan + Washington)
+
+- **Verbs** (`"until"` optional, default 1.2-1.8 s; optional `"face"`; they stop early when the same character's
+  next arm action starts, then relax to rest):
+  `laugh` (leans back, hands on the belly, bouncing; face `laugh`), `dance` (victory dance: arms pump overhead,
+  hips and knees swap), `celebrate` (hop, then both arms up pumping, sparkle; face `joy`), `scared` (arms over the
+  chest, fast shake; face `terror`), `confused` (scratches the head, question blip; `"style": "shrug"` shrugs).
+  Loops behind them: `A.loop(kind=laugh|dance|cheer|tremble)` in `moves/act.py`.
+- **Faces:** `wink` and `laugh` exist in Washington's own face set; other characters fall back to `happy`.
+- **Look-alikes:** `crowd.LOOKALIKES` keeps extras that resemble a cast member (jax for washington) out of the
+  background.
+- **Checks:** `picture_words.json` now knows dance, celebrate/cheer, scared/afraid, confused, wink, and accepts
+  `verb:laugh` for laugh.
+
 ### Maze kit: maze sets, the Gatekeeper, moving walls (2026-11-20)
 
 Built for "the maze". Shared pieces live in `render/maze_kit.py` (36-stud block-stone

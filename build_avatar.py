@@ -68,6 +68,20 @@ def save_image(data, path):
     Image.open(io.BytesIO(data) if isinstance(data, bytes) else data).convert("RGBA").save(path)
 
 
+def recolour(path, colour):
+    """Give an accessory texture a new base colour: the median brightness becomes `colour`, darker and lighter
+    strands keep their difference (highlights roll off toward white)."""
+    im = np.array(Image.open(path).convert("RGBA")).astype(float) / 255.0
+    rgb, a = im[..., :3], im[..., 3]
+    lum = rgb @ np.array([0.299, 0.587, 0.114])
+    med = np.median(lum[a > 0.1]) if (a > 0.1).any() else 0.5
+    k = (lum / max(med, 1e-3))[..., None]
+    target = np.array(hex_rgb(colour))
+    new = np.where(k <= 1, target * k, target + (1 - target) * np.clip(k - 1, 0, 1) * 0.8)
+    im[..., :3] = np.clip(new, 0, 1)
+    Image.fromarray((im * 255).round().astype(np.uint8), "RGBA").save(path)
+
+
 def build(spec_path, out_root=None):
     spec = json.load(open(spec_path))
     out = os.path.join(out_root or os.path.join(ROOT, "assets", "avatars"), spec["name"])
@@ -147,6 +161,9 @@ def build(spec_path, out_root=None):
         if tex_ref:
             tex = "acc_%d.png" % aid
             save_image(fetch.fetch(tex_ref), os.path.join(out, tex))
+            colour = spec.get("accessory_colors", {}).get(str(aid))
+            if colour:                     # e.g. {"13344402340": "#F2C46E"}: recolour a hair, keep its shading
+                recolour(os.path.join(out, tex), colour)
         accessories.append(dict(id=aid, name=root.name, part=part, texture=tex, tint=list(tint), **g))
         print("  accessory %-28s -> %s  (%d verts, mesh v%s)" % (root.name, part, len(m["verts"]), m["version"]))
 

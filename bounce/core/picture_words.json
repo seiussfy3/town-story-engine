@@ -640,6 +640,8 @@
     "laughing"
    ],
    "need": [
+    "verb:laugh",
+    "face:laugh",
     "face:joy",
     "face:grin",
     "face:happy"
@@ -1027,6 +1029,62 @@
    "need": [
     "held:letter_blank",
     "prop:letter_blank"
+   ]
+  },
+  {
+   "words": [
+    "dance",
+    "danced",
+    "dancing"
+   ],
+   "need": [
+    "verb:dance"
+   ]
+  },
+  {
+   "words": [
+    "celebrate",
+    "celebrated",
+    "celebrating",
+    "cheer",
+    "cheered",
+    "cheering"
+   ],
+   "need": [
+    "verb:celebrate",
+    "face:joy"
+   ]
+  },
+  {
+   "words": [
+    "scared",
+    "afraid",
+    "terrified"
+   ],
+   "need": [
+    "verb:scared",
+    "face:terror",
+    "face:scream",
+    "verb:shock"
+   ]
+  },
+  {
+   "words": [
+    "confused"
+   ],
+   "need": [
+    "verb:confused",
+    "face:confused"
+   ]
+  },
+  {
+   "words": [
+    "wink",
+    "winked",
+    "winks"
+   ],
+   "need": [
+    "face:wink"
    ]
   }
  ]

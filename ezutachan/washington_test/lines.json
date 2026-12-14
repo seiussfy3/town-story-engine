@@ -1,0 +1,186 @@
+{
+ "about": "Washington test scene voice lines (ElevenLabs eleven_v4, made 2026-12-14, 82 credits, 1 take each). Audio files live in ezutachan/washington_test/audio/ (not in git). Word times are seconds from the start of each file.",
+ "credits_used": 82,
+ "tail": 1.4,
+ "lines": [
+  {
+   "id": "l1",
+   "speaker": "ezutachan",
+   "kind": "dialogue",
+   "file": "audio/l1_ezutachan.mp3",
+   "voice_id": "XwoZPZxbynR76suxXMHd",
+   "text": "My name is Ezutachan, and this is my friend Washington.",
+   "words": [
+    [
+     "My",
+     0.0,
+     0.16
+    ],
+    [
+     "name",
+     0.17,
+     0.43
+    ],
+    [
+     "is",
+     0.44,
+     0.63
+    ],
+    [
+     "Ezutachan,",
+     0.64,
+     1.3
+    ],
+    [
+     "and",
+     1.6,
+     1.97
+    ],
+    [
+     "this",
+     1.98,
+     2.13
+    ],
+    [
+     "is",
+     2.14,
+     2.26
+    ],
+    [
+     "my",
+     2.27,
+     2.38
+    ],
+    [
+     "friend",
+     2.39,
+     2.66
+    ],
+    [
+     "Washington.",
+     2.67,
+     3.35
+    ]
+   ]
+  },
+  {
+   "id": "l2",
+   "speaker": "washington",
+   "kind": "dialogue",
+   "file": "audio/l2_washington.mp3",
+   "gap": 0.2,
+   "voice_id": "ujcXHLWtGPYXnqBoMBgg",
+   "text": "[excited] Hi! Wait... are we on camera right now?",
+   "words": [
+    [
+     "Hi!",
+     0.09,
+     0.66
+    ],
+    [
+     "Wait...",
+     1.07,
+     1.27
+    ],
+    [
+     "are",
+     1.71,
+     1.83
+    ],
+    [
+     "we",
+     1.84,
+     2.04
+    ],
+    [
+     "on",
+     2.05,
+     2.15
+    ],
+    [
+     "camera",
+     2.16,
+     2.58
+    ],
+    [
+     "right",
+     2.6,
+     2.75
+    ],
+    [
+     "now?",
+     2.77,
+     3.06
+    ]
+   ],
+   "words_note": "aligner missed 'right now?' (2026-12-14); last three words set by hand from the speech envelope (stop dips at 2.16, 2.76)"
+  },
+  {
+   "id": "l3",
+   "speaker": "ezutachan",
+   "kind": "dialogue",
+   "file": "audio/l3_ezutachan.mp3",
+   "gap": 0.2,
+   "voice_id": "XwoZPZxbynR76suxXMHd",
+   "text": "The whole time, buddy.",
+   "words": [
+    [
+     "The",
+     0.0,
+     0.15
+    ],
+    [
+     "whole",
+     0.16,
+     0.64
+    ],
+    [
+     "time,",
+     0.65,
+     1.12
+    ],
+    [
+     "buddy.",
+     1.13,
+     1.56
+    ]
+   ]
+  },
+  {
+   "id": "l4",
+   "speaker": "washington",
+   "kind": "dialogue",
+   "file": "audio/l4_washington.mp3",
+   "gap": 0.15,
+   "voice_id": "ujcXHLWtGPYXnqBoMBgg",
+   "text": "[excited] Then watch my victory dance!",
+   "words": [
+    [
+     "Then",
+     0.0,
+     0.33
+    ],
+    [
+     "watch",
+     0.34,
+     0.59
+    ],
+    [
+     "my",
+     0.6,
+     0.78
+    ],
+    [
+     "victory",
+     0.79,
+     1.36
+    ],
+    [
+     "dance!",
+     1.37,
+     1.96
+    ]
+   ]
+  }
+ ]
+}

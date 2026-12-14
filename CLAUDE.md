@@ -8,6 +8,9 @@ pictures; Python does everything else. It all runs on the user's own computer, f
 
 Before any video work, read `ezutachan/README.md`, `ezutachan/SETUP_STATUS.md` and `ezutachan/config/*.json`.
 Ezutachan is the main character of every video; his look, voice, music and caption style there are permanent.
+Washington (added 2026-12-14) is the co-main character, Ezutachan's best friend, and is in every episode by default
+(`ezutachan/characters/washington/README.md`, registries in `ezutachan/config/`). Never add lines for him to Maki's
+scripts; give him acting instead.
 A message that is only a script means: make the full video. In a fresh cloud machine run
 `bash ezutachan/scripts/cloud_setup.sh` first. Voices come from ElevenLabs only (never swap provider silently).
 

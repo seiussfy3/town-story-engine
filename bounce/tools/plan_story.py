@@ -26,6 +26,8 @@ plan.json
 }
 
 "at": "wN" = start of the beat's N-th word (0-based), "wN+0.3" / "wN-0.2" offsets, or seconds from the beat start.
+Acting (2026-12-14): laugh, dance, celebrate (hop + arms up + sparkle), scared (cower + shake), confused
+(scratches head; "style": "shrug"), each with "until" (default 1.2-1.8 s) and an optional "face".
 Verbs: walk run scurry carry (to [x,y], "stop": false keeps walking), fall (face, direction), fall_back,
 drop (height: falls out of the sky, impact at "at"), sink (to/by, slam), pop (out of the floor), slide (dist, after a fall), backwards (dist, dur), get_up,
 help_up (target), jump (dx, dy, height), hop, pose (pose, face), look (turn, nod), nod, shock, wave (side),
@@ -125,6 +127,19 @@ def _at(b, v, T0):
     i = min(int(m.group(1)), len(b["_wt"]) - 1)
     off = float(m.group(2).replace(" ", "")) if m.group(2) else 0.0
     return max(0.0, b["_wt"][i] - T0 + off)
+
+
+# verbs that move the arms (a held pose relaxes when the next of these starts)
+UPPER = ("pose", "point", "wave", "shock", "selfie", "photo", "hold", "eat", "give", "sit", "lie", "sleep",
+         "ride", "loop", "fall", "drop", "fall_back", "laugh", "dance", "celebrate", "scared", "confused")
+# acting verbs (2026-12-14, for the Ezutachan/Washington duo): default length in seconds ("until" overrides)
+ACTING = {"laugh": 1.4, "dance": 1.8, "celebrate": 1.6, "scared": 1.4, "confused": 1.2}
+
+
+def _next_upper(b, who, t, at):
+    """Start of the next arm-moving action of `who` after t in this beat (inf if none)."""
+    ts = [at(d.get("at", 0.0)) for d in b.get("do", []) if d.get("who") == who and d.get("do") in UPPER]
+    return min([u for u in ts if u > t + 0.01] + [float("inf")])
 
 
 # ------------------------------------------------------------------ story helpers (segment-local times)
@@ -642,6 +657,32 @@ def build_beat(plan, i):
                 S.effect(t + 0.1, "sparkle", pos=(tg.value("root.x", t), tg.value("root.y", t), 4.5), n=1)
                 S.effect(t + 0.1, "sfx", name="rise", gain=0.4)
             reactions.append((t, a))
+        elif verb in ACTING:                         # laugh / dance / celebrate / scared / confused (2026-12-14)
+            t1 = at(d["until"]) if "until" in d else t + ACTING[verb]
+            t1 = min(t1, _next_upper(b, d["who"], t, at), dur)
+            if verb == "laugh":
+                a.face(t, d.get("face", "laugh"))
+                A.loop(a, t, t1, kind="laugh")
+            elif verb == "dance":
+                a.face(t, d.get("face", "happy"))
+                A.loop(a, t, t1, kind="dance")
+            elif verb == "celebrate":                # hop, then arms up pumping, sparkle
+                a.face(t, d.get("face", "joy"))
+                t_land = J.hop(a, t, scene=S)
+                A.loop(a, min(t_land, t1), t1, kind="cheer")
+                S.effect(t + 0.1, "sparkle", pos=(a.value("root.x", t), a.value("root.y", t), 5.0), n=5, area=1.6)
+                S.effect(t + 0.1, "sfx", name="sparkle", gain=0.45)
+            elif verb == "scared":
+                a.face(t, d.get("face", "terror"))
+                A.loop(a, t, t1, kind="tremble")
+            else:                                    # confused: scratches his head (or "style": "shrug")
+                a.face(t, d.get("face", "confused"))
+                if d.get("style") == "shrug":
+                    A.pose(a, t, "shrug")
+                else:
+                    A.loop(a, t, t1, kind="headscrub")
+                S.effect(t, "sfx", name="ui_question", gain=0.35)
+            reactions.append((t, a))
         elif verb == "loop":                         # repeated arm motion: scrub / stir / sharpen
             A.loop(a, t, at(d["until"]) if "until" in d else dur, kind=d.get("kind", "scrub"))
         elif verb == "sit":                          # {"on": "chair2" | "bench1" | "bed" | "swing1" | "floor", "h"}
@@ -800,14 +841,17 @@ def build_beat(plan, i):
         else:
             U.alive_layer(a, 0.0, dur)               # busy characters never freeze between actions
     # held reaction poses relax back to rest after ~1.6 s unless something else moves the arms first
-    UPPER = ("pose", "point", "wave", "shock", "selfie", "photo", "hold", "eat", "give", "sit", "lie", "sleep",
-             "ride", "loop", "fall", "drop", "fall_back")
     evs = [(at(d.get("at", 0.0)), d) for d in b.get("do", []) if d.get("do") in UPPER and "who" in d]
     for t_, d in evs:
-        if d["do"] != "pose" or d.get("keep"):
+        if d.get("keep") or d["do"] not in ("pose",) + tuple(ACTING):
             continue
         nxt = min([u for u, e in evs if e["who"] == d["who"] and u > t_ + 0.01] + [dur])
-        tr = t_ + d.get("hold", 1.6)
+        if d["do"] == "pose":
+            tr = t_ + d.get("hold", 1.6)
+        else:                                        # acting loops relax when they end
+            tr = min(at(d["until"]) if "until" in d else t_ + ACTING[d["do"]], nxt)
+            if d["do"] == "confused" and d.get("style") == "shrug":
+                tr = t_ + d.get("hold", 1.6)
         if tr < nxt - 0.3 and tr < dur - 0.4:
             A.pose(actors[d["who"]], tr, "neutral")
     add_turkeys(S, b, at, actors)
@@ -865,7 +909,9 @@ def build_beat(plan, i):
         xs = [a.value("root.x", 0) for a in actors.values()] or [0]
         ys = [a.value("root.y", 0) for a in actors.values()] or [0]
         ko = (min(xs) - 8, min(ys) - 4, max(xs) + 8, max(ys) + 4)
-        avoid = tuple(set(cast.values()))           # extras never look like a story character
+        avoid = set(cast.values())                   # extras never look like a story character
+        avoid |= {x for c in cast.values() for x in crowd.LOOKALIKES.get(c, ())}
+        avoid = tuple(avoid)
         if life[0]:
             crowd.walkers(S, 0.0, dur, n=life[0], seed=11 + i, keep_out=ko, avoid=avoid)
         if life[1]:

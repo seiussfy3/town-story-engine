@@ -422,7 +422,7 @@ FACES_BY_AVATAR = os.path.join(ROOT, "assets", "faces_by_avatar")
 FACE_ALIAS = {"joy": "happy", "love": "happy", "blushing": "happy", "terror": "shock", "scream": "shock",
               "surprised": "shock", "dizzy": "shock", "pain": "worried", "teary": "sad", "sob": "cry",
               "furious": "angry", "evil": "smug", "sleep": "blank", "confused": "sus", "thinking": "sus",
-              "determined": "neutral"}
+              "determined": "neutral", "laugh": "happy", "wink": "happy"}
 
 
 def face_image(fname, avatar=None):

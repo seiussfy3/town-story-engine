@@ -477,6 +477,12 @@ def loop(a, t0, t1, kind="scrub", scene=None):
                arm swing 70 <-> 105 + raise +-10; front arm counter-tilts +-7 half a period later; head locked
     tantrum    period 11 fr (keyed, sprung): torso roll +-15, arms in a V pumping +-15 out of phase, legs kick
                at the roll extremes
+    laugh      (2026-12-14) belly laugh: leans back, hands on the belly, head up; torso and head bounce in a
+               5 fr cycle (1.5 fr travel + 1 fr hold per half)
+    dance      (2026-12-14) victory dance: arms pump overhead in anti-phase, torso rolls and twists, knees swap,
+               10 fr cycle
+    cheer      (2026-12-14) both arms up in a V, pumping together, head back; 8 fr cycle
+    tremble    (2026-12-14) scared: arms folded high over the chest (cover), fast small shake (3 fr cycle)
     Returns t1."""
     if kind in ("scrub", "headscrub"):
         pose(a, t0, kind, dip=False)
@@ -502,6 +508,34 @@ def loop(a, t0, t1, kind="scrub", scene=None):
         segs = [(1.0, 1.5, 0.5), (-1.0, 1.5, 0.5)]
         ch = {"rarm.swing": (9, 0), "rarm.raise": (9, 1.0)}
         _wave_layer(a, t0 + 2 * F, t1, segs, ch, bounce=0.1, ramp_fr=1.0)
+        return t1
+    if kind == "laugh":
+        pose(a, t0, {"arms.swing": (36, 36), "arms.twist": (40, 40), "arms.raise": (6, 6), "torso.pitch": -7,
+                     "head.nod": -16}, dip=False)
+        segs = [(1.0, 1.5, 1.0), (-1.0, 1.5, 1.0)]
+        ch = {"torso.pitch": (3.0, 0), "head.nod": (5.0, 0.5), "larm.swing": (4.0, 0), "rarm.swing": (4.0, 0)}
+        _wave_layer(a, t0 + 2 * F, t1, segs, ch, bounce=0.12)
+        return t1
+    if kind == "dance":
+        pose(a, t0, {"arms.swing": (118, 118), "arms.raise": (-12, -12), "arms.twist": (0, 0), "head.nod": -6},
+             dip=False)
+        segs = [(1.0, 2.5, 2.5), (-1.0, 2.5, 2.5)]
+        ch = {"larm.swing": (40, 0), "rarm.swing": (-40, 0), "torso.roll": (7, 0), "torso.twist": (8, 0.5),
+              "head.tilt": (-7, 1.0), "lleg.swing": (10, 0), "rleg.swing": (-10, 0)}
+        _wave_layer(a, t0 + 2 * F, t1, segs, ch, bounce=0.15)
+        return t1
+    if kind == "cheer":
+        pose(a, t0, "both_arms_up", dip=False)
+        segs = [(1.0, 1.5, 2.5), (-1.0, 1.5, 2.5)]
+        ch = {"larm.swing": (-10, 0), "rarm.swing": (-10, 0), "larm.raise": (8, 0), "rarm.raise": (8, 0),
+              "head.nod": (-4, 0.5)}
+        _wave_layer(a, t0 + 2 * F, t1, segs, ch, bounce=0.15)
+        return t1
+    if kind == "tremble":
+        pose(a, t0, "cover", dip=False)
+        segs = [(1.0, 1.0, 0.5), (-1.0, 1.0, 0.5)]
+        ch = {"torso.roll": (2.2, 0), "head.tilt": (2.5, 0.5), "larm.swing": (2.0, 0), "rarm.swing": (-2.0, 0)}
+        _wave_layer(a, t0 + 2 * F, t1, segs, ch, bounce=0.0, ramp_fr=1.0)
         return t1
     if kind == "tantrum":
         pose(a, t0, {"arms.raise": (-60, -60), "arms.swing": (170, 170), "arms.twist": (0, 0), "head.nod": -12},

@@ -1,6 +1,7 @@
 """Make the face pictures used for expressions and lip sync.
 
-    python ezutachan/tools/make_faces.py
+    python ezutachan/tools/make_faces.py                      everyone (ezutachan, washington, classic)
+    python ezutachan/tools/make_faces.py washington           just one face set
 
 1. Ezutachan's own face set (from his reference sheets: solid black oval eyes, short dark-brown brows, simple
    black mouth lines, a red open mouth when shocked) -> assets/faces_by_avatar/ezutachan/<expression>.png
@@ -13,6 +14,7 @@ All pictures are 512x512 RGBA decals laid out like the classic 256x256 Roblox fa
 in 256 units), so they sit on the head exactly where the normal face sits.
 """
 import os
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -61,24 +63,37 @@ def eyes(d, kind="open", look=0.0):
             d.arc(S(cx - 12, 66, cx + 12, 92), 200, 340, fill=BLACK, width=6 * SS)
         elif kind == "closed":
             d.arc(S(cx - 12, 60, cx + 12, 84), 20, 160, fill=BLACK, width=5 * SS)
+        elif kind == "wink":           # viewer's left eye shut (^), the other open: Washington's signature
+            if cx - look < 128:
+                d.arc(S(cx - 12, 66, cx + 12, 92), 200, 340, fill=BLACK, width=6 * SS)
+            else:
+                d.ellipse(S(cx - 9.5, 56, cx + 9.5, 94), fill=BLACK)
 
 
-def brows(d, kind="calm"):
+def brows(d, kind="calm", color=None, width=7):
     # (left inner y, left outer y) mirrored for the right brow
     shapes = {"calm": (44, 44), "up": (36, 38), "angry": (50, 38), "sad": (38, 48), "worried": (36, 46),
-              "focused": (46, 40)}
+              "focused": (46, 40), "cheeky": (42, 34)}
+    c = color or BROW
     if kind == "sus":
-        d.line(S(93, 46, 117, 46), fill=BROW, width=7 * SS)
-        d.line(S(139, 34, 163, 40), fill=BROW, width=7 * SS)
+        d.line(S(93, 46, 117, 46), fill=c, width=width * SS)
+        d.line(S(139, 34, 163, 40), fill=c, width=width * SS)
         return
     inner, outer = shapes[kind]
-    d.line(S(93, outer, 116, inner), fill=BROW, width=7 * SS)
-    d.line(S(140, inner, 163, outer), fill=BROW, width=7 * SS)
+    d.line(S(93, outer, 116, inner), fill=c, width=width * SS)
+    d.line(S(140, inner, 163, outer), fill=c, width=width * SS)
 
 
 def mouth(d, kind):
     if kind == "smile":
         d.arc(S(102, 140, 154, 186), 25, 155, fill=BLACK, width=5 * SS)
+    elif kind == "smile_wide":                 # Washington's resting grin: wider and a bit deeper
+        d.arc(S(96, 136, 160, 190), 22, 158, fill=BLACK, width=5 * SS)
+    elif kind == "open_smile":                 # open D smile with a tongue, no teeth (Washington's reference)
+        d.chord(S(100, 140, 156, 200), 0, 180, fill=BLACK)
+        d.chord(S(104.5, 144, 151.5, 195.5), 0, 180, fill=DARK)
+        d.ellipse(S(114, 178, 142, 198), fill=TONGUE)
+        d.chord(S(100, 140, 156, 200), 0, 180, outline=BLACK, width=4 * SS)
     elif kind == "flat":
         d.line(S(112, 172, 144, 172), fill=BLACK, width=5 * SS)
     elif kind == "frown":
@@ -162,6 +177,30 @@ EZU_SET = {
 }
 
 
+# Washington (2026-12-14): same face language as Ezutachan, but cheekier: thin dark brows that lift at the outer
+# ends, a wider resting grin, an open smile with a tongue (his reference picture) and a signature wink.
+WASH_SET = dict(EZU_SET)
+WASH_SET.update({
+    "neutral": ("open", "cheeky", "smile_wide", None),
+    "happy": ("open", "up", "open_smile", None),
+    "joy": ("happy", "up", "open_smile", None),
+    "grin": ("open", "cheeky", "grin", None),
+    "talk": ("open", "cheeky", "talk", None),
+    "wink": ("wink", "cheeky", "open_smile", None),
+    "laugh": ("happy", "up", "grin", None),
+    "smug": ("half", "cheeky", "smirk", None),
+    "love": ("happy", "up", "open_smile", None),
+})
+
+# who gets their own face set: expression table, how far below the classic layout the eyes/brows/tears and the
+# mouth sit (256 units; their fringes hang over the classic eye line: Ezutachan 26/10 checked on close-up renders
+# 2026-12-13, with 0 his fringe hid most of the eyes), brow colour and thickness
+PROFILES = {
+    "ezutachan": dict(set=EZU_SET, eyes_dy=26, mouth_dy=10, brow=BROW, brow_w=7),
+    "washington": dict(set=WASH_SET, eyes_dy=22, mouth_dy=8, brow=(46, 32, 22, 255), brow_w=5),
+}
+
+
 # lip-sync mouths follow the mood: a grin-shaped open mouth on a shocked or sad face reads as laughing
 TALK_RED = {"shock", "surprised", "scream", "terror"}
 TALK_FROWN = {"sad", "cry", "sob", "teary", "angry", "furious", "worried"}
@@ -179,17 +218,12 @@ def talk_mouth(expr, k):
     return k
 
 
-# Ezutachan's fringe hangs lower than the classic face's eye line, so his eyes, brows and tears sit lower than the
-# classic layout (in 256 units). Checked on close-up renders 2026-12-13: with 0 the fringe hid most of the eyes.
-EZU_EYES_DY = 26
-EZU_MOUTH_DY = 10
-
-
-def ezu_face(expr, mouth_kind=None):
-    e, b, m, extra = EZU_SET[expr]
+def ezu_face(expr, mouth_kind=None, who="ezutachan"):
+    P = PROFILES[who]
+    e, b, m, extra = P["set"][expr]
     top, d = canvas()
     eyes(d, e)
-    brows(d, b)
+    brows(d, b, P["brow"], P["brow_w"])
     if extra == "tears":
         tears(d)
     low, d2 = canvas()
@@ -198,8 +232,8 @@ def ezu_face(expr, mouth_kind=None):
     elif m:
         mouth(d2, m)
     im, _ = canvas()
-    im.alpha_composite(top, (0, EZU_EYES_DY * SS))
-    im.alpha_composite(low, (0, EZU_MOUTH_DY * SS))
+    im.alpha_composite(top, (0, P["eyes_dy"] * SS))
+    im.alpha_composite(low, (0, P["mouth_dy"] * SS))
     return finish(im)
 
 
@@ -225,12 +259,20 @@ def mouth_layer(kind):
     return finish(im)
 
 
-def main():
-    os.makedirs(EZU, exist_ok=True)
-    for expr in EZU_SET:
-        ezu_face(expr).save(os.path.join(EZU, expr + ".png"))
-        for k in ("m1", "m2", "m3"):
-            ezu_face(expr, talk_mouth(expr, k)).save(os.path.join(EZU, "%s__%s.png" % (expr, k)))
+def main(which=None):
+    which = which or list(PROFILES) + ["classic"]
+    for who in PROFILES:
+        if who not in which:
+            continue
+        out = os.path.join(ROOT, "assets", "faces_by_avatar", who)
+        os.makedirs(out, exist_ok=True)
+        for expr in PROFILES[who]["set"]:
+            ezu_face(expr, who=who).save(os.path.join(out, expr + ".png"))
+            for k in ("m1", "m2", "m3"):
+                ezu_face(expr, talk_mouth(expr, k), who).save(os.path.join(out, "%s__%s.png" % (expr, k)))
+        print("%s faces: %d -> %s" % (who, len(PROFILES[who]["set"]) * 4, out))
+    if "classic" not in which:
+        return
     n = 0
     for f in sorted(os.listdir(CLASSIC)):
         if not f.endswith(".png") or "__" in f:
@@ -241,9 +283,8 @@ def main():
             out.alpha_composite(mouth_layer(talk_mouth(f[:-4], k)))
             out.save(os.path.join(CLASSIC, "%s__%s.png" % (f[:-4], k)))
             n += 1
-    print("Ezutachan faces:", len(EZU_SET) * 4, "-> " + EZU)
     print("classic lip-sync faces:", n, "-> " + CLASSIC)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:] or None)

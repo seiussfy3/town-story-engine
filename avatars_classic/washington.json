@@ -1,0 +1,22 @@
+{
+  "name": "washington",
+  "role": "Washington, Ezutachan's best friend and co-main character",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#F7C9A3",
+    "torso": "#F7C9A3",
+    "left_arm": "#F7C9A3",
+    "right_arm": "#F7C9A3",
+    "left_leg": "#F7C9A3",
+    "right_leg": "#F7C9A3"
+  },
+  "face": "assets/faces_by_avatar/washington/neutral.png",
+  "accessories": [
+    13344402340
+  ],
+  "accessory_colors": {
+    "13344402340": "#ECB865"
+  },
+  "shirt": "ezutachan/characters/washington/shirt.png",
+  "pants": "ezutachan/characters/washington/pants.png"
+}
