@@ -87,6 +87,13 @@ SURFACES = {
 }
 
 
+# Set dressing tall enough to hide a face (the staging check treats it like a prop): name -> (x0, y0, z0, x1, y1, z1).
+DRESSING = {
+    "dining_room": {"ham": (-1.4, -7.4, 3.0, 1.4, -4.6, 4.6),
+                    "candle_l": (-7.7, -6.2, 3.0, -7.3, -5.8, 4.2), "candle_r": (7.3, -6.2, 3.0, 7.7, -5.8, 4.2)},
+}
+
+
 # Seats per set: name -> (x, y, yaw, h). yaw = the way the sitter faces (0 = toward the camera side +y).
 SEATS = {
     "dining_room": {"chair%d" % (i + 1): (x, -10.0, 0.0, 1.55) for i, x in enumerate((-8, -4, 0, 4, 8))},

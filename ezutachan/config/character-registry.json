@@ -15,7 +15,7 @@
     "voice": "see voice-registry.json"
   },
   "washington": {
-    "status": "3D model BUILT 2026-12-14 from Maki's reference picture; test scene sent 2026-12-14 - waiting for Maki's approval of look and voice",
+    "status": "3D model BUILT 2026-12-14 from Maki's reference picture; design APPROVED by Maki 2026-12-14 after the test scene - locked",
     "role": "co-main character: Ezutachan's best friend, recurring in every episode unless the script leaves him out; Ezutachan stays the brand's main identity",
     "intro_line": "My name is Ezutachan, and this is my friend Washington.",
     "hair": {

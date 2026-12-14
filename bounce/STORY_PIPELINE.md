@@ -385,7 +385,10 @@ walls with ivy, a real random grid maze, lanterns, moon fills, houses, the tiny 
 
 ```
 python bounce/tools/story_render.py bounce/clips/<name> --res 540x960 --samples 8 --jobs 4         # preview
-python bounce/tools/story_render.py bounce/clips/<name> --res 1080x1920 --samples 32 --quality final --jobs 3
+python bounce/tools/story_render.py bounce/clips/<name> --res 1080x1920 --samples 16 --quality final --jobs 2
+python bounce/tools/story_render.py bounce/clips/<name> --res 1080x1920 --samples 16 --quality final --jobs 2 --resume
+      # --resume: keeps every segment whose animation, settings and render code are unchanged (after a stop, or
+      # after fixing one beat); render without it after changing a character or assets/
 python bounce/tools/story_render.py bounce/clips/<name> --only-post        # re-grade / re-caption / re-mix only
 ```
 
@@ -416,7 +419,7 @@ the review of earlier videos.
 |---|---|---|
 | PICTURE | the line names a word from `core/picture_words.json` and the beat stages none of its evidence | stage it (set, named prop, `hold` item, verb, face, creature); if it can't be built, rewrite the line BEFORE voicing. A beat may waive a word with `"not_shown": {"word": "why"}` (e.g. "the remote went missing"); every waiver is printed for the user |
 | BACK | the subject's face is turned more than 80 deg from the lens | turn the subject toward the camera or move the camera (`waz` in front of the face) |
-| BLOCK | a cast member or a box prop is between the lens and a subject | move the camera or the blocker |
+| BLOCK | a cast member, a box prop or tall set dressing (`core/propinfo.py` DRESSING, e.g. the dining table's ham) is between the lens and a subject | move the camera or the blocker |
 | INSIDE | the camera is inside a body or prop | move the camera |
 | EDGE / TINY | head out of frame or at the edge / subject under 12 % of the frame height | tighter size, recentre |
 | CLIP | extras, crowd members or creatures pass through someone | spread the crowd (`gap`, `row`), move the creature |
@@ -427,7 +430,7 @@ inside a wall or counter). Then:
 
 - Look at the contact sheets (`sheet_*.jpg`). Check that every shot shows the place the line names, that extras
   never block the hero, that no camera sits inside a wall or prop, and that the bus and other moving props read.
-- Check `sfx.json` and `amb.json` exist. Run `ffprobe` on `out.mp4` and confirm 1080x1920, 24 fps, the right
+- Check `sfx.json` and `amb.json` exist. Run `ffprobe` on `out.mp4` and confirm 1080x1920, the plan's fps (24 by default, 30 for Ezutachan), the right
   duration and an audio stream.
 - You cannot hear the audio: say so, and list what was placed.
 

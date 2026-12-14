@@ -91,6 +91,9 @@ def _prop_boxes(S, t):
             if sz < 0.3:                       # flat things on the floor (mud, paper) never block
                 continue
             out.append(((p.get("name") or "prop") + "@(%.0f,%.0f)" % (x, y), [x - sx / 2, y - sy / 2, z], [x + sx / 2, y + sy / 2, z + sz]))
+    import propinfo
+    for name, b in propinfo.DRESSING.get(getattr(S, "set", None), {}).items():     # the set's own table dressing
+        out.append(("the set's " + name, list(b[:3]), list(b[3:])))
     return out
 
 

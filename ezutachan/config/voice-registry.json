@@ -10,10 +10,10 @@
     "style": "young American, upbeat, casual storyteller; not announcer-like",
     "settings": {},
     "cost_note": "eleven_v4 = 0.5 credits per character. The connector returns audio only (no word times): word times come from ezutachan/tools/align_lines.py (free, offline).",
-    "pronunciation_note": "the name 'Ezutachan' was first spoken in the Washington test scene (2026-12-14); if Maki says it is wrong, respell it in the prompt only (captions keep the real spelling)"
+    "pronunciation_note": "the name 'Ezutachan' was first spoken in the Washington test scene (2026-12-14); Maki confirmed 2026-12-14 that Luke says it right: keep the plain spelling 'Ezutachan' in prompts"
   },
   "washington": {
-    "status": "CHOSEN 2026-12-14 for the test scene - waiting for Maki's approval (Maki listens; Claude cannot hear audio)",
+    "status": "APPROVED by Maki 2026-12-14 after the test scene - locked",
     "name": "Sheldon - Quirky, Clever, Enthusiastic",
     "voice_id": "ujcXHLWtGPYXnqBoMBgg",
     "model_id": "eleven_v4",

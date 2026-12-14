@@ -185,6 +185,7 @@ def cmd_check(a):
             print("    - " + m)
         bad += len(msgs)
     print("\n%d problem(s)" % bad)
+    return bad
 
 
 def _render(a, extra):
@@ -208,7 +209,7 @@ def cmd_demo(a):
     cmd_check(a)
     print("3/3 drawing the video (about 1-5 minutes)...")
     if a.final:
-        _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
+        _render(a, ["--res", "1080x1920", "--samples", "16", "--quality", "final", "--jobs", a.jobs])
     else:
         _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
     print()
@@ -245,7 +246,7 @@ def main():
     if a.jobs is None:
         sys.path.insert(0, ROOT)
         import settings
-        a.jobs = str(settings.load().get("render_jobs", 3))
+        a.jobs = str(settings.load().get("render_jobs", 2))
     if a.cmd == "demo":
         return cmd_demo(a)
     if not a.name:
@@ -255,12 +256,12 @@ def main():
     elif a.cmd == "voice":
         cmd_voice(a)
     elif a.cmd == "check":
-        cmd_check(a)
+        sys.exit(1 if cmd_check(a) else 0)       # non-zero when there are problems (scripts stop before a render)
     elif a.cmd == "preview":
         _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
         subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
-        _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
+        _render(a, ["--res", "1080x1920", "--samples", "16", "--quality", "final", "--jobs", a.jobs])
     elif a.cmd == "dub":
         cmd_dub(a)
     elif a.cmd == "post":

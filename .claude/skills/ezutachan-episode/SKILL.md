@@ -1,76 +1,109 @@
 ---
 name: ezutachan-episode
-description: Make a full Ezutachan episode from a script (a message that is only a script means this). Covers voice lines on ElevenLabs within the credit budget, staging with Ezutachan, lip sync, grouped captions, the final render on Maki's computer and the Ezutachan_Episode_NNN delivery files with a measured report.
+description: Make a full Ezutachan episode from a script (a message that is only a script means this). Covers voice lines on ElevenLabs within the credit budget, staging with Ezutachan and Washington, lip sync, grouped captions, the final render on Maki's computer and the Ezutachan_Episode_NNN delivery files with a measured report.
 ---
 
 # Make an Ezutachan episode
 
 Read first: `ezutachan/README.md`, `ezutachan/SETUP_STATUS.md`, `ezutachan/config/*.json`, `bounce/STORY_PIPELINE.md`.
-Ezutachan's look, voice (Luke, `XwoZPZxbynR76suxXMHd`), music and caption style are locked. Never swap any of
-them, or the voice provider, without Maki saying so.
+Ezutachan's look, voice (Luke, `XwoZPZxbynR76suxXMHd`), music and caption style are locked. Washington's look and
+voice (Sheldon, `ujcXHLWtGPYXnqBoMBgg`) are locked too (Maki approved them 2026-12-14). Never swap any of them, or
+the voice provider, without Maki saying so. Setup is done and verified (production readiness 2026-12-14): do not
+redo it; start producing.
 
-Washington (co-main, Ezutachan's best friend, added 2026-12-14) is in the cast of every episode by default:
-`"cast": {"ezutachan": "ezutachan", "washington": "washington"}`. His voice is in `voice-registry.json`
-(`washington`). Maki's words stay exact: never write lines for him into Maki's script. Stage him beside Ezutachan,
-reacting and complicating things (`wink`, `confused`, `scared`, `shock`, `celebrate`, `dance`, `laugh`). Lines the
-script gives to "Washington" (or "W:", "Wash:") are his dialogue. Never cast `jax` with him.
+Washington (co-main, Ezutachan's best friend) is in the cast of every episode by default:
+`"cast": {"ezutachan": "ezutachan", "washington": "washington"}`. Maki's words stay exact: never write lines for
+him into Maki's script. Stage him beside Ezutachan, reacting and complicating things (`wink`, `confused`, `scared`,
+`shock`, `celebrate`, `dance`, `laugh`). Lines the script gives to "Washington" (or "W:", "Wash:") are his
+dialogue. Never cast `jax` with him.
+
+The whole run, start to finish, is below. The worked example is `ezutachan/readiness_test/` (lines.json, plan.json):
+copy its patterns.
 
 ## 0. Machine
 
-- Cloud: `bash ezutachan/scripts/cloud_setup.sh` then `bash ezutachan/scripts/sync_assets.sh` (music + references
-  come from the project folder, never from git). Use the "Ezutachan studio" environment: the default one cannot
-  download ElevenLabs audio (403 from elevenlabsusercontent.com).
-- Finals (1080x1920) and character building run on Maki's computer through Remote Control. The cloud has no
-  graphics card: use it for staging, checks and low-res stills only.
+- Finals (1080x1920) and character building run on Maki's computer. Cloud: `bash ezutachan/scripts/cloud_setup.sh`
+  then `bash ezutachan/scripts/sync_assets.sh`; the cloud has no graphics card, so use it for staging, checks and
+  low-res stills only.
+- Episode source folder: `ezutachan/episodes/Ezutachan_Episode_NNN/` (private, not in git). NNN = the next free
+  number (`ls ezutachan/episodes`); never reuse a finished one.
 
 ## 1. Script -> lines
 
 - Use Maki's words exactly. No added lines, no calls to action.
-- Split into lines in `ezutachan/episodes/Ezutachan_Episode_NNN/lines.json` (same format as
-  `ezutachan/benchmark/lines.json`): `id`, `speaker`, `kind` (`narration` | `dialogue` | `thought`), `text`,
-  `voice_id`, `file`, `words`, `duration`, plus top-level `credits_used` (from the account after generating). Narration is Ezutachan's voice and never moves a mouth; only `dialogue`
-  lines get lip sync.
+- Split into lines in `<source>/lines.json` (format: `ezutachan/readiness_test/lines.json`): `id`, `speaker`,
+  `kind` (`narration` | `dialogue` | `thought`), `text`, `voice_id`, `file`, optional `gap` (silence before the line,
+  s), top-level `tail` (silence after the last line, about 1.2 s) and `credits_used`. Narration is Ezutachan's voice
+  and never moves a mouth; only `dialogue` lines get lip sync.
+- Delivery tags (eleven_v4, one word in brackets at the start) are fine and help a lot: `[excited]`, `[nervous]`,
+  `[shouting]`, `[whispers]`, `[sarcastic]`. Captions and timings drop them.
 - Supporting voices: reuse the one in `voice-registry.json` for that character; for a new character pick one from
-  the ElevenLabs voice list and add it to the registry.
+  `creative_list_voices` and add it to the registry.
 
 ## 2. Budget, then voices
 
-- Count characters: about 0.5 credits per character (eleven_v4). Target 1,500 credits or less per 60-90 s episode.
-  Check `account_get_usage` first; stop and ask Maki if the episode would pass the monthly 40,000.
-- One take per line (`generations_count` 1). Never regenerate a line whose text, voice and model are unchanged:
-  if lines.json already has a file for it, reuse it. At most one retake for a clearly broken line.
-- Download each finished line next to lines.json (they stay out of git): `creative_get_generations` gives a
-  `full_res_url`; `curl -s -f -o <file> "<url>"` works on Maki's PC (verified 2026-12-13).
-- The connector returns no word timings. Fill `words` with `python ezutachan/tools/align_lines.py <lines.json>`
-  (free, offline pocketsphinx alignment, snapped to the real speech; it refuses a line it cannot align). Every
-  line should say `missed 0`. Only for a line it fails, use Scribe speech-to-text with timestamps on the
-  connector (costs credits).
+- About 0.5 credits per character (eleven_v4). Target 1,500 credits or less per 60-90 s episode. Check
+  `account_get_usage` first; stop and ask Maki if the episode would pass the monthly 40,000.
+- One take per line (`generations_count` 1). Never regenerate an unchanged line. At most one retake for a clearly
+  broken line.
+- `creative_get_generations` gives a `full_res_url`; download each line next to lines.json:
+  `curl -s -f -o <source>/audio/<id>_<speaker>.mp3 "<url>"` (works on Maki's PC).
+- Word times: `python ezutachan/tools/align_lines.py <source>/lines.json` (free, offline). Every line should say
+  `missed 0`. Shouted, whispered or very short lines may say "timed from the speech bursts": that is the built-in
+  fallback, fine for lines of up to 6 words. A line it still FAILS: fix the times by hand from the speech envelope
+  (see `ezutachan/washington_test/lines.json` "words_note") or use Scribe on the connector (costs credits).
 
 ## 3. Stage
 
-- `python make_video.py new <name> --text "..."`, then write `bounce/clips/<name>/plan.json` with
-  `"fps": 30, "face_style": "classic", "caption_style": "group"` and `"cast": {"ezutachan": "ezutachan", ...}`.
-- `python ezutachan/tools/dialogue_track.py bounce/clips/<name> <lines.json> <audio dir>` makes `audio/vo.wav`,
-  `timings.json` (with `lines`, used for lip sync and caption breaks) and `script.txt`. Copy the official music to
-  `bounce/clips/<name>/audio/music.mp3`.
-- Stage every beat by STORY_PIPELINE rules. Hook: Ezutachan big in frame and moving in the first second.
+- Write `<source>/plan.json`: `"fps": 30, "face_style": "classic", "caption_style": "group"`, the cast, one beat
+  per line (or per sentence). Format: `bounce/tools/plan_story.py` docstring; rules: `bounce/STORY_PIPELINE.md`.
+- `bash ezutachan/tools/make_clip.sh <source> <clip name> check` builds the voice track (`audio/vo.wav`,
+  `timings.json`), copies the official music and runs the staging check. It must say `0 problem(s)`.
+- Hook: Ezutachan big in frame and moving in the first second.
+- Duo staging that works (tested 2026-12-14):
+  - Side by side two-shot: about 4 studs apart (x = +-2.05), shot `"size": "medium", "width": 1.05`.
+  - Talking to each other: turn them 35-50 deg toward each other, never full profile (check flags BACK).
+  - Singles of Washington: `"size": 0.62-0.7` (plain "medium" reads small).
+  - Walking together: walk toward the camera side by side (camera in front, `az` = their facing), not across.
+  - Running "inside" a house: shoot from the house side so they run toward the camera.
+  - Held items are framed with the person holding them (`"on": "washington"`); `"prop:<name>"` is for placed props.
+  - Extras walking through each other: change the beat's `"seed"`.
 - Two people facing each other with raised held items cover faces: give the one not showing the item
   `"arm": "down"`. A `hop` keeps a held item up.
-- `python make_video.py check <name>` must say 0 problems. Then render a few stills
-  (`SEG=<beat> python bounce/run.py bounce/clips/<name>/story.py --fps 30 --res 540x960 --samples 8 --sheet-only
-  --frames N-N --out ...`) and look at them: faces visible, props not overlapping, subject not tiny.
+- Flat held items (pizza box, tray, plate) only read from above: shoot that person with `"height": "high"` and
+  `"size": 0.45` so the raised item stays in frame.
+- Floating signs (`"signs"`) always turn to the camera. Over a person in a two-shot use `"size": 0.6`; a lone
+  countdown number can be `1.0`.
+- Dining table: seat two people two chairs apart (`chair2` + `chair4`) and shoot across the table at `"az": 0`,
+  `"height": "shoulder"` (lower puts the table edge across the picture; at an angle the ham hides a face).
+- Then `bash ezutachan/tools/make_clip.sh <source> <clip name> preview` (about 8 min for 18 s the first time;
+  after a fix only the beats that changed are drawn again): low-res render, contact sheets and the empty-frame
+  check. LOOK at sheets of every 6th frame and at full frames of each shot: faces visible, nobody tiny, props in
+  hands and readable, signs readable and inside the frame, no wall, post or table dressing in front of a face,
+  captions not over faces, mouths moving only on dialogue. Fix and repeat until clean. The check cannot see
+  everything (it missed edge-on signs and a cut-off pizza box in the readiness test): the frames decide.
 
 ## 4. Render (Maki's computer)
 
-Takes about 3.2 h per 60 s (6.4 s per finished frame). Windows sleeps after 30 min idle: first ask the Claude app
-to keep the PC awake (`request_keep_awake`), and run the render in the background.
+About 2.1 h per 60 s at final quality (16 samples, 2 jobs: measured 2026-12-14). Windows sleeps after 30 min idle:
+first ask the Claude app to keep the PC awake (`request_keep_awake`), and run the render in the background.
 
-`python bounce/tools/story_render.py bounce/clips/<name> --res 1080x1920 --samples 24 --quality final --jobs 3`
--> `out.mp4` + `out.srt` + `caption_groups.json`. The mix ducks the music and masters to -14 LUFS, -1 dBTP.
+`bash ezutachan/tools/make_clip.sh <source> <clip name> final` -> `bounce/clips/<name>/out.mp4` + `out.srt`. It
+refuses to start while the staging check has problems. The mix ducks the music 21 dB under the voice, fades it
+out at the end and masters to -14 LUFS (two-pass), true peak under -1 dBTP.
+
+If the render stops (sleep, crash, power), or after fixing one beat in the final:
+`bash ezutachan/tools/make_clip.sh <source> <clip name> resume` keeps every finished beat whose animation did not
+change and continues a half-done one from its last frame. Check `tasklist` for blender.exe first: a render started
+earlier may still be running. After changing a character's look or anything in `assets/`, use `final` instead.
 
 ## 5. Package and report
 
-`python ezutachan/tools/package_episode.py bounce/clips/<name> <NNN> --title "..." --lines <lines.json>`
-writes the seven `Ezutachan_Episode_NNN*` files and a report with measured specs and loudness. Fix every
-**FIX** row. Say plainly that you cannot watch or listen, and ask Maki to check the voices, music level and
-lip sync.
+`python ezutachan/tools/package_episode.py bounce/clips/<name> next --title "..." --lines <source>/lines.json`
+writes the seven `Ezutachan_Episode_NNN*` files (MP4, SRT, clean thumbnail without captions, voiceover MP3, script,
+timeline, report). It refuses to overwrite a finished episode. The report measures resolution, fps, codecs,
+loudness, true peak, black frames, captions against the script and the music level: fix every **FIX** row.
+
+Before sending: look at frames from every shot of the final MP4 (not only the preview). Say plainly that you cannot
+watch or listen, and ask Maki to check the voices, music level and lip sync. Send the MP4 and thumbnail with
+SendUserFile, report credits used, and keep the thread open until Maki approves.

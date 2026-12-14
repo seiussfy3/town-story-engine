@@ -1215,7 +1215,7 @@ def update_cutaways(cam_pos, target=None):
 
 
 def _sign(p, fps):
-    """Floating sign (plan "signs"): bold text on a dark rounded panel, facing the +y camera side, pops in."""
+    """Floating sign (plan "signs"): bold text on a dark rounded panel, turned to the camera, pops in."""
     import sets_school
     x, y, z = p["pos"]
     sz = p.get("size", 1.0)
@@ -1231,6 +1231,10 @@ def _sign(p, fps):
     t = sets_school.text(txt, (0, 0.2, -0.45 * sz), 1.15 * sz, "#ffffff", emit=2.5)
     t.parent = root
     root.location = (x, y, z)
+    cam = bpy.data.objects.get("cam")
+    if cam is not None:                    # always turned to the camera (upright), readable from any shot angle
+        c = root.constraints.new("LOCKED_TRACK")
+        c.target, c.track_axis, c.lock_axis = cam, "TRACK_Y", "LOCK_Z"
     s0 = p.get("show", 0.0)
     for (tt, sc) in ((max(0.0, s0 - 0.01), 0.001), (s0, 0.2), (s0 + 0.12, 1.2), (s0 + 0.22, 1.0)):
         root.scale = (sc, sc, sc)

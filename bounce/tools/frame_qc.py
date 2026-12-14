@@ -27,7 +27,11 @@ def scan(clip, step=6, fps=24):
 
 
 if __name__ == "__main__":
-    runs = scan(sys.argv[1])
+    import json
+    pp = os.path.join(sys.argv[1], "plan.json")
+    fps = json.load(open(pp, encoding="utf8")).get("fps", 24) if os.path.exists(pp) else 24
+    runs = scan(sys.argv[1], fps=fps)
     for a, b in runs:
         print("FRAME %.1f-%.1fs: almost a single flat colour (camera inside something, or aimed at nothing)" % (a, b))
     print(len(runs), "empty-frame problem(s)")
+    sys.exit(1 if runs else 0)

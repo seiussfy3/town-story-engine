@@ -22,3 +22,4 @@ ezutachan/episodes/*/
 ezutachan/benchmark/audio/
 # Washington test scene audio (private)
 ezutachan/washington_test/audio/
+ezutachan/readiness_test/audio/

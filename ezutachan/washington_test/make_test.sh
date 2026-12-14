@@ -13,7 +13,7 @@ MUSIC="$ROOT/ezutachan/assets/audio/background-music/ezutachan_theme.mp3"
 cd "$ROOT"
 python make_video.py check washington_test || true
 case "${1:-preview}" in
-  final) python bounce/tools/story_render.py "$C" --res 1080x1920 --samples 24 --quality final --jobs 3 ;;
+  final) python bounce/tools/story_render.py "$C" --res 1080x1920 --samples 16 --quality final --jobs 2 ;;
   *)     python bounce/tools/story_render.py "$C" --res 540x960 --samples 8 --jobs 4 ;;
 esac
 echo "test scene -> $C/out.mp4  (+ out.srt)"

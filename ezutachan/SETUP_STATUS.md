@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 (Asia/Shanghai). Maki APPROVED benchmark v2 on 2026-12-14: Ezutachan's look, voice,
 captions and music level are locked and script-only production is on. Washington added as co-main character the
-same day (test scene sent; his look and voice wait for Maki's OK).
+same day; Maki approved his look and voice (Sheldon) and how Luke says "Ezutachan" after the test scene.
 
 ## Verified working on Maki's computer (checked 2026-12-13, every row tested, not assumed)
 
@@ -12,11 +12,11 @@ same day (test scene sent; his look and voice wait for Maki's OK).
 | Graphics | Radeon Vega 8 (driver 31.0.21927, 2026-11-30) + Radeon 530 (2022 driver). Blender uses the Vega 8 ("Power saving" GPU setting for blender.exe) | system query + registry |
 | Python 3.12.10 + 7 engine packages (numpy, scipy, pillow, opencv, soundfile, pocketsphinx, edge-tts) | OK | `python setup_check.py` = ALL READY |
 | Blender 5.1.2 (EEVEE) | OK | rendered the benchmark: 343 frames at 1080x1920, 24 samples, 3 jobs |
-| Render speed (final quality) | about 19 s per frame per job, 3 jobs at once = about 6.4 s per finished frame | file times of the benchmark frames |
+| Render speed (final quality) | 4.1-4.4 s per finished frame at 16 samples with 2 jobs (was 6.4 s at 24 samples, 3 jobs). 16 samples look the same as 24 (mean pixel difference 0.3 of 255, checked outdoors and indoors) | timed test renders of the same 14 frames, 2026-12-14 |
 | FFmpeg / FFprobe 8.0.1 | OK | encoded the benchmark, measured loudness, black-frame scan |
 | Git 2.52 | OK | version + repo work |
 | Roblox Player + Studio, ROBLOX_API_KEY | OK | `setup_check.py` |
-| ElevenLabs connector | OK. Starter plan, 115 of 40,000 credits used, resets 2027-01-12 09:39 | `account_get_usage` |
+| ElevenLabs connector | OK. Starter plan, 310 of 40,000 credits used (2026-12-14), resets 2027-01-12 09:39 | `account_get_usage` |
 | ElevenLabs speech | OK. Luke voice, eleven_v4, 33-character test line = 16 credits | real generation |
 | ElevenLabs audio download to this PC | OK (curl from elevenlabsusercontent.com) | downloaded + ffprobe: mp3 44.1 kHz mono |
 | Word timing (free, offline) | OK. `ezutachan/tools/align_lines.py` (new). On the benchmark lines it agrees with the stored times within 0.05 s median (narration) and 0.13 s (excited friend line) | `--check` run |
@@ -73,18 +73,16 @@ Maki's ears.
 
 ## Limits to know
 
-- A full-quality render takes about 3.2 hours per 60 s episode (2.4 h for 45 s, 4.8 h for 90 s) on this PC.
+- A full-quality render takes about 2.1 hours per 60 s episode (1.6 h for 45 s, 3.2 h for 90 s) on this PC (16 samples, 2 jobs; changed 2026-12-14 from 3.2 h). If it stops, `make_clip.sh ... resume` carries on from the last finished frame.
   Low-res previews are much faster. Renders keep about 1.5 GB of frames per 11 s, so about 8 GB per 60 s episode
   until the episode is packaged and its frames are cleaned up.
 - Windows puts this PC to sleep after 30 min idle on mains power. Long renders need the PC awake: before a render Claude asks the
   Claude app to keep the PC awake (request_keep_awake), or Maki sets Sleep "when plugged in" to Never.
-- Close heavy apps during a render: 3 Blender jobs use about 2 GB RAM each.
+- Close heavy apps during a render: the 2 Blender jobs use about 2 GB RAM each.
 
 ## Waiting on Maki
 
-1. Watch and listen to the Washington test scene: his look, his voice (Sheldon), and how the voice says
-   "Ezutachan". Say if anything should change.
-2. Confirm you have the rights to use the background music on monetized videos.
+1. Confirm you have the rights to use the background music on monetized videos.
 
 ## Decisions made
 

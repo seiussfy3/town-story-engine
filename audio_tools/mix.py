@@ -1,6 +1,6 @@
 # python audio_tools/mix.py [total_seconds]   run inside the clip folder   (reads audio/vo.wav, sfx.json, optional audio/music.(wav|mp3)) -> audio/final_audio.wav
 # numpy only. Builds a quiet upbeat bed if no music file exists, places sound effects, ducks the bed under the voice,
-# then masters to the reference loudness (-14 LUFS, true peak -1 dB).
+# then masters to the reference loudness (-14 LUFS, true peak under -1 dB; two-pass, linear gain).
 import json, os, sys, wave, subprocess, glob
 import numpy as np
 SR = 48000
@@ -92,8 +92,20 @@ for t0, t1, name, db in (json.load(open('amb.json')) if os.path.exists('amb.json
 # duck the music under the voice; level relative to the voice (MUSIC_DB under, default 22)
 e = smooth(np.abs(vo), int(0.12 * SR)); duck = 1 - 0.45 * np.clip(e / (e.max() * 0.25 + 1e-9), 0, 1)
 music *= 10 ** ((vr - float(os.environ.get("MUSIC_DB", 22)) - rms(music)) / 20); music *= duck
+mf = min(n // 3, int(1.0 * SR)); music[-mf:] *= np.linspace(1, 0, mf) ** 1.5   # music fades out over the last second
 mix = vo + music + sfx + amb; fade = int(0.05 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
 save('audio/mix.wav', mix * 0.8)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'audio/mix.wav', '-af', 'acompressor=threshold=-18dB:ratio=3:attack=5:release=80,loudnorm=I=-14:TP=-1:LRA=5', '-ar', '48000', '-ac', '2', 'audio/final_audio.wav'], check=True)
-print(json.dumps({'seconds': round(n / SR, 2), 'voice_rms_db': round(float(vr), 1), 'bed_rms_db': round(float(rms(music)), 1), 'sfx_events': int(len(json.load(open('sfx.json')))) if os.path.exists('sfx.json') else 0, 'sfx_rms_db': round(float(rms(sfx[np.abs(sfx) > 1e-4])) if np.abs(sfx).max() > 0 else -99, 1), 'amb_rms_db': round(float(rms(amb)), 1), 'music': mfile or 'synth bed'}))
+# two-pass loudness: measure, then apply one linear gain so the result lands on -14 LUFS (one pass landed ~0.8 LU low)
+COMP = 'acompressor=threshold=-18dB:ratio=3:attack=5:release=80'
+LN = 'loudnorm=I=-14:TP=-1.5:LRA=11'
+m = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', 'audio/mix.wav', '-af', COMP + ',' + LN + ':print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+try:
+    j = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
+    LN += ':measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true' % (j['input_i'], j['input_tp'], j['input_lra'], j['input_thresh'], j['target_offset'])
+except (ValueError, KeyError):
+    pass                                   # measurement failed: fall back to the one-pass filter
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'audio/mix.wav', '-af', COMP + ',' + LN, '-ar', '48000', '-ac', '2', 'audio/final_audio.wav'], check=True)
+rep = {'seconds': round(n / SR, 2), 'voice_rms_db': round(float(vr), 1), 'bed_rms_db': round(float(rms(music)), 1), 'sfx_events': int(len(json.load(open('sfx.json')))) if os.path.exists('sfx.json') else 0, 'sfx_rms_db': round(float(rms(sfx[np.abs(sfx) > 1e-4])) if np.abs(sfx).max() > 0 else -99, 1), 'amb_rms_db': round(float(rms(amb)), 1), 'music': mfile or 'synth bed'}
+json.dump(rep, open('audio/mix_report.json', 'w'))
+print(json.dumps(rep))
 if os.path.exists('audio/_t.wav'): os.remove('audio/_t.wav')

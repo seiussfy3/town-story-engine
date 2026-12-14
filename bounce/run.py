@@ -62,6 +62,10 @@ def main():
     ap.add_argument("--sheet-only", action="store_true")
     ap.add_argument("--quality", default=None, help="preview | final (renderer default: auto by resolution)")
     ap.add_argument("--look", default=None, help="look preset override: day | night | interior")
+    ap.add_argument("--keep", action="store_true", help="resume: keep frames already rendered, render the rest")
+    ap.add_argument("--reuse", action="store_true",
+                    help="skip the render when the baked animation, settings and render code are unchanged since "
+                         "the frames in --out were made (a half-finished set is continued)")
     args = ap.parse_args()
 
     sc = load_scene(args.scene)
@@ -77,7 +81,27 @@ def main():
         return
 
     fdir = os.path.join(out, "frames")
-    if os.path.isdir(fdir) and not args.frames:
+    if args.reuse:
+        import hashlib
+        h = hashlib.sha1(json.dumps([args.res, args.samples, args.quality, args.look, args.blur, args.dof,
+                                     args.frames]).encode())
+        h.update(open(bake, "rb").read())
+        for f in sorted(glob.glob(os.path.join(HERE, "render", "**", "*.py"), recursive=True)):
+            h.update(open(f, "rb").read())
+        stamp, st = h.hexdigest(), os.path.join(out, "stamp.txt")
+        same = os.path.exists(st) and open(st).read().split()[:1] == [stamp]
+        have = len(glob.glob(os.path.join(fdir, "*.png")))
+        if same and have >= len(data["frames"]):
+            print("unchanged: kept %d rendered frames" % have)
+            print("done ->", out)
+            return
+        args.keep = same and have > 0
+        open(st, "w").write(stamp + "\n")
+    if os.path.isdir(fdir) and args.keep:              # resume: the newest frame may be half-written, redo it
+        done = sorted(glob.glob(os.path.join(fdir, "*.png")))
+        if done:
+            os.remove(done[-1])
+    elif os.path.isdir(fdir) and not args.frames:
         for f in glob.glob(os.path.join(fdir, "*.png")):
             os.remove(f)
     cmd = [blender_exe(), "-b", "--python", os.path.join(HERE, "render", "blender_render.py"), "--", bake, fdir,
@@ -88,6 +112,8 @@ def main():
         cmd += ["--quality", args.quality]
     if args.look:
         cmd += ["--look", args.look]
+    if args.keep:
+        cmd += ["--keep"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if "RENDERED" not in r.stdout:
         print(r.stdout[-4000:])

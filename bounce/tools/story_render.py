@@ -1,7 +1,11 @@
 """Render a segmented story clip end to end.
 
     python bounce/tools/story_render.py <clip_dir> [--res 540x960] [--samples 12] [--quality preview|final]
-                                        [--segs 0,3,5] [--only-post]
+                                        [--segs 0,3,5] [--only-post] [--resume]
+
+--resume keeps every segment whose animation, settings and render code did not change since its frames were made
+(after a stop: sleep, crash, power cut; or after fixing one beat), and continues a half-finished segment from its
+last frame. Render without it after changing a character's look or anything under assets/.
 
 <clip_dir>/story.py defines SEGMENTS and build(index); timings.json holds word times; audio/vo.wav the voice.
 Steps: each segment -> run.py (frames in <clip>/segs/<i>/frames) -> joined into <clip>/frames (absolute numbering)
@@ -34,6 +38,9 @@ ap.add_argument("--ambience", action="store_true", help="add per-set ambience be
 ap.add_argument("--jobs", type=int, default=3, help="segments rendered at the same time")
 ap.add_argument("--grade", default="vivid", help="colour grade preset from grade.py, or none")
 ap.add_argument("--music-db", default="21", help="music bed level under the voice, dB")
+ap.add_argument("--resume", action="store_true",
+                help="keep segments whose baked animation, settings and render code are unchanged; finish "
+                     "half-done ones (after a stop, or after fixing one beat)")
 args = ap.parse_args()
 clip = os.path.abspath(args.clip)
 
@@ -53,10 +60,14 @@ if not args.only_post:
                "--res", args.res, "--samples", str(args.samples), "--sheet-only", "--out", out]
         if args.quality:
             cmd += ["--quality", args.quality]
+        if args.resume:
+            cmd += ["--reuse"]
+        os.makedirs(out, exist_ok=True)
         env = dict(os.environ, SEG=str(i))
         r = subprocess.run(cmd, env=env, capture_output=True, text=True)
         ok = "done ->" in r.stdout
-        print("segment %d %s %s" % (i, story.SEGMENTS[i][0], "ok" if ok else "FAILED"), flush=True)
+        kept = " (unchanged, kept)" if "unchanged:" in r.stdout else ""
+        print("segment %d %s %s%s" % (i, story.SEGMENTS[i][0], "ok" if ok else "FAILED", kept), flush=True)
         if not ok:
             print(r.stdout[-2000:], r.stderr[-2000:], flush=True)
         return ok

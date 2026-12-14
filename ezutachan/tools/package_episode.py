@@ -1,7 +1,11 @@
 """Package a rendered clip as an Ezutachan episode (the brief's delivery files) and write its QA report.
 
-    python ezutachan/tools/package_episode.py <clip dir> <episode number> [--title "..."] [--thumb-time 9.4]
+    python ezutachan/tools/package_episode.py <clip dir> <episode number | next> [--title "..."] [--thumb-time 9.4]
                                               [--lines ezutachan/.../lines.json] [--out ezutachan/episodes]
+                                              [--replace]
+
+"next" takes the next free episode number. A finished episode (its MP4 exists) is never overwritten unless
+--replace is given.
 
 Writes ezutachan/episodes/Ezutachan_Episode_NNN/ (gitignored, private):
     Ezutachan_Episode_NNN.mp4             the video (re-muxed only if the audio is not AAC 48 kHz stereo)
@@ -56,10 +60,34 @@ def loudness(path):
             float(lra.group(1)) if lra else None)
 
 
-def thumbnail(video, t, title, out):
+def clean_frame(clip, t, out):
+    """The frame at t WITHOUT burned-in captions: the segment's own render, colour-graded like the video."""
+    import glob
+    import importlib.util
+    try:
+        spec = importlib.util.spec_from_file_location("story_pkg", os.path.join(clip, "story.py"))
+        story = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(story)
+        n = int(round(t * story.FPS))
+        for i, sg in enumerate(story.SEGMENTS):
+            f0, f1 = story.frames_of(sg[1], sg[2])
+            if f0 <= n < f1:
+                src = sorted(glob.glob(os.path.join(clip, "segs", str(i), "frames", "*.png")))
+                if len(src) > n - f0:
+                    sys.path.insert(0, os.path.join(ROOT, "bounce", "tools"))
+                    import grade
+                    grade.grade_files([(src[n - f0], out)], "vivid")
+                    return True
+    except Exception as e:                                # fall back to the captioned video frame
+        print("clean thumbnail frame not available (%s): using the video frame" % e)
+    return False
+
+
+def thumbnail(video, t, title, out, clip=None):
     from PIL import Image, ImageDraw, ImageFont
     tmp = out + ".frame.png"
-    run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % t, "-i", video, "-frames:v", "1", tmp], check=True)
+    if not (clip and clean_frame(clip, t, tmp)):
+        run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % t, "-i", video, "-frames:v", "1", tmp], check=True)
     im = Image.open(tmp).convert("RGB").resize((TARGET["w"], TARGET["h"]), Image.LANCZOS)
     os.remove(tmp)
     if title:
@@ -85,10 +113,22 @@ def thumbnail(video, t, title, out):
 
 
 def default_thumb_time(plan, timings):
-    """The first big reaction (shock / scream / cry face) a little after it starts, else 40 % in."""
+    """The first big reaction (shock / scream / cry face) a little after it starts, Ezutachan's first (he is the
+    brand face), else anyone's, else 40 % in."""
+    big = ("shock", "scream", "terror", "cry", "sob", "angry")
+    for who in ("ezutachan", None):
+        t = _reaction_time(plan, timings, big, who)
+        if t is not None:
+            return t
+    return timings["duration"] * 0.4
+
+
+def _reaction_time(plan, timings, big, who):
     for b in plan.get("beats", []):
         for d in b.get("do", []):
-            if d.get("do") == "face" and d.get("face") in ("shock", "scream", "terror", "cry", "sob", "angry"):
+            if who and d.get("who") != who:
+                continue
+            if d.get("do") == "face" and d.get("face") in big:
                 at = d.get("at", 0)
                 words = timings["words"]
                 w0 = sum(len(bb["text"].split()) for bb in plan["beats"][:plan["beats"].index(b)])
@@ -96,22 +136,52 @@ def default_thumb_time(plan, timings):
                     k = min(len(words) - 1, w0 + int(re.match(r"w(\d+)", at).group(1)))
                     return timings["times"][k][0] + 0.35
                 return timings["times"][min(len(words) - 1, w0)][0] + float(at) + 0.35
-    return timings["duration"] * 0.4
+    return None
+
+
+def black_frames(path):
+    r = run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-vf", "blackdetect=d=0.05:pix_th=0.10", "-an",
+             "-f", "null", "-"])
+    return re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", r.stderr)
+
+
+def caption_check(srt_path, lines):
+    """Every spoken word of the script appears in the captions, in order, and nothing else does."""
+    norm = lambda w: re.sub(r"[^a-z0-9']", "", w.lower())  # noqa: E731
+    said = [norm(w) for ln in lines for w in ln["text"].split() if not re.fullmatch(r"\[.*\]", w) and norm(w)]
+    txt = open(srt_path, encoding="utf8").read() if os.path.isfile(srt_path) else ""
+    shown = [norm(w) for blk in txt.strip().split("\n\n") for w in " ".join(blk.splitlines()[2:]).split()
+             if norm(w)]
+    if said == shown:
+        return True, "%d words, same order" % len(said)
+    import difflib
+    d = [x for x in difflib.ndiff(said, shown) if x[:1] in "+-"][:8]
+    return False, "differs: " + " ".join(d)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("clip")
-    ap.add_argument("number", type=int)
+    ap.add_argument("number", help="episode number, or next")
     ap.add_argument("--title", default="")
     ap.add_argument("--thumb-time", type=float)
     ap.add_argument("--lines", help="lines.json used for the voices (to count characters / credits)")
     ap.add_argument("--out", default=os.path.join(ROOT, "ezutachan", "episodes"))
+    ap.add_argument("--replace", action="store_true", help="allow overwriting a finished episode")
     a = ap.parse_args()
 
     clip = os.path.abspath(a.clip)
+    if a.number == "next":
+        done = [int(m.group(1)) for d in (os.listdir(a.out) if os.path.isdir(a.out) else [])
+                for m in [re.fullmatch(r"Ezutachan_Episode_(\d+)", d)] if m
+                and os.path.isfile(os.path.join(a.out, d, d + ".mp4"))]
+        a.number = max(done, default=0) + 1
+    a.number = int(a.number)
     name = "Ezutachan_Episode_%03d" % a.number
     out = os.path.join(a.out, name)
+    if os.path.isfile(os.path.join(out, name + ".mp4")) and not a.replace:
+        sys.exit("%s is already finished (%s). Use the next number, or --replace if Maki asked for a redo."
+                 % (name, os.path.join(out, name + ".mp4")))
     os.makedirs(out, exist_ok=True)
     P = lambda suffix: os.path.join(out, name + suffix)  # noqa: E731
     src = os.path.join(clip, "out.mp4")
@@ -122,8 +192,9 @@ def main():
 
     # video: copy, or re-mux the audio to AAC 48 kHz stereo if needed (picture is never re-encoded here)
     p = probe(src)
-    if p["acodec"] == "aac" and p["rate"] == 48000 and p["channels"] == 2:
-        shutil.copyfile(src, P(".mp4"))
+    if p["acodec"] == "aac" and p["rate"] == 48000 and p["channels"] == 2:   # copy; moov atom up front for uploads
+        run(["ffmpeg", "-v", "error", "-y", "-i", src, "-c", "copy", "-movflags", "+faststart", P(".mp4")],
+            check=True)
     else:
         run(["ffmpeg", "-v", "error", "-y", "-i", src, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
              "-ac", "2", "-movflags", "+faststart", P(".mp4")], check=True)
@@ -146,7 +217,12 @@ def main():
             f.write(" ".join(b["text"] for b in plan["beats"]) + "\n")
     tt = a.thumb_time if a.thumb_time is not None else default_thumb_time(plan, tm)
     tt = max(0.0, min(tt, p["duration"] - 0.1))
-    thumbnail(P(".mp4"), tt, a.title, P("_Thumbnail.png"))
+    thumbnail(P(".mp4"), tt, a.title, P("_Thumbnail.png"), clip)
+    blacks = black_frames(P(".mp4"))
+    cap_ok, cap_note = caption_check(P(".srt"), lines)
+    mixr = os.path.join(clip, "audio", "mix_report.json")
+    mix = json.load(open(mixr)) if os.path.isfile(mixr) else {}
+    gap = (mix["voice_rms_db"] - mix["bed_rms_db"]) if mix.get("bed_rms_db") is not None and mix.get("voice_rms_db") is not None else None
 
     groups_p = os.path.join(clip, "caption_groups.json")
     sfx_p = os.path.join(clip, "sfx.json")
@@ -178,7 +254,12 @@ def main():
          ok(p["acodec"] == "aac" and p["rate"] == 48000 and p["channels"] == 2)),
         ("Loudness", "%s LUFS" % lufs, "-14 LUFS (+/-1)", ok(lufs is not None and abs(lufs - TARGET["lufs"]) <= 1.0)),
         ("True peak", "%s dBTP" % tp, "<= -1 dBTP", ok(tp is not None and tp <= TARGET["tp"] + 0.05)),
-        ("Duration", "%s s" % p["duration"], "30-150 s (benchmark 8-15 s)", "info"),
+        ("Black frames", "%d" % len(blacks) + ("" if not blacks else " at " + ", ".join("%s-%s s" % b for b in blacks[:4])),
+         "0", ok(not blacks)),
+        ("Captions = script", cap_note, "same words, same order", ok(cap_ok)),
+        ("Music under voice", "%s dB" % (round(gap, 1) if gap is not None else "?"), "15-25 dB (RMS)",
+         ok(gap is not None and 15 <= gap <= 30) if gap is not None else "info"),
+        ("Duration", "%s s" % p["duration"], "about 45-90 s (the script decides)", "info"),
     ]
     with open(P("_Report.md"), "w") as f:
         f.write("# %s%s\n\n" % (name, (" - " + a.title) if a.title else ""))

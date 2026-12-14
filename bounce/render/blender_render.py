@@ -157,7 +157,7 @@ def _hand_item(kind, arm, down=False):
     if kind == "phone":       # held at the hand, screen toward the face
         return [bx("phone", (0.55, 0.12, 0.95), (0, 0.18, -1.2), "#15161a"),
                 bx("phone_screen", (0.45, 0.03, 0.8), (0, 0.11, -1.2), "#7dd3fc", 1.2),
-                bx("phone_case", (0.58, 0.06, 0.98), (0, 0.26, -1.2), "#f472b6")]
+                bx("phone_case", (0.58, 0.06, 0.98), (0, 0.26, -1.2), "#2f3542")]   # dark case: reads as a phone, not a pink block
     return [bx("camera_body", (1.0, 0.6, 0.65), (-0.3, 0.45, -1.15), "#2b2d33"),
             bx("camera_lens", (0.45, 0.45, 0.45), (-0.3, 0.9, -1.15), "#111111"),
             bx("camera_ring", (0.5, 0.06, 0.5), (-0.3, 1.12, -1.15), "#c0c4cc"),
@@ -673,6 +673,7 @@ for ob in list(bpy.data.objects) + [cam.data]:
 
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
+scene.render.use_overwrite = "--keep" not in argv     # --keep: frames already on disk are skipped (resume)
 scene.render.use_file_extension = True
 print("LOOK", LOOK["name"], "quality", QUALITY, "dof", "auto" if DOF == 0 else DOF)
 bpy.ops.render.render(animation=True)

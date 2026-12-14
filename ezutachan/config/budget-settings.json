@@ -7,5 +7,5 @@
   "rule": "no paid generation beyond the approved limit; cache every voice line and sound effect",
   "per_episode_rule": "spend only what the episode's lines need: one take per line (generations_count 1), cache every line by text+voice+model, never regenerate unchanged lines, reuse cached sound effects; target <= ~1,500 credits per 60-90 s episode including sound effects",
   "retakes": "only for a clearly broken line (wrong word, glitch), max 1 retake per line",
-  "credits_used_this_period": "115 of 40,000 on 2026-12-13; resets 2027-01-12 09:39 (Asia/Shanghai)"
+  "credits_used_this_period": "310 of 40,000 on 2026-12-14 (benchmark 115 + Washington test 82 + readiness test 113, checked with account_get_usage); resets 2027-01-12 09:39 (Asia/Shanghai)"
 }

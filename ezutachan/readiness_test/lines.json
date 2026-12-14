@@ -1,0 +1,229 @@
+{
+ "about": "Production readiness test (2026-12-14): narration + dialogue for both main characters, 4 places, walking, running, sitting, props, signs. ElevenLabs eleven_v4, 1 take per line, 113 credits. Audio in ezutachan/readiness_test/audio/ (not in git).",
+ "credits_used": 113,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "l1",
+   "speaker": "ezutachan",
+   "kind": "narration",
+   "file": "audio/l1_ezutachan.mp3",
+   "voice_id": "XwoZPZxbynR76suxXMHd",
+   "text": "In this town, every phone counts down to something.",
+   "words": [
+    [
+     "In",
+     0.0,
+     0.18
+    ],
+    [
+     "this",
+     0.19,
+     0.38
+    ],
+    [
+     "town,",
+     0.39,
+     0.85
+    ],
+    [
+     "every",
+     1.2,
+     1.51
+    ],
+    [
+     "phone",
+     1.52,
+     1.9
+    ],
+    [
+     "counts",
+     1.91,
+     2.28
+    ],
+    [
+     "down",
+     2.29,
+     2.56
+    ],
+    [
+     "to",
+     2.57,
+     2.64
+    ],
+    [
+     "something.",
+     2.65,
+     3.29
+    ]
+   ]
+  },
+  {
+   "id": "l2",
+   "speaker": "washington",
+   "kind": "dialogue",
+   "file": "audio/l2_washington.mp3",
+   "voice_id": "ujcXHLWtGPYXnqBoMBgg",
+   "text": "[nervous] Dude! Mine says ten seconds!",
+   "gap": 0.25,
+   "words": [
+    [
+     "Dude!",
+     0.09,
+     0.63
+    ],
+    [
+     "Mine",
+     0.95,
+     1.32
+    ],
+    [
+     "says",
+     1.33,
+     1.57
+    ],
+    [
+     "ten",
+     1.58,
+     2.03
+    ],
+    [
+     "seconds!",
+     2.04,
+     2.68
+    ]
+   ]
+  },
+  {
+   "id": "l3",
+   "speaker": "ezutachan",
+   "kind": "dialogue",
+   "file": "audio/l3_ezutachan.mp3",
+   "voice_id": "XwoZPZxbynR76suxXMHd",
+   "text": "[shouting] Run! Get inside!",
+   "gap": 0.2,
+   "words": [
+    [
+     "Run!",
+     0.08,
+     0.61
+    ],
+    [
+     "Get",
+     0.87,
+     1.32
+    ],
+    [
+     "inside!",
+     1.33,
+     1.74
+    ]
+   ],
+   "align": "envelope"
+  },
+  {
+   "id": "l4",
+   "speaker": "ezutachan",
+   "kind": "narration",
+   "file": "audio/l4_ezutachan.mp3",
+   "voice_id": "XwoZPZxbynR76suxXMHd",
+   "text": "[whispers] Three... two... one...",
+   "gap": 0.35,
+   "words": [
+    [
+     "Three...",
+     0.12,
+     0.75
+    ],
+    [
+     "two...",
+     1.25,
+     1.77
+    ],
+    [
+     "one...",
+     2.3,
+     2.6
+    ]
+   ],
+   "align": "envelope"
+  },
+  {
+   "id": "l5",
+   "speaker": "washington",
+   "kind": "dialogue",
+   "file": "audio/l5_washington.mp3",
+   "voice_id": "ujcXHLWtGPYXnqBoMBgg",
+   "text": "[excited] Oh! It's just my pizza!",
+   "gap": 0.3,
+   "words": [
+    [
+     "Oh!",
+     0.09,
+     0.52
+    ],
+    [
+     "It's",
+     0.96,
+     1.11
+    ],
+    [
+     "just",
+     1.12,
+     1.31
+    ],
+    [
+     "my",
+     1.32,
+     1.47
+    ],
+    [
+     "pizza!",
+     1.47,
+     2.13
+    ]
+   ]
+  },
+  {
+   "id": "l6",
+   "speaker": "ezutachan",
+   "kind": "dialogue",
+   "file": "audio/l6_ezutachan.mp3",
+   "voice_id": "XwoZPZxbynR76suxXMHd",
+   "text": "[sarcastic] You set a countdown... for pizza?",
+   "gap": 0.2,
+   "words": [
+    [
+     "You",
+     0.0,
+     0.19
+    ],
+    [
+     "set",
+     0.2,
+     0.47
+    ],
+    [
+     "a",
+     0.48,
+     0.53
+    ],
+    [
+     "countdown...",
+     0.54,
+     1.56
+    ],
+    [
+     "for",
+     1.57,
+     1.83
+    ],
+    [
+     "pizza?",
+     1.84,
+     2.64
+    ]
+   ]
+  }
+ ]
+}

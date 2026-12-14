@@ -20,6 +20,7 @@ plan.json
      "shots": [{"at": "w0", "on": "leo", "size": "medium", "height": "chest", "az": 45, "follow": true}],  optional
                 (two-shots: "width": 1.05 = the pair fills 105 % of the frame width; default 0.9)
      "life": [4, 2],            extras: walkers, idle groups (default from the set; [0, 0] = nobody)
+     "seed": 3,                 other extras (when check reports extras walking through each other)
      "bus": "w2",               a school bus passes behind (school_front)
      "sfx": [["sparkle", "w5", 0.5]],
      "look": "hall_night"}      optional look override
@@ -914,9 +915,9 @@ def build_beat(plan, i):
         avoid |= {x for c in cast.values() for x in crowd.LOOKALIKES.get(c, ())}
         avoid = tuple(avoid)
         if life[0]:
-            crowd.walkers(S, 0.0, dur, n=life[0], seed=11 + i, keep_out=ko, avoid=avoid)
+            crowd.walkers(S, 0.0, dur, n=life[0], seed=b.get("seed", 0) + 11 + i, keep_out=ko, avoid=avoid)
         if life[1]:
-            crowd.groups(S, 0.0, dur, n=life[1], seed=61 + i, avoid=avoid)
+            crowd.groups(S, 0.0, dur, n=life[1], seed=b.get("seed", 0) + 61 + i, avoid=avoid)
     if b.get("bus") is not None:
         bus_pass(S, at(b["bus"]), direction=b.get("bus_dir", 1))
     for name, tt, g in b.get("sfx", []):

@@ -11,6 +11,9 @@ this script aligns each line's known text to its own audio and writes "words": [
 - Nothing is cut, sped up or slowed down: times refer to the original file.
 - Words the aligner misses are spread over the gap by syllables (logged). If more than 20 % of a line is missed
   the line is reported as FAILED and left unchanged, so a bad timing never slips through silently.
+- Shouted, whispered or very short lines ("Run! Get inside!", "Three... two... one...") often beat the
+  aligner. For lines of up to 6 words it then times the words from the speech bursts in the audio itself
+  (one burst per word when the counts match, else split by syllables) and marks the line "align": "envelope".
 """
 import difflib
 import json
@@ -179,6 +182,55 @@ def align(path, text):
     return [[w, round(float(a), 3), round(float(b), 3)] for w, (a, b) in zip(toks, T)], missed
 
 
+def envelope(path, text):
+    """Fallback for short lines: word times from the speech bursts of the audio (no recogniser)."""
+    toks = [w for w in text.split() if not re.fullmatch(r"\[.*\]", w) and spoken(w)]
+    a = np.frombuffer(pcm16k(path), np.int16).astype(np.float32) / 32768
+    hop = 160
+    env = np.sqrt((a[:len(a) // hop * hop].reshape(-1, hop) ** 2).mean(1))
+    db = 20 * np.log10(env + 1e-7)
+    on = db > db.max() - 30
+    isl, k = [], 0
+    while k < len(on):                         # speech islands (10 ms frames)
+        if on[k]:
+            j = k
+            while j < len(on) and on[j]:
+                j += 1
+            isl.append([k * 0.01, j * 0.01])
+            k = j
+        else:
+            k += 1
+    m = []
+    for x in isl:                              # join bursts split by tiny dips (< 30 ms)
+        if m and x[0] - m[-1][1] < 0.03:
+            m[-1][1] = x[1]
+        else:
+            m.append(x)
+    peak = lambda x: db[int(x[0] * 100):max(int(x[0] * 100) + 1, int(x[1] * 100))].max()
+    strong = [x for x in m if peak(x) > db.max() - 18 and x[1] - x[0] >= 0.04]   # drop breaths, clicks, room noise
+    m = strong or m
+    if not m:
+        return None
+    while len(m) > len(toks):                  # more bursts than words: merge across the smallest gap
+        g = min(range(len(m) - 1), key=lambda i: m[i + 1][0] - m[i][1])
+        m[g:g + 2] = [[m[g][0], m[g + 1][1]]]
+    Wt = [sum(syl(p) for p in spoken(t)) for t in toks]
+    if len(m) == len(toks):
+        T = [list(x) for x in m]
+    else:                                      # fewer bursts: share the bursts by syllables, in order
+        span = sum(x[1] - x[0] for x in m)
+        T, bi, used = [], 0, 0.0
+        for k, w in enumerate(Wt):
+            d = span * w / sum(Wt)
+            while bi < len(m) - 1 and used + 1e-6 >= m[bi][1] - m[bi][0]:
+                bi, used = bi + 1, 0.0
+            s0 = m[bi][0] + used
+            e0 = min(m[bi][1], s0 + d)
+            used += e0 - s0
+            T.append([s0, e0])
+    return [[w, round(float(a0) - 0.02, 3), round(float(b0), 3)] for w, (a0, b0) in zip(toks, T)]
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     force, check = "--force" in sys.argv, "--check" in sys.argv
@@ -193,8 +245,15 @@ def main():
         words, missed = align(os.path.join(adir, ln["file"]), ln["text"])
         n = max(1, len(words))
         if missed > 0.2 * n:
-            print("%-6s FAILED: aligner missed %d of %d words, line left unchanged" % (ln["id"], missed, n))
-            bad += 1
+            ew = envelope(os.path.join(adir, ln["file"]), ln["text"]) if n <= 6 else None
+            if not ew:
+                print("%-6s FAILED: aligner missed %d of %d words, line left unchanged" % (ln["id"], missed, n))
+                bad += 1
+                continue
+            if not check:
+                ln["words"], ln["align"] = ew, "envelope"
+            print("%-6s aligner missed %d of %d words: timed from the speech bursts instead (check it): %s"
+                  % (ln["id"], missed, n, " ".join("%s@%.2f" % (w[0], w[1]) for w in ew)))
             continue
         if check and ln.get("words"):
             old = [w for w in ln["words"] if not re.fullmatch(r"\[.*\]", w[0])]
@@ -206,6 +265,7 @@ def main():
                 print("%-6s %d words (stored %d), missed %d" % (ln["id"], n, len(old), missed))
             continue
         ln["words"] = words
+        ln.pop("align", None)
         print("%-6s aligned %d words, missed %d" % (ln["id"], n, missed))
     if not check:
         json.dump(data, open(spec, "w", encoding="utf8"), indent=1, ensure_ascii=False)
