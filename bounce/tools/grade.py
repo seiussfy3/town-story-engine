@@ -21,6 +21,10 @@ PRESETS = {
     # v2 (user 2026-11-18: "slightly brighter, slightly less contrast and saturation, don't change it a lot")
     "vivid": dict(clarity=0.35, clarity_sigma=0.022, contrast=0.30, black=0.012, gamma=0.93, vibrance=0.55,
                   sat=1.05, warm=0.04, shadow_cool=0.0, green_damp=0.3, green_warm=0.10),
+    # house interiors (Maki 2026-12-15: "too orange, yellow and bright"): no added warmth, calmer vibrance,
+    # a touch more contrast so white walls and windows hold detail instead of washing out
+    "home": dict(clarity=0.3, clarity_sigma=0.022, contrast=0.32, black=0.015, gamma=0.97, vibrance=0.4,
+                 sat=1.0, warm=0.0, shadow_cool=0.0, green_damp=0.3, green_warm=0.10),
     "vivid_v1": dict(clarity=0.45, clarity_sigma=0.022, contrast=0.42, black=0.025, gamma=1.0, vibrance=0.75,
                      sat=1.12, warm=0.05, shadow_cool=0.0, green_damp=0.3, green_warm=0.10),
 }
@@ -59,6 +63,22 @@ def grade(rgb, p):
     return np.clip(x, 0, 1)
 
 
+# a set's look can ask for its own grade (render/sets.py LOOKS "grade"); others get the clip's preset
+LOOK_GRADE = {"home": "home"}
+
+
+def preset_for(set_name, default="vivid", look=None):
+    """Grade preset for one segment: the look's own grade (house interiors -> "home") or the default."""
+    if default == "none":
+        return default
+    if not isinstance(look, str):
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core"))
+        import setinfo
+        look = setinfo.get(set_name).get("look")
+    return LOOK_GRADE.get(look, default)
+
+
 def _one(job):
     src, dst, preset = job
     im = cv2.imread(src, cv2.IMREAD_COLOR)[..., ::-1].astype(np.float32) / 255
@@ -67,9 +87,10 @@ def _one(job):
 
 
 def grade_files(pairs, preset="vivid", jobs=None):
+    """pairs: (src, dst) or (src, dst, preset) - a third value overrides the preset for that frame."""
     # threads, not processes: numpy/cv2 release the GIL, and this is safe to call from any script on Windows
     with ThreadPoolExecutor(jobs or max(1, (os.cpu_count() or 2) - 1)) as ex:
-        list(ex.map(_one, [(s, d, preset) for s, d in pairs]))
+        list(ex.map(_one, [(p[0], p[1], p[2] if len(p) > 2 else preset) for p in pairs]))
 
 
 if __name__ == "__main__":

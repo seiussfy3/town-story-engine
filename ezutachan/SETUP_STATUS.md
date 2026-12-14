@@ -104,7 +104,7 @@ school front + driveway + dining room, walking, running, sitting, phones, a pizz
 
 ## Waiting on Maki
 
-1. Confirm you have the rights to use the background music on monetized videos.
+Nothing. Music rights confirmed by Maki 2026-12-15 (monetized videos OK).
 
 ## Decisions made
 

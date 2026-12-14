@@ -589,7 +589,7 @@ def hold(a, t0, t1, kind="alive", roll=None):
     seed = sum(ord(c) for c in a.name) + int(t0 * 30)
     ph = [((seed * (i + 3) * 2654435761) % 1000) / 1000.0 * 2 * math.pi for i in range(8)]
     Ts = [p * F for p in P["alive_period_fr"]]
-    D = P["alive_deg"]
+    D = P["alive_deg"] * getattr(a, "alive_scale", 1.0)     # personality: Washington fidgets more (plan_story)
     X = P["alive_drift_seated"] if seated else 0.0
 
     def n(i, t):

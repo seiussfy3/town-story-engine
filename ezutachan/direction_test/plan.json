@@ -1,0 +1,806 @@
+{
+ "fps": 30,
+ "face_style": "classic",
+ "caption_style": "group",
+ "cast": {
+  "ezutachan": "ezutachan",
+  "washington": "washington",
+  "pizza_guy": "pizza_guy"
+ },
+ "countdowns": [
+  {
+   "from": 10,
+   "at": [
+    0,
+    "w3"
+   ],
+   "over": "washington",
+   "until": [
+    4,
+    "w1"
+   ],
+   "anchors": [
+    [
+     3,
+     [
+      3,
+      "w0"
+     ]
+    ],
+    [
+     2,
+     [
+      3,
+      "w1"
+     ]
+    ],
+    [
+     1,
+     [
+      3,
+      "w2"
+     ]
+    ]
+   ],
+   "format": "0:{:02d}",
+   "color": "#ef4444",
+   "size": 0.5,
+   "z": 6.4
+  }
+ ],
+ "beats": [
+  {
+   "text": "Dude! Mine says ten seconds!",
+   "set": "driveway",
+   "place": {
+    "ezutachan": [
+     9.0,
+     4.0,
+     15
+    ],
+    "washington": [
+     1.5,
+     -7.0,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "washington",
+     "do": "hold",
+     "item": "phone",
+     "at": 0
+    },
+    {
+     "who": "washington",
+     "do": "face",
+     "face": "terror",
+     "at": 0
+    },
+    {
+     "who": "washington",
+     "do": "run",
+     "to": [
+      5.0,
+      5.6
+     ],
+     "at": 0,
+     "stop": true
+    },
+    {
+     "who": "ezutachan",
+     "do": "turn",
+     "yaw": 45,
+     "at": "w0+0.25"
+    },
+    {
+     "who": "washington",
+     "do": "turn",
+     "yaw": -55,
+     "at": "w1-0.1"
+    },
+    {
+     "who": "washington",
+     "do": "shock",
+     "at": "w3"
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "shock",
+     "at": "w3+0.15"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "ezutachan",
+      "washington"
+     ],
+     "size": "wide",
+     "height": "chest",
+     "az": 12,
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "at": "w1",
+     "on": [
+      "ezutachan",
+      "washington"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "world_az": true,
+     "width": 1.05
+    },
+    {
+     "at": "w3",
+     "on": "washington",
+     "size": 0.62,
+     "height": "chest",
+     "az": 10,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    1,
+    0
+   ],
+   "seed": 3
+  },
+  {
+   "text": "Run! Get inside!",
+   "set": "driveway",
+   "place": {
+    "ezutachan": [
+     9.0,
+     4.0,
+     45
+    ],
+    "washington": [
+     5.0,
+     5.6,
+     -55
+    ]
+   },
+   "do": [
+    {
+     "who": "washington",
+     "do": "hold",
+     "item": "phone",
+     "at": 0
+    },
+    {
+     "who": "washington",
+     "do": "face",
+     "face": "terror",
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "scream",
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "turn",
+     "yaw": -78,
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "point",
+     "xy": [
+      16.0,
+      -29.0
+     ],
+     "at": "w0",
+     "face": "scream"
+    },
+    {
+     "who": "ezutachan",
+     "do": "enter",
+     "door": "front",
+     "gait": "run",
+     "at": "w1-0.1"
+    },
+    {
+     "who": "washington",
+     "do": "enter",
+     "door": "front",
+     "gait": "run",
+     "at": "w1+0.05"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "ezutachan",
+     "size": 0.62,
+     "height": "chest",
+     "az": -88,
+     "punch": "w0"
+    },
+    {
+     "at": "w1",
+     "on": [
+      "ezutachan",
+      "washington"
+     ],
+     "size": "wide",
+     "height": "high",
+     "az": 20,
+     "world_az": true,
+     "follow": true,
+     "back_ok": "running away from the camera toward the front door: the door must be in frame"
+    },
+    {
+     "at": "w2+0.75",
+     "on": "prop:front door",
+     "size": "wide",
+     "height": "chest",
+     "az": 28,
+     "world_az": true,
+     "back_ok": "they open the door and go inside"
+    }
+   ],
+   "life": [
+    1,
+    0
+   ],
+   "seed": 3
+  },
+  {
+   "bridge": 3.0,
+   "text": "",
+   "set": "home_living",
+   "place": {
+    "ezutachan": [
+     -11.0,
+     -17.6,
+     0
+    ],
+    "washington": [
+     -11.0,
+     -20.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "washington",
+     "do": "hold",
+     "item": "phone",
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "come_in",
+     "door": "front",
+     "gait": "run",
+     "at": 0.05,
+     "via": [
+      [
+       -6.6,
+       -6.3
+      ]
+     ],
+     "to": [
+      2.45,
+      -7.4
+     ],
+     "sit": "sofa2",
+     "face": "worried"
+    },
+    {
+     "who": "washington",
+     "do": "come_in",
+     "door": "front",
+     "gait": "run",
+     "at": 0.35,
+     "via": [
+      [
+       -6.6,
+       -6.3
+      ]
+     ],
+     "to": [
+      -2.45,
+      -7.4
+     ],
+     "sit": "sofa1",
+     "face": "terror",
+     "close": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "prop:front door",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "world_az": true
+    },
+    {
+     "at": 1.95,
+     "on": "ezutachan",
+     "size": "medium",
+     "height": "high",
+     "az": -15.0,
+     "world_az": true,
+     "width": 1.2
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Three... two... one...",
+   "set": "home_living",
+   "place": {
+    "ezutachan": [
+     2.45,
+     -9.1,
+     0
+    ],
+    "washington": [
+     -2.45,
+     -9.1,
+     0
+    ],
+    "pizza_guy": [
+     -11.0,
+     -19.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ezutachan",
+     "do": "sit",
+     "on": "sofa2",
+     "at": -0.6
+    },
+    {
+     "who": "washington",
+     "do": "sit",
+     "on": "sofa1",
+     "at": -0.6
+    },
+    {
+     "who": "washington",
+     "do": "hold",
+     "item": "phone",
+     "at": 0
+    },
+    {
+     "who": "pizza_guy",
+     "do": "hold",
+     "item": "pizza_box_closed",
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "scared",
+     "at": 0,
+     "until": "w1",
+     "face": "worried"
+    },
+    {
+     "who": "washington",
+     "do": "scared",
+     "at": 0,
+     "until": "w2+0.9"
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "terror",
+     "at": "w2"
+    },
+    {
+     "who": "ezutachan",
+     "do": "look",
+     "turn": 35,
+     "at": "w2+1.1"
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "shock",
+     "at": "w2+1.1"
+    },
+    {
+     "who": "washington",
+     "do": "face",
+     "face": "shock",
+     "at": "w2+1.05"
+    },
+    {
+     "who": "washington",
+     "do": "stand",
+     "at": "w2+1.15"
+    },
+    {
+     "who": "washington",
+     "do": "run",
+     "via": [
+      [
+       -6.0,
+       -7.0
+      ]
+     ],
+     "to": [
+      -8.2,
+      -12.4
+     ],
+     "at": "w2+1.45"
+    },
+    {
+     "who": "washington",
+     "do": "open",
+     "door": "front",
+     "at": "w2+2.1"
+    },
+    {
+     "who": "pizza_guy",
+     "do": "nod",
+     "at": "w2+2.65"
+    }
+   ],
+   "sfx": [
+    [
+     "wood_knock",
+     "w2+1.04",
+     0.9
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "ezutachan",
+      "washington"
+     ],
+     "size": "medium",
+     "height": "high",
+     "az": 0,
+     "world_az": true,
+     "width": 1.1
+    },
+    {
+     "at": "w1",
+     "on": "washington",
+     "size": "close",
+     "height": "shoulder",
+     "az": 10,
+     "world_az": true
+    },
+    {
+     "at": "w2",
+     "on": "ezutachan",
+     "size": "close",
+     "height": "shoulder",
+     "az": -10,
+     "world_az": true,
+     "punch": "w2+1.0"
+    },
+    {
+     "at": "w2+1.2",
+     "on": "prop:front door",
+     "size": "medium",
+     "height": "chest",
+     "az": 30,
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Oh! It's just my pizza!",
+   "set": "home_living",
+   "doors": {
+    "front": "open"
+   },
+   "place": {
+    "ezutachan": [
+     2.45,
+     -9.1,
+     0
+    ],
+    "washington": [
+     -8.2,
+     -12.4,
+     124
+    ],
+    "pizza_guy": [
+     -11.0,
+     -19.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ezutachan",
+     "do": "sit",
+     "on": "sofa2",
+     "at": -0.6
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    },
+    {
+     "who": "ezutachan",
+     "do": "look",
+     "turn": 30,
+     "at": 0.1
+    },
+    {
+     "who": "washington",
+     "do": "face",
+     "face": "surprised",
+     "at": 0
+    },
+    {
+     "who": "washington",
+     "do": "hold",
+     "item": "phone",
+     "at": 0,
+     "until": "w1-0.45"
+    },
+    {
+     "who": "pizza_guy",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pizza_guy",
+     "do": "hold",
+     "item": "pizza_box_closed",
+     "at": 0,
+     "until": "w1"
+    },
+    {
+     "who": "pizza_guy",
+     "do": "walk",
+     "to": [
+      -10.8,
+      -12.3
+     ],
+     "at": 0.0
+    },
+    {
+     "who": "washington",
+     "do": "backwards",
+     "at": 0.05,
+     "dur": 0.6,
+     "dist": 1.6
+    },
+    {
+     "who": "pizza_guy",
+     "do": "give",
+     "to": "washington",
+     "item": "pizza_box_closed",
+     "at": "w1",
+     "cheat": 30
+    },
+    {
+     "who": "washington",
+     "do": "turn",
+     "yaw": 15,
+     "at": "w3"
+    },
+    {
+     "who": "washington",
+     "do": "celebrate",
+     "at": "w4+0.1",
+     "face": "joy"
+    },
+    {
+     "who": "ezutachan",
+     "do": "face",
+     "face": "blank",
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "pizza_guy",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "at": "w1-0.35",
+     "on": [
+      "washington",
+      "pizza_guy"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "width": 1.15
+    },
+    {
+     "at": "w3+0.1",
+     "on": "washington",
+     "size": 0.62,
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "punch": "w4+0.1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "You set a countdown... for pizza?",
+   "set": "home_living",
+   "doors": {
+    "front": "open"
+   },
+   "place": {
+    "ezutachan": [
+     2.45,
+     -9.1,
+     0
+    ],
+    "washington": [
+     -6.9,
+     -11.5,
+     15
+    ],
+    "pizza_guy": [
+     -10.8,
+     -12.3,
+     -60
+    ]
+   },
+   "do": [
+    {
+     "who": "ezutachan",
+     "do": "sit",
+     "on": "sofa2",
+     "at": -0.6
+    },
+    {
+     "who": "washington",
+     "do": "hold",
+     "item": "pizza_box_closed",
+     "at": 0
+    },
+    {
+     "who": "washington",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "pizza_guy",
+     "do": "wave",
+     "at": 0.1,
+     "face": "happy"
+    },
+    {
+     "who": "pizza_guy",
+     "do": "walk",
+     "to": [
+      -11.0,
+      -15.6
+     ],
+     "at": 0.7
+    },
+    {
+     "who": "pizza_guy",
+     "do": "close",
+     "door": "front",
+     "at": 1.6
+    },
+    {
+     "who": "ezutachan",
+     "do": "confused",
+     "at": "w0",
+     "face": "sus"
+    },
+    {
+     "who": "washington",
+     "do": "walk",
+     "via": [
+      [
+       -6.2,
+       -7.0
+      ]
+     ],
+     "to": [
+      -3.6,
+      -6.2
+     ],
+     "at": 0.0
+    },
+    {
+     "who": "ezutachan",
+     "do": "confused",
+     "style": "shrug",
+     "at": "w4",
+     "face": "confused"
+    },
+    {
+     "who": "washington",
+     "do": "put",
+     "on": "coffee_table",
+     "x": -1.3,
+     "y": -3.6,
+     "at": "w5"
+    },
+    {
+     "who": "washington",
+     "do": "turn",
+     "yaw": 20,
+     "at": "w5+0.3"
+    },
+    {
+     "who": "washington",
+     "do": "laugh",
+     "at": "w5+0.55",
+     "until": "w5+2.4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "ezutachan",
+     "size": "close",
+     "height": "shoulder",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w3",
+     "on": "washington",
+     "size": "medium",
+     "height": "chest",
+     "az": -40,
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "at": "w5",
+     "on": [
+      "ezutachan",
+      "washington"
+     ],
+     "size": "medium",
+     "height": "shoulder",
+     "az": 0,
+     "world_az": true,
+     "width": 1.2
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  }
+ ]
+}

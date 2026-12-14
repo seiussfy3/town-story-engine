@@ -63,6 +63,8 @@ def eyes(d, kind="open", look=0.0):
             d.arc(S(cx - 12, 66, cx + 12, 92), 200, 340, fill=BLACK, width=6 * SS)
         elif kind == "closed":
             d.arc(S(cx - 12, 60, cx + 12, 84), 20, 160, fill=BLACK, width=5 * SS)
+        elif kind == "blink":          # mid-blink: a short flat lid line where the eye was (3 frames)
+            d.rounded_rectangle(S(cx - 10, 74, cx + 10, 79.5), radius=2.5 * SS, fill=BLACK)
         elif kind == "wink":           # viewer's left eye shut (^), the other open: Washington's signature
             if cx - look < 128:
                 d.arc(S(cx - 12, 66, cx + 12, 92), 200, 340, fill=BLACK, width=6 * SS)
@@ -218,11 +220,16 @@ def talk_mouth(expr, k):
     return k
 
 
-def ezu_face(expr, mouth_kind=None, who="ezutachan"):
+# blinking (2026-12-15, Maki: natural blinking): "<expr>__blink" = the same face with the eyes shut flat, for every
+# expression whose eyes are open (happy ^ ^ / closed / wink eyes never blink)
+NO_BLINK_EYES = {"happy", "closed", "wink"}
+
+
+def ezu_face(expr, mouth_kind=None, who="ezutachan", blink=False):
     P = PROFILES[who]
     e, b, m, extra = P["set"][expr]
     top, d = canvas()
-    eyes(d, e)
+    eyes(d, "blink" if blink and e not in NO_BLINK_EYES else e)
     brows(d, b, P["brow"], P["brow_w"])
     if extra == "tears":
         tears(d)
@@ -270,7 +277,9 @@ def main(which=None):
             ezu_face(expr, who=who).save(os.path.join(out, expr + ".png"))
             for k in ("m1", "m2", "m3"):
                 ezu_face(expr, talk_mouth(expr, k), who).save(os.path.join(out, "%s__%s.png" % (expr, k)))
-        print("%s faces: %d -> %s" % (who, len(PROFILES[who]["set"]) * 4, out))
+            if PROFILES[who]["set"][expr][0] not in NO_BLINK_EYES:
+                ezu_face(expr, who=who, blink=True).save(os.path.join(out, "%s__blink.png" % expr))
+        print("%s faces: %d (+ blinks) -> %s" % (who, len(PROFILES[who]["set"]) * 4, out))
     if "classic" not in which:
         return
     n = 0

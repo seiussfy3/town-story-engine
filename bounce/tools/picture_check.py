@@ -31,6 +31,10 @@ def _evidence(b):
     for d in b.get("do", []):
         v = d.get("do")
         ev.add("verb:" + str(v))
+        if v in ("enter", "come_in"):            # going through a door counts as the walk/run it is done at
+            ev.add("verb:" + d.get("gait", "walk"))
+            ev.add("verb:walk")
+            ev.add("verb:open")
         if v == "hold":
             ev.add("held:" + d.get("item", "phone"))
             ev.add("held:*")
@@ -46,6 +50,9 @@ def _evidence(b):
             ev.update({"verb:swing", "prop:swing"})
         if v == "sleep":
             ev.update({"verb:lie", "face:sleep"})
+        if v == "put":                                   # set down on furniture: the prop is then in the room
+            ev.update({"verb:put", "verb:place", "held:*"} | ({"prop:" + d["item"], "held:" + d["item"]}
+                                                                if d.get("item") else set()))
         if v in ("eat", "give") and d.get("item"):
             ev.add("held:" + d["item"])
             ev.add("held:*")

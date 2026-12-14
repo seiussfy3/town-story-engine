@@ -1,0 +1,9 @@
+{
+  "use": "inside Ezutachan's house: living room, sofa, TV, front door from inside, dining table, home, someone at the door, coming home, delivery",
+  "look": "home",
+  "surface": "wood",
+  "ambience": ["amb_house", 34],
+  "stage": [-12, -8, 12, 6],
+  "lanes": [],
+  "spots": [[-16, 4, 120], [16.5, 7, 220]]
+}

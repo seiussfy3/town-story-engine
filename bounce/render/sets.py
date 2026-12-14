@@ -80,6 +80,12 @@ LOOKS["room"] = dict(          # bedroom: warm lamp + window daylight
     dof=((16.0, 0.0), (10.0, 3.0), (5.5, 5.5)),
     sun=dict(energy=0.0, elev=40.0, az=-30.0, color="#fff1dc", angle=4.0, shadow=False),
     ambient=dict(color="#f6ecf0", strength=0.6), lights=1.0)
+LOOKS["home"] = dict(          # house interiors (2026-12-15, Maki: indoor looked too orange and bright): neutral
+    exposure=0.0, sat=1.0, contrast=0.05, lift=(0.0, 0.0, 0.0),        # white key, cool window light, controlled
+    bloom=0.22, bloom_threshold=1.0, bloom_size=0.45, haze=None,       # bloom (windows glow, never blow out)
+    dof=((16.0, 0.0), (10.0, 2.5), (5.5, 5.0)),
+    sun=dict(energy=0.0, elev=40.0, az=-30.0, color="#fff6ec", angle=4.0, shadow=False),
+    ambient=dict(color="#eceff4", strength=0.5), lights=1.0, grade="home")
 LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long shadows (the maze gates closing)
     exposure=0.05, sat=1.15, contrast=0.06, lift=(0.01, 0.0, 0.0),
     bloom=0.45, bloom_threshold=0.85, bloom_size=0.6,
@@ -910,7 +916,8 @@ def _driveway_set(rng):
     # driveway: from the garage (y=-26) to the road (y=26), x -8..8
     Bm.box((0.0, 0.0, 0.04), (17.0, 54.0, 0.08), concrete)
     # walk to the front door
-    Bm.box((16.0, -18.0, 0.04), (3.0, 12.0, 0.08), concrete)
+    Bm.box((16.0, -20.5, 0.04), (3.6, 17.0, 0.08), concrete)          # front door (y -29) .. the driveway
+    Bm.box((12.0, -12.8, 0.04), (8.0, 3.6, 0.08), concrete)
     # sidewalk, curb, road (double yellow), far sidewalk
     Bm.box((0.0, 24.0, 0.06), (900.0, 5.0, 0.12), sidewalk)
     Bm.box((0.0, 37.0, 0.03), (900.0, 21.0, 0.06), asphalt)
@@ -920,7 +927,8 @@ def _driveway_set(rng):
     Bm.box((0.0, 47.25, 0.07), (900.0, 0.3, 0.02), white)
     Bm.box((0.0, 50.0, 0.06), (900.0, 5.0, 0.12), sidewalk)
     # mulch beds along the house front
-    Bm.box((25.5, -27.5, 0.05), (30.0, 3.0, 0.1), mulch)
+    Bm.box((12.0, -27.5, 0.05), (3.0, 3.0, 0.1), mulch)                 # split around the walk to the door
+    Bm.box((29.45, -27.5, 0.05), (22.1, 3.0, 0.1), mulch)
     Bm.box((-14.0, -30.0, 0.05), (6.0, 8.0, 0.1), mulch)
     Bm.build()
     # ---- the house: a garage block with a front-facing brick gable (groceries f91) + a living wing on screen-left
@@ -934,8 +942,27 @@ def _driveway_set(rng):
     gw, gd, gh, pitch = 21.0, 26.0, 11.0, math.radians(32)
     H.box((0.0, y0 - gd / 2, gh / 2), (gw, gd, gh), brick)
     ww, wd, wh = 30.0, 22.0, 10.0                     # wing: x 10.5 .. 40.5, set back 3 studs
-    H.box((gw / 2 + ww / 2, y0 - 3 - wd / 2, wh / 2), (ww, wd, wh), brick)
+    # the wing has a real doorway (2026-12-15): a 5.4-wide hallway runs 10 studs in behind the front door
+    # (propinfo.DOORS["driveway"]["front"]), so people can walk in and the door can swing open into it
+    fy, hx0, hx1, hy1, hz = y0 - 3, 13.3, 18.7, y0 - 13, 7.6
+    H.box((gw / 2 + ww / 2, (hy1 + y0 - 3 - wd) / 2, wh / 2), (ww, hy1 - (y0 - 3 - wd), wh), brick)
+    H.box(((gw / 2 + hx0) / 2, (fy + hy1) / 2, wh / 2), (hx0 - gw / 2, fy - hy1, wh), brick)
+    H.box(((hx1 + gw / 2 + ww) / 2, (fy + hy1) / 2, wh / 2), (gw / 2 + ww - hx1, fy - hy1, wh), brick)
+    H.box(((hx0 + hx1) / 2, (fy + hy1) / 2, (hz + wh) / 2), (hx1 - hx0, fy - hy1, wh - hz), brick)
     H.build()
+    hall = Batch("hallway")
+    hwall = mat("hall_wall", "#e9e1d3", 0.8)
+    hall.box(((hx0 + hx1) / 2, (fy + hy1) / 2, 0.03), (hx1 - hx0, fy - hy1, 0.06),
+             _noise_mat("hall_floor", "#8a5a3c", "#7b4f34", scale=6.0, rough=0.5, bump=0.1, detail=2))
+    for xx in (hx0 + 0.05, hx1 - 0.05):
+        hall.box((xx, (fy + hy1) / 2 - 0.2, hz / 2), (0.1, fy - hy1 - 0.4, hz), hwall)
+    hall.box(((hx0 + hx1) / 2, hy1 + 0.05, hz / 2), (hx1 - hx0, 0.1, hz), hwall)
+    hall.box(((hx0 + hx1) / 2, (fy + hy1) / 2, hz - 0.05), (hx1 - hx0, fy - hy1, 0.1), mat("hall_ceiling", "#f4efe6", 0.8))
+    hall.box(((hx0 + hx1) / 2, hy1 + 0.15, 4.8), (2.6, 0.08, 2.0), mat("hall_frame", "#3b4a5a", 0.5))
+    hall.box(((hx0 + hx1) / 2, hy1 + 0.2, 4.8), (2.2, 0.06, 1.6), mat("hall_picture", "#7fb8d8", 0.6))
+    hall.box((hx1 - 0.2, fy - 4.0, 0.9), (0.6, 2.2, 1.8), mat("hall_shoes", "#5a4636", 0.7))
+    hall.build(shadows=False)
+    point(((hx0 + hx1) / 2, hy1 + 3.0, hz - 1.0), "#ffe6c4", 160.0, 1.0)
     # garage gable (front + back) and its roof (ridge along y)
     rise = gw / 2 * math.tan(pitch)
     for yy in (y0 + 0.01, y0 - gd - 0.01):
@@ -970,8 +997,10 @@ def _driveway_set(rng):
     G.box((0.0, y0 + 0.2, gh + 0.2), (gw + 0.4, 0.4, 0.4), trim)
     # wing: front door, two windows with sills
     wy = y0 - 3 + 0.01
-    G.box((16.0, wy + 0.2, 3.6), (4.2, 0.3, 7.4), trim)
-    G.box((16.0, wy + 0.35, 3.4), (3.4, 0.3, 6.8), door)
+    for xx in (13.5, 18.5):                           # door frame around the 4.6 x 7.3 doorway (the leaf is a prop)
+        G.box((xx, wy + 0.15, 3.8), (0.4, 0.3, 7.6), trim)
+    G.box((16.0, wy + 0.15, 7.5), (5.4, 0.3, 0.4), trim)
+    G.box((16.0, wy + 0.9, 0.06), (4.2, 1.6, 0.04), mat("doormat", "#6b4f3a", 0.9))
     for wx in (24.0, 34.0):
         G.box((wx, wy + 0.2, 5.6), (6.4, 0.3, 4.8), trim)
         G.box((wx, wy + 0.4, 5.6), (5.6, 0.25, 4.0), glass)
@@ -982,7 +1011,7 @@ def _driveway_set(rng):
     P = _models()
     BUSH, BUSH2, LAMP = "1353190583", "5003870763", "15077974482"
     HOUSES = ["8881398029", "9870718323", "8990504731"]
-    for bx in (20, 29, 38):
+    for bx in (22.5, 30, 38):
         P.place(BUSH if bx % 2 else BUSH2, (bx, -27.5, 0.1), yaw=bx * 17, scale=0.42)
     P.place(BUSH2, (-14.0, -29.0, 0.1), yaw=40, scale=0.5)
 
@@ -1236,9 +1265,17 @@ def _sign(p, fps):
         c = root.constraints.new("LOCKED_TRACK")
         c.target, c.track_axis, c.lock_axis = cam, "TRACK_Y", "LOCK_Z"
     s0 = p.get("show", 0.0)
-    for (tt, sc) in ((max(0.0, s0 - 0.01), 0.001), (s0, 0.2), (s0 + 0.12, 1.2), (s0 + 0.22, 1.0)):
-        root.scale = (sc, sc, sc)
-        root.keyframe_insert("scale", frame=int(round(tt * fps)) + 1)
+    if p.get("pop", True):
+        for (tt, sc) in ((max(0.0, s0 - 0.01), 0.001), (s0, 0.2), (s0 + 0.12, 1.2), (s0 + 0.22, 1.0)):
+            root.scale = (sc, sc, sc)
+            root.keyframe_insert("scale", frame=int(round(tt * fps)) + 1)
+    else:                                  # a countdown's next number: a small bump, no pop from nothing
+        for (tt, sc) in ((max(0.0, s0 - 0.01), 1.12), (s0 + 0.1, 1.0)):
+            root.scale = (sc, sc, sc)
+            root.keyframe_insert("scale", frame=int(round(tt * fps)) + 1)
+    for key in p.get("path") or []:        # rides along over a moving person: keys (t, x, y, yaw, z)
+        root.location = (key[1], key[2], key[4] if len(key) > 4 else z)
+        root.keyframe_insert("location", frame=int(round(key[0] * fps)) + 1)
     return root
 
 

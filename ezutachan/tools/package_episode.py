@@ -132,7 +132,7 @@ def _reaction_time(plan, timings, big, who):
             if d.get("do") == "face" and d.get("face") in big:
                 at = d.get("at", 0)
                 words = timings["words"]
-                w0 = sum(len(bb["text"].split()) for bb in plan["beats"][:plan["beats"].index(b)])
+                w0 = sum(len(bb.get("text", "").split()) for bb in plan["beats"][:plan["beats"].index(b)])
                 if isinstance(at, str) and at.startswith("w"):
                     k = min(len(words) - 1, w0 + int(re.match(r"w(\d+)", at).group(1)))
                     return timings["times"][k][0] + 0.35
@@ -215,7 +215,7 @@ def main():
             for ln in lines:
                 f.write("%s (%s): %s\n" % (ln["speaker"].upper(), ln["kind"], ln["text"]))
         else:
-            f.write(" ".join(b["text"] for b in plan["beats"]) + "\n")
+            f.write(" ".join(b["text"] for b in plan["beats"] if b.get("text")) + "\n")     # bridge beats have no words
     tt = a.thumb_time if a.thumb_time is not None else default_thumb_time(plan, tm)
     tt = max(0.0, min(tt, p["duration"] - 0.1))
     thumbnail(P(".mp4"), tt, a.title, P("_Thumbnail.png"), clip)
@@ -228,7 +228,7 @@ def main():
     groups_p = os.path.join(clip, "caption_groups.json")
     sfx_p = os.path.join(clip, "sfx.json")
     timeline = dict(episode=name, title=a.title, duration=p["duration"], fps=p["fps"],
-                    beats=[dict(text=b["text"], set=b.get("set"), t0=b.get("_t0"), t1=b.get("_t1"),
+                    beats=[dict(text=b.get("text", ""), bridge=b.get("bridge"), set=b.get("set"), t0=b.get("_t0"), t1=b.get("_t1"),
                                 shots=b.get("shots", []), do=b.get("do", [])) for b in plan["beats"]],
                     lines=lines, words=tm["words"], word_times=tm["times"],
                     captions=json.load(open(groups_p)) if os.path.isfile(groups_p) else None,
@@ -236,7 +236,14 @@ def main():
     json.dump(timeline, open(P("_Timeline.json"), "w"), indent=1)
 
     chk = run([sys.executable, os.path.join(ROOT, "make_video.py"), "check", os.path.basename(clip)], cwd=ROOT)
-    chk_tail = [ln for ln in chk.stdout.strip().splitlines() if ln.strip()][-12:]
+    chk_all = [ln for ln in chk.stdout.strip().splitlines() if ln.strip()]
+    chk_tail = chk_all[-12:]
+    if any(ln.startswith("continuity") for ln in chk_all):           # always show the whole continuity section
+        k = [i for i, ln in enumerate(chk_all) if ln.startswith("continuity")][0]
+        chk_tail = chk_all[k:]
+    m_bad = re.search(r"(\d+) problem", chk_all[-1]) if chk_all else None
+    n_bad = int(m_bad.group(1)) if m_bad else None
+    cont_ok = any(ln.startswith("continuity") and ln.rstrip().endswith("ok") for ln in chk_all)
     chars, used = None, None
     if a.lines and os.path.isfile(a.lines):
         L = json.load(open(a.lines))
@@ -265,6 +272,10 @@ def main():
         ("Captions = script", cap_note, "same words, same order", ok(cap_ok)),
         ("Music under voice", "%s dB" % (round(gap, 1) if gap is not None else "?"), "15-25 dB (RMS)",
          ok(gap is not None and 15 <= gap <= 30) if gap is not None else "info"),
+        ("Staging check", "%s problem(s)" % (n_bad if n_bad is not None else "?"), "0 (or waived with a reason)",
+         ok(n_bad == 0)),
+        ("Continuity", "ok" if cont_ok else "see below", "one continuous story: no jumps, teleports, vanished props",
+         ok(cont_ok)),
         ("Duration", "%s s" % p["duration"], "about 45-90 s (the script decides)", "info"),
     ]
     with open(P("_Report.md"), "w") as f:
@@ -274,6 +285,9 @@ def main():
             f.write("| %s | %s | %s | %s |\n" % r)
         f.write("\nLoudness range: %s LU. File size: %s MB.\n\n" % (lra, p["size_mb"]))
         f.write("## Staging check (make_video.py check)\n\n```\n%s\n```\n\n" % "\n".join(chk_tail))
+        vq = os.path.join(clip, "viewer_qc.md")
+        if os.path.isfile(vq):                  # the director's first-time-viewer pass over the preview frames
+            f.write("## First-time viewer check (frames inspected)\n\n%s\n\n" % open(vq, encoding="utf8").read().strip())
         f.write("## Voice lines\n\n")
         for ln in lines:
             f.write("- %.2f-%.2f s  %s (%s): %s\n" % (ln["t0"], ln["t1"], ln["speaker"], ln["kind"], ln["text"]))

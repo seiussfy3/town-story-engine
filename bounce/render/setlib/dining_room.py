@@ -2,6 +2,8 @@
 
 Long dinner table behind the actors (y -5), kitchen counter on screen-right, autumn windows, pumpkins, garland.
 Indoor: every wall and the ceiling are cutaways.
+2026-12-15 (Maki: indoor scenes too orange/yellow/bright): neutral walls, cream tablecloth, lighter wood floor,
+daylight windows, white key light, "home" look and grade.
 """
 import math
 
@@ -12,11 +14,11 @@ from sets import Batch, mat, emit_mat, _noise_mat, plane, cutaway
 
 def build(rng, lk):
     X0, X1, Y0, Y1, H = -18.0, 18.0, -13.0, 11.0, 11.0
-    planks = _noise_mat("dr_planks", "#a8683a", "#96592f", scale=6.0, rough=0.5, bump=0.1, detail=2)
+    planks = _noise_mat("dr_planks", "#a77b55", "#9a6f4b", scale=6.0, rough=0.5, bump=0.1, detail=2)
     plane("dr_floor", X0 - 30, Y0 - 30, X1 + 30, Y1 + 30, 0.0, planks)
-    wall, wain = mat("dr_wall", "#f3d9a4", 0.8), mat("dr_wain", "#8c3b2a", 0.6)
+    wall, wain = mat("dr_wall", "#ece3d2", 0.85), mat("dr_wain", "#7a4a3a", 0.6)
     trim = mat("trim", "#fff8ec", 0.5)
-    sky = emit_mat("dr_window", "#ffd9a0", 1.6)
+    sky = emit_mat("dr_window", "#d6e8fb", 0.9)
     leaves = [mat("leaf%d" % i, c, 0.7) for i, c in enumerate(("#e2711d", "#c0392b", "#f4b400", "#a0522d"))]
 
     def wall_group(name, center, size, p, n, extra=None):
@@ -54,7 +56,7 @@ def build(rng, lk):
     for x in (-9.3, 9.3):
         for y in (-8.0, -4.0):
             T.box((x, y, 1.3), (0.5, 0.5, 2.6), wood)
-    T.box((0, -6.0, 3.02), (20.4, 5.4, 0.06), mat("tablecloth", "#e98a2e", 0.8))
+    T.box((0, -6.0, 3.02), (20.4, 5.4, 0.06), mat("tablecloth", "#f2ece0", 0.8))
     T.box((0, -6.0, 3.06), (20.6, 1.4, 0.04), mat("runner", "#7a2e1d", 0.8))
     plate, gold = mat("plate", "#fbfbf8", 0.3), mat("gold", "#d4a017", 0.3)
     for x in range(-8, 9, 4):
@@ -79,10 +81,10 @@ def build(rng, lk):
         T.cone((x, y, 0.0), s, s * 0.95, s * 1.1, pumpkin, sides=10)
         T.box((x, y, s * 1.25), (0.2, 0.2, 0.4), mat("stem", "#4b6b2b", 0.6))
     T.build()
-    S.point((0, -6.0, 7.0), "#ffcf8a", 600.0, 1.0)
+    S.point((0, -6.0, 7.0), "#ffe2bf", 250.0, 1.0)
     C = Batch("dr_ceiling")
     C.box((0, 0, H + 0.2), (X1 - X0 + 60, Y1 - Y0 + 60, 0.4), mat("ceiling", "#fbf6ee", 0.8))
-    C.cone((0, -6.0, H - 0.3), 1.6, 0.6, 0.3, emit_mat("chandelier", "#ffe0a8", 4.0), sides=12)
+    C.cone((0, -6.0, H - 0.3), 1.6, 0.6, 0.3, emit_mat("chandelier", "#fff3dc", 1.8), sides=12)
     cutaway(C.build(shadows=False), (0, 0, H), (0, 0, -1))
-    K.area_light((0, -2.0, H - 0.4), (8.0, 8.0), 1200.0, "#ffe8cc", shadow=True, square=True)
-    K.area_light((0, Y0 + 1.0, 6.0), (30.0, 5.0), 500.0, "#ffd9a0", shadow=False, rot=(math.radians(90), 0, 0))
+    K.area_light((0, -2.0, H - 0.4), (8.0, 8.0), 1300.0, "#fff4e8", shadow=True, square=True)
+    K.area_light((0, Y0 + 1.0, 6.0), (30.0, 5.0), 300.0, "#e3eeff", shadow=False, rot=(math.radians(90), 0, 0))

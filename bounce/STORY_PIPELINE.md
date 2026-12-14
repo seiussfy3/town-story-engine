@@ -346,6 +346,71 @@ Built for the "cooties" video; reusable for any creature or transformation premi
 - **Checks:** `picture_words.json` now knows dance, celebrate/cheer, scared/afraid, confused, wink, and accepts
   `verb:laugh` for laugh.
 
+### Direction kit (2026-12-15): one continuous story
+
+Maki, after the readiness test: the run to the house followed by a sudden cut inside was abrupt. "Treat each video as
+one continuous animated story rather than a collection of independently generated scenes." So, for every video:
+
+- **Show every move between places.** Run to the house -> reach the door -> it opens -> they go in -> they come in
+  on the inside. Never cut from outside to inside (or room to room) with nobody showing how they got there.
+- **Doors** (`core/propinfo.py` DOORS; a set's doors are swinging `house_door` props, shut unless the beat says
+  `"doors": {"front": "open"}`):
+  - `{"who", "do": "enter", "door": "front", "gait": "run"}`: go to the door, open it if shut, go through, and
+    (default) shut it behind the last one in. Several people queue behind each other (runners 3.2 studs apart).
+    On an offstage side (the driveway house) they vanish once the door shuts.
+  - `{"who", "do": "come_in", "door": "front", "via": [[x, y]], "to": [x, y], "gait", "sit": "sofa1", "close"}`:
+    starts on the far side, the door swings open, they come through, go round furniture by `via`, and can sit on
+    arrival. Later ones queue automatically.
+  - `open` / `close` with a `who` (reach, then the door swings; stand outside the swing: 4.6 studs from the
+    hinge) and who-less `{"do": "door", "open": true}`.
+  - Sets with doors: `driveway` (front door + a hallway behind it), `home_living` (Ezutachan's house from inside:
+    front door + porch, sofa, TV, dining corner). Shot `"on": "prop:front door"` frames a doorway.
+- **Bridge beats** = wordless moments between lines for the transition: `{"bridge": 2.4, "text": "", "set": ...}`.
+  They take their time from the pause before the next line, so give that line a `"gap"` in `lines.json` at least
+  as long (no new voice credits: the same audio, more silence). The check reports CUT EARLY when a bridge starts
+  before the previous line has finished.
+- **Already sitting after a cut:** `{"do": "sit", "on": "sofa1", "at": -0.6}` (negative = settled on frame 1).
+  `"at": 0` would sit them down again on screen.
+- **Acting while sitting** keeps the legs on the seat (also every pose: `act.pose` no longer bends seated legs);
+  **acting or walking while holding** a prop (pizza box, tray) keeps the right-hand grip so the prop never swings
+  round (a walk becomes a two-hand carry). Carried pizza = `pizza_box_closed`; the open `pizza_box` lid hides faces.
+- **Hand-overs:** `{"do": "give", ..., "cheat": 30}` opens both people 30 deg toward the camera so both faces read.
+  The giver turns once they have stopped walking (no crab-walk into the hand-over).
+- **Putting things down:** `{"who", "do": "put", "on": "coffee_table", "x": -1.3, "y": -3.6, "at": "w5"}` (or
+  `"pos": [x, y, z]`): turns to the spot, leans in with the arm lowered, lets go; the prop stays there for the rest
+  of the beat. Use it before a laugh, hug or gesture so the held thing does not hide a face, and so objects end up
+  somewhere believable instead of vanishing (surfaces: `propinfo.SURFACES`).
+- **Flat things held up** (`propinfo.FLAT_HELD`: pizza boxes, trays, plates) are planks across the mouth from chest
+  height, so any shot on someone carrying one is raised to `"height": "high"` automatically (`"keep_height": true`
+  to keep yours). A held prop reaches `propinfo.reach(item)` studs ahead (a pizza box 4.7): anyone waiting behind a
+  shut door with one stands further back than that, or the check reports THROUGH.
+- **Countdowns** run on the video's own clock across beats (`plan_story.py`, "countdowns"): they tick once a second
+  (click per tick, ding at zero), follow the person, and can be pinned to spoken numbers ("Three... two...
+  one..." with `anchors`). Never a frozen number. Size 0.5 at z 6.4 over a person keeps it inside close-ups.
+- **Signs that follow:** `"signs": [{..., "over": "washington", "follow": true}]`.
+- **Automatic acting on every beat** (`plan_story._acting`): listeners turn their heads to whoever is talking,
+  the speaker's head moves with the loud syllables, blinks every 2.5-5 s (faces `<expr>__blink`), idle glances.
+  Personality in `PERSONALITY`: Washington fidgets and glances more (restless), Ezutachan steadier. Still give every
+  main character a staged reaction in each beat (STATIC note).
+- **Furniture blocks cameras** too: set dressing boxes in `propinfo.DRESSING` (home_living: sofa, shelf, dining
+  table and chairs, lamp, plants). Furniture on the camera side (the TV) is a cutaway that hides itself when the
+  camera is behind it.
+- **Indoor light:** look `"home"` (neutral white, no warm push; grade preset `home` follows the set's look).
+  The dining room and home_living use it. No orange floors, no blown-out windows.
+
+**Continuity check** (`tools/continuity_check.py`, part of `make_video.py check`):
+
+| tag | what it means | fix |
+|---|---|---|
+| PLACE JUMP | the set changes and nothing shows how | `enter` a door / walk off, `come_in`, a bridge beat, or open the new place on an establishing wide (`"establish": true`); a deliberate time-skip: `"cut_ok": "why"` (printed) |
+| TELEPORT | someone ends a beat in one spot and starts the next elsewhere (same place) | start where they ended (copy the end spot into `place`), or show the move |
+| REAPPEAR | someone went out (door) and is simply back | bring them back in, or keep them out |
+| POSTURE | sitting at the end of a beat, standing at the start of the next (or the reverse) | `sit` with `"at": -0.6`, or show them standing up |
+| PROP JUMP | an item in a hand vanishes or appears across a cut | keep holding it, or show it put down / handed over |
+| DOOR | a door is open at the end of a beat and shut at the start of the next | `"doors": {"front": "open"}` |
+| CUT EARLY | a bridge beat starts before the last line finished | more `"gap"` before the next line |
+| notes | OPENING (new place not opened wide), TURN (facing flips across a cut), STATIC (a cast member with nothing to do), TICK (a countdown far from once a second) | look and fix when it hurts the story |
+
 ### Maze kit: maze sets, the Gatekeeper, moving walls (2026-11-20)
 
 Built for "the maze". Shared pieces live in `render/maze_kit.py` (36-stud block-stone
@@ -428,6 +493,11 @@ Name props in `plan.json` (`"name": "lamp"`) so the check can see them; a named 
 placeholder. `preview` also runs `tools/frame_qc.py`, which flags frames that are almost one flat colour (the camera
 inside a wall or counter). Then:
 
+- **Watch it as a first-time viewer** (Maki 2026-12-15). For every shot of the contact sheets ask: where are they,
+  what are they doing, why, and what changed since the last shot? Any shot where that is unclear (a cut to a new
+  room with no entrance, someone suddenly elsewhere, an object that appeared, a number that did not move, a face
+  hidden by furniture) is a problem to fix, even when the check says 0 problems. Write the answers per beat in
+  `bounce/clips/<name>/viewer_qc.md`; the Ezutachan episode report includes it.
 - Look at the contact sheets (`sheet_*.jpg`). Check that every shot shows the place the line names, that extras
   never block the hero, that no camera sits inside a wall or prop, and that the bus and other moving props read.
 - Check `sfx.json` and `amb.json` exist. Run `ffprobe` on `out.mp4` and confirm 1080x1920, the plan's fps (24 by default, 30 for Ezutachan), the right

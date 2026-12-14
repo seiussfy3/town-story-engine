@@ -97,9 +97,14 @@ for i, (name, t0, t1, set_name, fn) in enumerate(story.SEGMENTS):
     src = sorted(glob.glob(os.path.join(clip, "segs", str(i), "frames", "*.png")))
     if len(src) != f1 - f0:
         print("segment %d has %d frames, expected %d" % (i, len(src), f1 - f0))
-    for k, s in enumerate(src[: f1 - f0]):
-        pairs.append((s, os.path.join(fdir, "%04d.png" % (f0 + k + 1))))
     bake = json.load(open(os.path.join(clip, "segs", str(i), "bake.json")))
+    if args.grade != "none":                 # house interiors get their own calmer grade (grade.LOOK_GRADE)
+        import grade
+        gp = grade.preset_for(set_name, args.grade, bake.get("look"))
+    else:
+        gp = "none"
+    for k, s in enumerate(src[: f1 - f0]):
+        pairs.append((s, os.path.join(fdir, "%04d.png" % (f0 + k + 1)), gp))
     base = f0 / FPS
     fx, bed = foley.segment(bake, base, set_name, prev_set)
     sfx += fx
@@ -113,7 +118,7 @@ if args.grade != "none":
     import grade
     grade.grade_files(pairs, args.grade)
 else:
-    for s, d in pairs:
+    for s, d, _g in pairs:
         shutil.copyfile(s, d)
 sfx.sort(key=lambda e: e[0])
 json.dump(sfx, open(os.path.join(clip, "sfx.json"), "w"))

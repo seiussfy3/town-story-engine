@@ -55,25 +55,55 @@ copy its patterns.
 
 ## 3. Stage
 
+**Director's pass first (Maki 2026-12-15, every video).** Before writing plan.json, read the script as a viewer who
+has never seen it and write a short scene timeline in `<source>/director.md`:
+- Where each line happens, and how the characters get from each place to the next (walk/run path, the door they
+  open, entrance and exit). Every change of place is SHOWN: approach, door, through, arrive. Use a bridge beat
+  (wordless, 1.5-3 s) for the move and give the next line a matching `"gap"` in lines.json (silence only: no
+  new credits).
+- For every line: what Ezutachan and Washington DO (a gesture, a reaction, a look), not just stand. Washington
+  never gets lines Maki did not write; he gets acting. Washington restless and loud, Ezutachan calmer and dry.
+- Every object: who holds it, when it is picked up, handed over, put down. Story effects (countdowns, notifications,
+  numbers) follow the script exactly: a countdown ticks once a second and hits the spoken numbers.
+- Camera plan: open each new place on a wide, close-ups for reactions, follow shots for movement, reveals on cuts.
+  A new visual every 2-3 s, but hold a reveal long enough to read. End on a clear payoff shot.
+- Then stage it (full kit and rules: `bounce/STORY_PIPELINE.md`, "Direction kit").
+
 - Write `<source>/plan.json`: `"fps": 30, "face_style": "classic", "caption_style": "group"`, the cast, one beat
   per line (or per sentence). Format: `bounce/tools/plan_story.py` docstring; rules: `bounce/STORY_PIPELINE.md`.
 - `bash ezutachan/tools/make_clip.sh <source> <clip name> check` builds the voice track (`audio/vo.wav`,
-  `timings.json`), copies the official music and runs the staging check. It must say `0 problem(s)`.
+  `timings.json`), copies the official music and runs the staging check plus the continuity check (place jumps,
+  teleports, sit/stand jumps, vanished props, door states, countdown speed). It must say `0 problem(s)`; read the
+  notes too (STATIC = a main character with nothing to do).
 - Hook: Ezutachan big in frame and moving in the first second.
 - Duo staging that works (tested 2026-12-14):
   - Side by side two-shot: about 4 studs apart (x = +-2.05), shot `"size": "medium", "width": 1.05`.
   - Talking to each other: turn them 35-50 deg toward each other, never full profile (check flags BACK).
   - Singles of Washington: `"size": 0.62-0.7` (plain "medium" reads small).
   - Walking together: walk toward the camera side by side (camera in front, `az` = their facing), not across.
-  - Running "inside" a house: shoot from the house side so they run toward the camera.
+  - Going into a house: `enter` the `driveway` front door (it opens, they run in, it shuts), then a bridge beat in
+    `home_living` with `come_in` (they burst in and run to the sofa or wherever the next line plays). Tested in
+    `ezutachan/direction_test` (2026-12-15).
+  - Running across a room: approach the target from the side the camera is on (`via` points), so faces stay
+    toward the lens; the sofa in home_living is approached along its front (`via` [-6.6, -6.3]).
+  - Someone at the door: they wait on the porch (`home_living`, y about -16) behind the shut door; the person
+    inside runs to the knob side (about [-8.2, -12.4]) and `open`s it; the visitor walks in two steps; hand over
+    with `"cheat": 30` and a front camera.
   - Held items are framed with the person holding them (`"on": "washington"`); `"prop:<name>"` is for placed props.
   - Extras walking through each other: change the beat's `"seed"`.
 - Two people facing each other with raised held items cover faces: give the one not showing the item
   `"arm": "down"`. A `hop` keeps a held item up.
 - Flat held items (pizza box, tray, plate) only read from above: shoot that person with `"height": "high"` and
   `"size": 0.45` so the raised item stays in frame.
+- A pizza being carried or delivered is `pizza_box_closed` (lid shut, below the face). The open `pizza_box` has a
+  tall lid that hides the holder's face: only for a box lying on a table or opened on purpose.
+- Walking while holding a prop switches to a two-hand carry and the prop never swings (automatic). Someone waiting
+  behind a shut door with a held pizza box must stand 5+ studs back, or the check reports THROUGH.
+- Shots on someone carrying a flat item go high automatically. Before they laugh, hug or gesture, have them
+  `put` it down on furniture (`{"do": "put", "on": "coffee_table", "x", "y"}`) so it does not hide their face.
 - Floating signs (`"signs"`) always turn to the camera. Over a person in a two-shot use `"size": 0.6`; a lone
-  countdown number can be `1.0`.
+  countdown number can be `1.0`. A running countdown is a plan-level `"countdowns"` entry (ticks by itself),
+  `"size": 0.5, "z": 6.4` over a person so it stays inside close-ups.
 - Dining table: seat two people two chairs apart (`chair2` + `chair4`) and shoot across the table at `"az": 0`,
   `"height": "shoulder"` (lower puts the table edge across the picture; at an angle the ham hides a face).
 - Then `bash ezutachan/tools/make_clip.sh <source> <clip name> preview` (about 8 min for 18 s the first time;
@@ -82,6 +112,10 @@ copy its patterns.
   hands and readable, signs readable and inside the frame, no wall, post or table dressing in front of a face,
   captions not over faces, mouths moving only on dialogue. Fix and repeat until clean. The check cannot see
   everything (it missed edge-on signs and a cut-off pizza box in the readiness test): the frames decide.
+- **First-time viewer pass** on the preview sheets: for each shot, where are they, what are they doing, why, what
+  changed? Anything unclear is a problem (sudden place, someone teleported, object appeared, a stuck number, a face
+  behind furniture, someone frozen). Write the answers per beat in `bounce/clips/<name>/viewer_qc.md` (it goes into
+  the episode report) and fix before the final render.
 
 ## 4. Render (Maki's computer)
 

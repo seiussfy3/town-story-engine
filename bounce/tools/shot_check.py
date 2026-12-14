@@ -10,6 +10,8 @@ Flags, per shot (sampled just after the cut and at its middle):
   EDGE    the subject's head is cut off or pushed to the frame edge
   TINY    the subject fills less than 12 % of the frame height
   CLIP    bodies overlap a creature, or extras overlap cast/each other (the old check skipped extras)
+  THROUGH a prop held up in the hand pokes through a door (2026-12-15: a pizza box stuck out through the shut
+          front door while the delivery guy waited behind it)
 """
 import math
 
@@ -83,6 +85,13 @@ def _visible_prop(p, t):
 def _prop_boxes(S, t):
     out = []
     for p in S.props:
+        if p.get("door") and _visible_prop(p, t):      # a door leaf: hinge + 4.6 along its yaw, 0.3 thick
+            x, y, z, yaw = _prop_at(p, t)
+            w, th, h = p["size"]
+            ex, ey = x + math.cos(math.radians(yaw)) * w, y + math.sin(math.radians(yaw)) * w
+            out.append((p["name"], [min(x, ex) - th / 2, min(y, ey) - th / 2, 0.0],
+                        [max(x, ex) + th / 2, max(y, ey) + th / 2, h]))
+            continue
         if p.get("kind") in ("box", "lib") and _visible_prop(p, t):
             x, y, z, yaw = _prop_at(p, t)
             sx, sy, sz = p["size"]
@@ -199,7 +208,11 @@ def check(S, fps=12):
         for subj in subs:                       # every subject of a group shot must read (face, not blocked)
             others = [a for a in cast if a is not subj]
             for t in (min(t1 - 0.02, t0 + 0.15), (t0 + t1) / 2):
+                if not subj.visible_at(t):
+                    continue
                 for m in _shot_problems(S, t, cam, subj, others):
+                    if m.startswith("BACK") and info.get("back_ok"):
+                        continue                # waived on the shot: someone walking away into a door, a reveal
                     if len(subs) > 1 and m.startswith(("TINY", "EDGE: %s's head is at" % subj.name)):
                         continue                # group shots: size/edge judged on the group, not each member
                     key = (m.split(":")[0], subj.name, m.split(" ")[1])
@@ -273,4 +286,40 @@ def check(S, fps=12):
                     worst[(a.name, name)] = (t, ov)
     for (a, c), (t, ov) in worst.items():
         msgs.append("CLIP: %s overlaps a %s at %.2fs (%.2f studs)" % (a, c, t, ov))
+    msgs += _held_through_doors(S, fps)
     return msgs
+
+
+def _held_through_doors(S, fps):
+    """THROUGH: a prop held forward in the tool grip (pizza box, tray) must not stick out through a door leaf."""
+    import propinfo
+    doors = [p for p in S.props if p.get("door")]
+    if not doors:
+        return []
+    out, done = [], set()
+    for a in S.actors:
+        for h in getattr(a, "held", []) or []:
+            item, h0, h1 = h[0], h[1], h[2]
+            if item in ("phone", "camera") or "down" in h[3:] or item not in propinfo.PROPS or (a.name, item) in done:
+                continue
+            reach = propinfo.reach(item)
+            t = max(0.0, h0)
+            while t <= min(h1, S.duration):
+                if a.visible_at(t) and a.value("rarm.swing", t) > 60:
+                    x, y, yaw = a.value("root.x", t), a.value("root.y", t), math.radians(a.value("root.yaw", t))
+                    rx, ry, fx, fy = math.cos(yaw), math.sin(yaw), -math.sin(yaw), math.cos(yaw)
+                    p0 = [x + rx * 1.2, y + ry * 1.2, 3.3]
+                    p1 = [p0[0] + fx * reach, p0[1] + fy * reach, 3.3]
+                    for name, lo, hi in _prop_boxes(S, t):
+                        if not any(name == d["name"] for d in doors):
+                            continue
+                        if _seg_box(p0, p1, lo, hi) is not None:
+                            out.append("THROUGH: %s's %s pokes through the %s at %.2fs (a held %s reaches %.1f "
+                                       "studs ahead: stand further back from a shut door, or open it first)"
+                                       % (a.name, item, name, t, item, reach))
+                            done.add((a.name, item))
+                            break
+                    if (a.name, item) in done:
+                        break
+                t += 1.0 / fps
+    return out

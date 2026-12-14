@@ -38,6 +38,8 @@
     "prop:pizza",
     "held:pizza_box",
     "prop:pizza_box",
+    "held:pizza_box_closed",
+    "prop:pizza_box_closed",
     "held:pizza_box_open",
     "prop:pizza_box_open",
     "held:pizza_slice",

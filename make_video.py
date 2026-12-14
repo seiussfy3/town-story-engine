@@ -160,10 +160,12 @@ def cmd_check(a):
                 print("beat %2d picture waiver %r: %s   <- show the user" % (i, word, why))
             for x in warn:
                 print("beat %2d picture warning: %s" % (i, x))
+    scenes = []
     for i, seg in enumerate(st.SEGMENTS):
         name, t0, t1, set_name = seg[:4]
         os.environ["SEG"] = str(i)
         S = st.build(i)
+        scenes.append(S)
         msgs = []
         if set_name.replace("_night", "") not in setinfo.SETS and set_name not in setinfo.SETS:
             msgs.append("unknown set %r: build it (render/setlib) first" % set_name)
@@ -184,6 +186,18 @@ def cmd_check(a):
         for m in msgs:
             print("    - " + m)
         bad += len(msgs)
+    plan = getattr(st.build, "plan", None)
+    if plan is not None and len(scenes) == len(plan.p["beats"]):
+        # one continuous story (Maki 2026-12-15): no teleporting, place jumps, vanished props, motionless cast
+        import continuity_check
+        probs, notes = continuity_check.check(plan.p["beats"], scenes)
+        notes += continuity_check.countdown_notes(plan)
+        print("\ncontinuity (the story reads as one piece):", "ok" if not probs else "")
+        for m in probs:
+            print("    - " + m)
+        for m in notes:
+            print("    . note: " + m)
+        bad += len(probs)
     print("\n%d problem(s)" % bad)
     return bad
 

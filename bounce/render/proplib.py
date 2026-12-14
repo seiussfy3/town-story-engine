@@ -255,6 +255,16 @@ def pizza_box(k):
         k.cyl(0.13, 0.04, (r * math.cos(a), r * math.sin(a), 0.43), "#b91c1c", bevel=0.0)
 
 
+def pizza_box_closed(k):
+    """A closed delivery pizza box (2026-12-15): what a delivery person carries; the open `pizza_box` lid stood up
+    in front of the holder's face whenever it was held."""
+    k.box((2.4, 2.4, 0.5), (0, 0, 0.25), "#d4a373", rough=0.8)
+    k.box((2.42, 2.42, 0.05), (0, 0, 0.5), "#c99863", rough=0.8, bevel=0.0)                # lid edge
+    k.box((1.3, 1.3, 0.03), (0, 0, 0.53), "#dc2626", rough=0.7, bevel=0.0)                 # red logo
+    k.cyl(0.42, 0.02, (0, 0, 0.555), "#f8fafc", bevel=0.0)
+    k.cyl(0.3, 0.02, (0, 0, 0.57), "#f59e0b", bevel=0.0)
+
+
 def nest(k):
     for i in range(3):
         k.torus(0.7 - i * 0.05, 0.16, (0, 0, 0.18 + i * 0.13), ("#7a5230", "#8b6238", "#6b4423")[i])
@@ -641,12 +651,26 @@ def finish_ribbon(k):
         k.box((0.45, 0.22, 0.45), (x * 1.1, 0.02, 4.3), "#111827" if x % 2 else "#ffffff", rough=0.6, bevel=0.0)
 
 
+def house_door(k):
+    """A front door leaf (2026-12-15), hinged on the floor at the origin and running toward +x (4.6 wide, 7.3 tall,
+    0.3 thick): raised panels, a small window and brass knobs on both faces. Swing it with path yaw (DOORS)."""
+    wood, panel = "#7a3a2a", "#8c4532"
+    k.box((4.6, 0.3, 7.3), (2.3, 0, 3.65), wood, rough=0.6, bevel=0.05)
+    for side in (-1, 1):
+        y = side * 0.17
+        for (cx, cz, w, h) in ((1.25, 1.9, 1.5, 2.6), (3.35, 1.9, 1.5, 2.6), (1.25, 4.6, 1.5, 1.6), (3.35, 4.6, 1.5, 1.6)):
+            k.box((w, 0.06, h), (cx, y, cz), panel, rough=0.55, bevel=0.03)
+        k.box((2.6, 0.06, 0.9), (2.3, y, 6.45), "#bfe0f5", rough=0.15, emit=0.25, bevel=0.02)
+        k.sphere(0.22, (4.0, side * 0.36, 3.5), "#d4a017", rough=0.3)
+        k.box((0.18, 0.12, 0.6), (4.0, side * 0.2, 3.5), "#b8860b", rough=0.35, bevel=0.02)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
-    "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
+    "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box pizza_box_closed nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon house_door "
     "letter letter_blank envelope mailbox").split()}
 
 

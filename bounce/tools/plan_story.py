@@ -35,6 +35,13 @@ drop (height: falls out of the sky, impact at "at"), sink (to/by, slam), pop (ou
 help_up (target), jump (dx, dy, height), hop, pose (pose, face), look (turn, nod), nod, shock, wave (side),
 point (xy), face (face), turn (yaw), alive (until), hide, show, sfx (name, gain), hold (item), sit (on), stand,
 lie, sleep (on: bed), eat (item, until), ride (to, until), give (to, item). See STORY_PIPELINE "Using the set".
+Direction kit (2026-12-15, STORY_PIPELINE "Direction kit"): doors (enter, come_in, open, close, door; beat key
+"doors": {"front": "open"}), bridge beats ({"bridge": 2.4, "text": ""}: wordless, timed from the pause before the
+next line), walk/run "via" waypoints, "sit" with "at" < 0 = already seated on frame 1, give "cheat", plan-level
+"countdowns" (tick once a second on the video clock, anchors on spoken numbers), signs "follow": true, "put" (set a
+held prop down on furniture: {"do": "put", "on": "coffee_table", "x", "y"}). Shots on someone holding a flat prop
+go "high" by themselves ("keep_height": true to keep yours). Every beat also gets automatic acting (_acting:
+listening, word stress, blinks, glances, personality).
 Actors with no actions in a beat stay alive (breathing). Shots: omitted -> automatic coverage (a cut every
 <= 2.2 s, size/angle variety, follow on walkers, a low kick shot on every fall, a punch on reactions).
 """
@@ -83,6 +90,8 @@ class Plan:
 
     def _time_beats(self):
         beats = self.p["beats"]
+        for b in beats:                          # bridge beats (2026-12-15) have no words: "text": ""
+            b.setdefault("text", "")
         if self.tm:
             words, times = self.tm["words"], self.tm["times"]
             dur = self.tm["duration"]
@@ -102,11 +111,26 @@ class Plan:
                 if j >= len(words) or _norm(words[j]) != _norm(w):
                     j = min(k, len(words) - 1)
                 b["_wt"].append(times[j][0])
+                b["_wlast"] = times[j][1]
                 k = j + 1
+        # a beat starts at its first word; a wordless bridge beat ({"bridge": 1.6, "text": ""}) takes the last
+        # `bridge` seconds of the pause before the next line (give that line a "gap" in lines.json), so a move
+        # between places (arriving, coming in a door, an establishing view) plays in the silence between lines
+        starts = [b["_wt"][0] if b["_wt"] else None for b in beats]
+        for i in range(len(beats) - 1, -1, -1):
+            if starts[i] is None:
+                nxt = starts[i + 1] if i + 1 < len(beats) else dur
+                starts[i] = max(0.0, nxt - float(beats[i].get("bridge", 1.5)))
+        if starts:
+            starts[0] = 0.0
+        ends = [b.get("_wlast", starts[i]) if b["_wt"] else starts[i] for i, b in enumerate(beats)]
         for i, b in enumerate(beats):
-            t0 = 0.0 if i == 0 else b["_wt"][0]
-            t1 = beats[i + 1]["_wt"][0] if i + 1 < len(beats) else dur
+            t0 = starts[i]
+            t1 = starts[i + 1] if i + 1 < len(beats) else dur
             b["_t0"], b["_t1"] = t0, t1
+            b["_end_words"] = ends[i]
+            # the next beat cuts in before this beat's last word has been said (a bridge needs a longer pause)
+            b["_cut_early"] = round(ends[i] - t1, 2) if i + 1 < len(beats) and ends[i] > t1 + 0.05 else 0.0
         self.duration = dur
 
     def segments(self):
@@ -126,8 +150,10 @@ def _at(b, v, T0):
     m = re.match(r"w(\d+)\s*([+-]\s*[\d.]+)?$", str(v).strip())
     if not m:
         return max(0.0, b["_t0"] - T0)
-    i = min(int(m.group(1)), len(b["_wt"]) - 1)
     off = float(m.group(2).replace(" ", "")) if m.group(2) else 0.0
+    if not b["_wt"]:                                 # bridge beat (no words): "w0" = the beat's first frame
+        return max(0.0, b["_t0"] - T0 + off)
+    i = min(int(m.group(1)), len(b["_wt"]) - 1)
     return max(0.0, b["_wt"][i] - T0 + off)
 
 
@@ -471,6 +497,277 @@ def _depth_at(a, t):
     return d
 
 
+# ------------------------------------------------------------------ doors (2026-12-15)
+# Maki: "show them running toward the house, approaching the entrance, opening the door, entering, and then
+# continuing the story inside". Sets with propinfo.DOORS get a real hinged leaf (prop "house_door") in every beat;
+# verbs: open / close (a person reaches for it), enter (go to the door, open it if shut, walk through, shut it;
+# on an offstage side they are hidden once it shuts), come_in (start on the far side, the door opens, walk in to
+# "to"), door (no person: {"do": "door", "door": "front", "open": true|false, "at", "fast"}). Beat key
+# "doors": {"front": "open"} starts a door open (continuity with the beat before).
+
+def _set_base(name):
+    return name[:-6] if name.endswith("_night") else name
+
+
+def _setup_doors(S, b):
+    S.doors = {}
+    for name in propinfo.DOORS.get(_set_base(S.set), {}):
+        d = propinfo.door(_set_base(S.set), name)
+        st = (b.get("doors") or {}).get(name, "closed")
+        y0 = d["open"] if st == "open" else d["closed"]
+        hx, hy = d["hinge"]
+        pr = dict(kind="lib", prop="house_door", name=name + " door", said=False, pos=(hx, hy, 0.0), yaw=y0,
+                  scale=1.0, size=propinfo.size("house_door"), door=name)
+        S.props.append(pr)
+        d.update(prop=pr, keys=[(0.0, y0)], users=[])
+        S.doors[name] = d
+
+
+def _door_yaw(d, t):
+    y = d["keys"][0][1]
+    for tk, v in sorted(d["keys"]):
+        if tk <= t + 1e-6:
+            y = v
+    return y
+
+
+def _door_is_open(d, t):
+    return abs(_door_yaw(d, t) - d["closed"]) > 30
+
+
+def _door_mid(d):
+    """Centre of the doorway on the floor."""
+    a = math.radians(d["closed"])
+    return d["hinge"][0] + math.cos(a) * d["width"] / 2, d["hinge"][1] + math.sin(a) * d["width"] / 2
+
+
+def _swing(S, d, t, to_open, fast=False):
+    """Door d swings open/shut from t (fast: burst open with a small bounce, or a slam). Returns when it stops."""
+    cur = _door_yaw(d, t)
+    tgt = d["open"] if to_open else d["closed"]
+    if abs(cur - tgt) < 1:
+        return t
+    d["keys"] = [k for k in d["keys"] if k[0] <= t + 1e-6]
+    if to_open:
+        dur = 0.24 if fast else 0.45
+        over = tgt + (6.0 if tgt > d["closed"] else -6.0)
+        d["keys"] += [(t, cur), (t + dur, over), (t + dur + 0.14, tgt)]
+        S.effect(t, "sfx", name="door_open", gain=0.75 if fast else 0.55)
+        return t + dur + 0.14
+    dur = 0.22 if fast else 0.38
+    d["keys"] += [(t, cur), (t + dur, tgt)]
+    S.effect(t + dur - 0.03, "sfx", name="door_close", gain=0.8 if fast else 0.55)
+    return t + dur
+
+
+def _door_sides(d, x, y):
+    """(near spot, far spot, near side name) for someone at (x, y)."""
+    ax, ay = d["a"]
+    bx, by = d["b"]
+    if math.hypot(x - ax, y - ay) <= math.hypot(x - bx, y - by):
+        return (ax, ay), (bx, by), "a"
+    return (bx, by), (ax, ay), "b"
+
+
+def _reach_door(S, a, d, t):
+    """a turns to the doorway and reaches for the knob (right arm forward). Returns when the hand is on it."""
+    mx, my = _door_mid(d)
+    W.face(a, t, mx, my, scene=S)
+    A.pose(a, t + 0.08, {"rarm.swing": 70, "rarm.raise": -10, "torso.pitch": 6}, dur=0.16)
+    return t + 0.24
+
+
+def _gait_speed(gait):
+    G = W.P["gaits"].get(gait, W.P["gaits"]["walk"])
+    return 2 * W.LEG * math.sin(math.radians(G["amp"])) / G["step"]
+
+
+def door_enter(S, a, d, t, gait="walk", close=True, queue=0):
+    """Go to the door, open it if it is shut when they get there, walk through to the far spot, and (close) shut
+    it behind them. queue = how many went in just before: they line up behind (2.4 studs per place). Returns
+    (time through the doorway, time they stop on the far side)."""
+    ax, ay = a.value("root.x", t), a.value("root.y", t)
+    (nx, ny), (fx, fy), _side = _door_sides(d, ax, ay)
+    ux, uy = nx - fx, ny - fy
+    L = math.hypot(ux, uy) or 1.0
+    ux, uy = ux / L, uy / L
+    gap = 3.2 if gait in ("run", "scurry") else 2.4      # runners need more room (swinging arms)
+    qx, qy = nx + ux * gap * queue, ny + uy * gap * queue
+    if queue:
+        # wait half a step to the knob side, not straight behind: the one opening the door stays in view
+        mx, my = d["hinge"][0] + 0.5 * d["width"] * math.cos(math.radians(d["closed"])), \
+            d["hinge"][1] + 0.5 * d["width"] * math.sin(math.radians(d["closed"]))
+        kx, ky = mx - d["hinge"][0], my - d["hinge"][1]
+        along = kx * ux + ky * uy
+        kx, ky = kx - along * ux, ky - along * uy
+        kl = math.hypot(kx, ky) or 1.0
+        qx, qy = qx + kx / kl * 1.6, qy + ky / kl * 1.6
+    eta = t + 0.3 + math.hypot(qx - ax, qy - ay) / max(_gait_speed(gait), 1e-3)
+    must_open = not _door_is_open(d, eta) and queue == 0
+    if math.hypot(qx - ax, qy - ay) > 0.6:
+        t_arr = W.walk(a, t, qx, qy, scene=S, gait=gait, stop_at_end=must_open or queue > 0)
+    else:
+        t_arr = t
+    if must_open:
+        t_hand = _reach_door(S, a, d, t_arr - 0.1)
+        t_go = _swing(S, d, t_hand, True, fast=gait in ("run", "scurry")) - 0.25
+    else:
+        t_go = t_arr + (0.05 if queue == 0 else 0.15 * queue)
+        while not _door_is_open(d, t_go) and t_go < S.duration:
+            t_go += 0.1
+    far = "b" if (abs(fx - d["b"][0]) < 1e-6 and abs(fy - d["b"][1]) < 1e-6) else "a"
+    # first one in goes 1.2 studs deeper, each next one stops 2.4 studs shorter: nobody piles up on one spot
+    fx, fy = fx - ux * (1.4 - gap * queue), fy - uy * (1.4 - gap * queue)
+    t_stop = W.walk(a, t_go, fx, fy, scene=S, gait=gait, stop_at_end=True)
+    t_thru = t_go + 2.6 / max(_gait_speed(gait), 1e-3)
+    d["users"].append(dict(who=a.name, thru=t_thru, stop=t_stop, kind="in", side=far, close=close,
+                           fast=gait in ("run", "scurry")))
+    return t_thru, t_stop
+
+
+def door_come_in(S, a, d, t, to, gait="walk", close=False, opened=False, via=(), queue=0):
+    """a starts on the far side of door d (away from `to`), the door opens at t (unless someone opens it), they
+    walk in (through `via` waypoints) to `to`. On an offstage side they are hidden until the door opens.
+    queue = how many come in ahead of them (they wait 2.4 studs further back). Returns arrival time."""
+    (nx, ny), (fx, fy), side = _door_sides(d, (via[0] if via else to)[0], (via[0] if via else to)[1])
+    far_side = "b" if side == "a" else "a"
+    if queue:
+        ux, uy = fx - nx, fy - ny
+        L = math.hypot(ux, uy) or 1.0
+        gap = 3.2 if gait in ("run", "scurry") else 2.4
+        fx, fy = fx + ux / L * gap * queue, fy + uy / L * gap * queue
+    head = W._heading(fx, fy, nx, ny)
+    for c, v in (("root.x", fx), ("root.y", fy), ("root.yaw", head)):
+        a.ch[c].default = v
+        a.ch[c].keys = [k for k in a.ch[c].keys if k[0] > 1e-6]
+        a.key(0.0, {c: v})
+    if d.get("offstage") == far_side:
+        a.visible = [(0.0, False), (t, True)]
+    if not opened and not _door_is_open(d, t + 0.05):
+        t_open = _swing(S, d, t, True, fast=gait in ("run", "scurry"))
+    else:
+        t_open = t
+    t_go = t + 0.12 if gait in ("run", "scurry") else max(t + 0.2, t_open - 0.2)
+    W.walk(a, t_go, nx, ny, scene=S, gait=gait, stop_at_end=False)
+    t_in = t_go + math.hypot(nx - fx, ny - fy) / max(_gait_speed(gait), 1e-3)
+    tt = t_in
+    for wx, wy in via:
+        tt = W.walk(a, tt, wx, wy, scene=S, gait=gait, stop_at_end=False)
+    t_arr = W.walk(a, tt, to[0], to[1], scene=S, gait=gait, stop_at_end=True)
+    d["users"].append(dict(who=a.name, thru=t_in, stop=t_arr, kind="out", side=side))
+    if close:
+        _swing(S, d, t_in + 0.6, False)
+    return t_arr
+
+
+def _finish_doors(S, actors):
+    """Shut each door after the last person who went in with "close" (a slam if they ran), hide whoever went
+    through to an offstage side once it shuts, and write each door's swing as its prop path."""
+    for d in getattr(S, "doors", {}).values():
+        ins = sorted([u for u in d["users"] if u["kind"] == "in"], key=lambda u: u["thru"])
+        if ins and ins[-1]["close"]:
+            last = ins[-1]
+            t_shut = max(last["stop"] - 0.25, last["thru"] + 0.3)
+            done = _swing(S, d, t_shut, False, fast=last["fast"])
+        else:
+            done = None
+        for u in ins:
+            if d.get("offstage") == u["side"] and u["who"] in actors:
+                actors[u["who"]].show(done if done is not None and done > u["thru"] else u["stop"] + 0.3, False)
+        hx, hy = d["hinge"]
+        ks = sorted(d["keys"])
+        d["prop"]["path"] = [(round(tk, 4), hx, hy, v, 0.0) for tk, v in ks]
+        d["prop"]["yaw"] = ks[0][1]
+
+
+# ------------------------------------------------------------------ countdowns (2026-12-15)
+# Maki: "an active countdown must decrease at the correct rate rather than remain a static number". A plan-level
+# countdown runs on the video's own clock across beats and cuts:
+#   "countdowns": [{"from": 10, "at": [1, "w3"], "over": "washington", "until": [4, "w1"],
+#                   "anchors": [[3, [3, "w0"]], [2, [3, "w1"]], [1, [3, "w2"]]],
+#                   "format": "0:{:02d}", "color": "#ef4444", "size": 0.6, "z": 6.6,
+#                   "where": {"3": {"pos": [0, -6, 6.6]}}}]
+# Times are [beat, "wN" or seconds]. Without anchors it ticks once a second; anchors pin a value to a spoken word
+# ("Three... two... one...") and the values in between are spread evenly. The number rides over "over" (it follows
+# them when they run) in every beat they are in, or sits at "where"[beat] pos; each tick clicks, zero dings.
+
+def _gtime(plan, ref):
+    """[beat, at] -> video time (seconds)."""
+    bi, v = ref
+    b = plan.p["beats"][bi]
+    return _at(b, v, 0.0) if not (isinstance(v, (int, float)) and v == 0) else b["_t0"]
+
+
+def countdown_schedule(plan, cd):
+    """-> [(value, t_start, t_end)] on the video clock."""
+    pts = [(int(cd["from"]), _gtime(plan, cd["at"]))]
+    for v, ref in sorted(cd.get("anchors", []), key=lambda x: -x[0]):
+        pts.append((int(v), _gtime(plan, ref)))
+    pts.sort(key=lambda p: -p[0])
+    rate = float(cd.get("rate", 1.0))
+    end_v = int(cd.get("to", 0))
+    starts = {}
+    for (v1, t1), (v2, t2) in zip(pts, pts[1:]):
+        for v in range(v1, v2, -1):
+            starts[v] = t1 + (v1 - v) / max(1, v1 - v2) * (t2 - t1)
+    vl, tl = pts[-1]
+    for v in range(vl, end_v - 1, -1):
+        starts.setdefault(v, tl + (vl - v) / rate)
+    t_end = _gtime(plan, cd["until"]) if cd.get("until") else plan.duration
+    out = []
+    vs = sorted(starts, reverse=True)
+    for k, v in enumerate(vs):
+        t1 = starts[vs[k + 1]] if k + 1 < len(vs) else max(t_end, starts[v] + 0.5)
+        out.append((v, starts[v], t1))
+    return out
+
+
+def _follow_path(a, dur, z, step=1.0 / 15):
+    keys, t = [], 0.0
+    while t <= dur + step:
+        keys.append((round(t, 4), a.value("root.x", t), a.value("root.y", t), 0.0, z))
+        t += step
+    return keys
+
+
+def add_countdowns(plan, S, i, actors, T0, dur):
+    for n, cd in enumerate(plan.p.get("countdowns", [])):
+        sched = countdown_schedule(plan, cd)
+        where = (cd.get("where") or {}).get(str(i)) or {}
+        over = where.get("over", cd.get("over"))
+        if "pos" not in where and over not in actors:
+            continue
+        fmt = cd.get("format", "{}")
+        first = sched[0][1] if sched else 0.0
+        for (v, g0, g1) in sched:
+            t0, t1 = g0 - T0, g1 - T0
+            if t1 <= 0.0 or t0 >= dur:
+                continue
+            show = max(0.0, t0)
+            vis = [[0.0, show <= 0.0]] + ([[show, True]] if show > 0 else [])
+            if t1 < dur:
+                vis.append([t1, False])
+            z = where.get("z", cd.get("z", 6.4))
+            sp = dict(kind="sign", text=fmt.format(v), vis=vis, show=show, color=cd.get("color", "#ef4444"),
+                      size=where.get("size", cd.get("size", 0.6)), name="countdown", pop=abs(g0 - first) < 1e-3,
+                      countdown=n, value=v)
+            if "pos" in where:
+                sp["pos"] = tuple(where["pos"])
+            else:
+                a = actors[over]
+                sp["pos"] = (a.value("root.x", show), a.value("root.y", show), z)
+                sp["path"] = _follow_path(a, dur, z)
+                sp["over"] = over
+                if len(a.visible) > 1:               # hidden with them (gone in a door, behind a cut)
+                    ts = sorted({tv for tv, _ in vis} | {tv for tv, _ in a.visible})
+                    sv = lambda tt, L: [on for tv, on in L if tv <= tt + 1e-9][-1]  # noqa: E731
+                    vis = [[tv, bool(sv(tv, vis) and a.visible_at(tv))] for tv in ts]
+                    sp["vis"] = vis
+            S.props.append(sp)
+            if t0 >= 0.0 and cd.get("tick", True):
+                S.effect(t0, "sfx", name="tick" if v > 0 else "ding", gain=0.45 if v > 0 else 0.7)
+
+
 # ------------------------------------------------------------------ build one beat
 
 def build_beat(plan, i):
@@ -490,6 +787,7 @@ def build_beat(plan, i):
     for k, name in enumerate(sorted(who)):
         x, y, yaw = (b.get("place", {}).get(name) or [-3.5 * (len(who) - 1) / 2 + 3.5 * k, 0.0, 0.0])[:3]
         actors[name] = S.actor(name, avatar=cast.get(name, name), x=x, y=y, yaw=yaw)
+        actors[name].alive_scale = PERSONALITY.get(cast.get(name, name), DEFAULT_PERSONALITY)["alive"]
         pl = b.get("place", {}).get(name) or []
         if len(pl) > 3 and pl[3]:                      # 4th value: already sunk this deep (studs)
             actors[name].sink_start = pl[3]
@@ -507,23 +805,53 @@ def build_beat(plan, i):
             fly_to(actors[name], 0.0, float(h), 0.0)
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
+    _setup_doors(S, b)
     busy, falls, walkers, reactions = set(), [], [], []
     for d in b.get("do", []):                        # tool holds first, so a hop listed before its hold keeps it
         if d.get("do") == "hold" and d.get("item", "phone") not in ("phone", "camera") and d.get("arm") != "down":
             a = actors[d["who"]]
             a.tool_holds = getattr(a, "tool_holds", []) + [(at(d.get("at", 0.0)),
                                                             at(d["until"]) if "until" in d else dur)]
+    for d in b.get("do", []):                        # a "put" ends the grip there (so later acting may use the arm)
+        if d.get("do") == "put":
+            a, tp = actors[d["who"]], at(d.get("at", 0.0))
+            a.tool_holds = [(h0, min(h1, tp)) if h0 <= tp <= h1 else (h0, h1)
+                            for (h0, h1) in getattr(a, "tool_holds", [])]
+    puts = []
     for d in b.get("do", []):
         verb = d["do"]
         t = at(d.get("at", 0.0))
         if verb == "sfx":
             S.effect(t, "sfx", name=d["name"], gain=d.get("gain", 0.8), dur=d.get("dur"))
             continue
+        if verb == "door" and not d.get("who"):      # {"do": "door", "door": "front", "open": true, "fast": true}
+            _swing(S, S.doors[d.get("door", "front")], t, d.get("open", True), fast=d.get("fast", False))
+            continue
         a = actors[d["who"]]
         busy.add(d["who"])
         if verb in ("walk", "run", "scurry", "carry"):
             gait = "walk" if verb == "walk" else verb
-            W.walk(a, t, d["to"][0], d["to"][1], scene=S, gait=gait, stop_at_end=d.get("stop", verb != "run"))
+            tool = _tool_hold_at(a, t)
+            if tool and gait == "walk":              # holding a prop up (pizza box, tray): walk with a two-hand carry
+                gait = "carry"
+            tt = t
+            for wx, wy in d.get("via", []):         # "via": [[x, y], ...] = go around furniture on the way
+                tt = W.walk(a, tt, wx, wy, scene=S, gait=gait, stop_at_end=False)
+            t_arr = W.walk(a, tt, d["to"][0], d["to"][1], scene=S, gait=gait,
+                           stop_at_end=d.get("stop", verb != "run"))
+            if tool:
+                # the held prop never swings with a walking arm (Maki 2026-12-15): right arm locked in the grip for
+                # the whole move, the free arm back to rest after a carry
+                ch = a.ch["rarm.swing"]
+                ch.keys = [k for k in ch.keys if not (t - 1e-6 <= k[0] <= t_arr + 0.3)]
+                ch.key(t, 88.0)
+                ch.key(t_arr + 0.3, 88.0)
+                ch = a.ch["rarm.raise"]
+                ch.keys = [k for k in ch.keys if not (t - 1e-6 <= k[0] <= t_arr + 0.3)]
+                ch.key(t, -4.0)
+                ch.key(t_arr + 0.3, -4.0)
+                if gait == "carry":
+                    a.move(t_arr + 0.05, 0.3, {"larm.swing": 0.0, "larm.raise": 0.0}, ease="smooth")
             walkers.append((t, a))
             if d.get("plow"):                        # sunk and moving: floor chunks and dust kick up along the path
                 px, py = a.value("root.x", t), a.value("root.y", t)
@@ -662,6 +990,8 @@ def build_beat(plan, i):
         elif verb in ACTING:                         # laugh / dance / celebrate / scared / confused (2026-12-14)
             t1 = at(d["until"]) if "until" in d else t + ACTING[verb]
             t1 = min(t1, _next_upper(b, d["who"], t, at), dur)
+            p0 = a.sample(t)
+            seated = p0["lleg.swing"] > 45 and p0["rleg.swing"] > 45 and verb != "celebrate"
             if verb == "laugh":
                 a.face(t, d.get("face", "laugh"))
                 A.loop(a, t, t1, kind="laugh")
@@ -684,6 +1014,26 @@ def build_beat(plan, i):
                 else:
                     A.loop(a, t, t1, kind="scratch")
                 S.effect(t, "sfx", name="ui_question", gain=0.35)
+            if seated:
+                # acting while sitting: the upper body acts, the legs and hips stay on the seat (2026-12-15: a scared
+                # tremble used to stand him up in mid-air on the sofa)
+                for c in ("lleg.swing", "rleg.swing", "lleg.raise", "rleg.raise", "lleg.twist", "rleg.twist",
+                          "root.z", "torso.pitch"):
+                    if c not in a.ch:
+                        continue
+                    ch = a.ch[c]
+                    v = p0[c] if c in p0 else a.value(c, t)
+                    ch.keys = [k for k in ch.keys if not (t - 1e-6 <= k[0] <= t1 + 0.6)]
+                    ch.key(t, v)
+                    ch.key(t1 + 0.6, v)
+            if _tool_hold_at(a, t) or _tool_hold_at(a, t1):
+                # holding a prop up (pizza box, tray...): the right hand keeps its grip so the prop never swings
+                # round with a cheering / laughing arm (Maki 2026-12-15: objects stay attached and the right way up)
+                for c, v in (("rarm.swing", 88.0), ("rarm.raise", -4.0), ("rarm.twist", 0.0)):
+                    ch = a.ch[c]
+                    ch.keys = [k for k in ch.keys if not (t - 1.0 / FPS - 1e-6 <= k[0] <= t1 + 1e-6)]
+                    ch.key(t - 1.0 / FPS, v)
+                    ch.key(t1, v)
             reactions.append((t, a))
         elif verb == "loop":                         # repeated arm motion: scrub / stir / sharpen
             A.loop(a, t, at(d["until"]) if "until" in d else dur, kind=d.get("kind", "scrub"))
@@ -694,6 +1044,11 @@ def build_beat(plan, i):
             else:
                 st_ = propinfo.seat(b.get("set", "baseplate"), on, S.props)
             st_["box"] = False
+            raw = d.get("at", 0.0)
+            if isinstance(raw, (int, float)) and raw < 0:
+                # "at" < 0 = already sitting when the beat starts (continuity across the cut): the sit-down runs
+                # before the first frame and is settled on frame 1 (no second plop onto the seat after a cut)
+                t = b["_t0"] - T0 + raw - 1.4
             done = SI.sit(a, t, seat=st_, scene=S, face=d.get("face"))
             if on.startswith("swing"):
                 done = U.hold_ropes(a, done)
@@ -740,9 +1095,12 @@ def build_beat(plan, i):
         elif verb == "ride":                         # {"to": [x, y], "until": "w9"}: pedal a bike there
             U.ride(S, a, t, at(d["until"]) if "until" in d else dur, d["to"][0], d["to"][1])
             walkers.append((t, a))
-        elif verb == "give":                         # {"to": "mia", "item": "cookie"}
-            U.give(a, actors[d["to"]], t, d.get("item", "cookie"),
-                   hold_to=at(d["until"]) if "until" in d else dur)
+        elif verb == "give":                         # {"to": "mia", "item": "cookie", "cheat": 30}
+            hold_to = at(d["until"]) if "until" in d else dur
+            U.give(a, actors[d["to"]], t, d.get("item", "cookie"), hold_to=hold_to, cheat=d.get("cheat", 0.0))
+            if d.get("item", "cookie") not in ("phone", "camera", "cookie", "letter", "key"):
+                tk = actors[d["to"]]
+                tk.tool_holds = getattr(tk, "tool_holds", []) + [(t, hold_to)]
             busy.add(d["to"])
             reactions.append((t, a))
         elif verb == "bug":                          # {"to": 1 spots | 2 antennae | 3 wings, "dur"}
@@ -817,6 +1175,55 @@ def build_beat(plan, i):
             S.effect(t, "sfx", name="whoosh", gain=0.5)
         elif verb == "land":
             fly_to(a, t, 0.0, d.get("dur", 0.45))
+        elif verb in ("open", "close", "door"):     # {"who", "door": "front"}: reach for it, it swings
+            dr = S.doors[d.get("door", "front")]
+            t_hand = _reach_door(S, a, dr, t)
+            _swing(S, dr, t_hand, verb == "open" or (verb == "door" and d.get("open", True)),
+                   fast=d.get("fast", False))
+            if not _next_upper(b, d["who"], t, at) < t_hand + 0.6:
+                A.pose(a, t_hand + 0.45, {"rarm.swing": 0, "rarm.raise": 0, "torso.pitch": 0}, dur=0.25)
+        elif verb == "enter":                        # {"door": "front", "gait": "run", "close": true}
+            dr = S.doors[d.get("door", "front")]
+            q = sum(1 for u in dr["users"] if u["kind"] == "in" and u["thru"] > t - 0.2)
+            door_enter(S, a, dr, t, gait=d.get("gait", "walk"), close=d.get("close", True), queue=d.get("queue", q))
+            walkers.append((t, a))
+        elif verb == "come_in":                      # {"door": "front", "to": [x, y], "via": [[x, y]], "gait",
+            dr = S.doors[d.get("door", "front")]     #  "close", "sit": "sofa1" (sits down on arrival)}
+            q = sum(1 for u in dr["users"] if u["kind"] == "out")
+            t_arr = door_come_in(S, a, dr, t, d["to"], gait=d.get("gait", "walk"), close=d.get("close", False),
+                                 opened=d.get("opened", False), via=d.get("via", ()), queue=d.get("queue", q))
+            walkers.append((t, a))
+            if d.get("sit"):
+                st_ = propinfo.seat(b.get("set", "baseplate"), d["sit"], S.props)
+                st_["box"] = False
+                done = SI.sit(a, t_arr, seat=st_, scene=S, face=d.get("face"))
+                SI.sit_idle(a, done, dur)
+                reactions.append((t_arr, a))
+        elif verb == "put":                          # {"on": "coffee_table", "x", "y"} | {"pos": [x, y, z]}, "item"
+            # sets the held prop down (2026-12-15): turn to the spot, lean in with the arm lowered, let go (the prop
+            # stays there for the rest of the beat), straighten up. Held-in-hand ends at t.
+            held_now = [h for h in getattr(a, "held", []) if h[1] - 1e-6 <= t <= h[2] + 1e-6
+                        and h[0] not in ("phone", "camera")]
+            item = d.get("item") or (held_now[-1][0] if held_now else None)
+            if not item:
+                raise ValueError("beat %d: %s puts nothing down (no held item at %.2fs)" % (i, d["who"], t))
+            if "on" in d:
+                px, py, pz = propinfo.place_on(b.get("set", "baseplate"), d["on"], d.get("x"), d.get("y"))
+            else:
+                px, py, pz = (list(d["pos"]) + [0.0])[:3]
+            ax, ay = a.value("root.x", t), a.value("root.y", t)
+            yaw = math.degrees(math.atan2(-(px - ax), (py - ay)))
+            a.move(t - 0.6, 0.25, {"root.yaw": yaw}, ease="smooth")
+            for c in ("rarm.swing", "rarm.raise", "torso.pitch", "lleg.swing", "rleg.swing"):
+                ch = a.ch[c]
+                ch.keys = [k for k in ch.keys if not (t - 0.32 < k[0] < t + 0.5)]
+            A.pose(a, t - 0.3, {"rarm.swing": 62.0, "rarm.raise": -4.0, "torso.pitch": 14.0}, dur=0.25)
+            A.pose(a, t + 0.1, {"rarm.swing": 0.0, "rarm.raise": 0.0, "torso.pitch": 0.0}, dur=0.3)
+            S.props.append(dict(kind="lib", prop=item, name=item, said=False, pos=(px, py, pz), yaw=yaw, scale=1.0,
+                                size=tuple(propinfo.size(item)), vis=[[0.0, False], [t, True]]))
+            S.effect(t, "sfx", name=d.get("sfx", "hit_soft_light"), gain=0.35)
+            puts.append((a, item, t))
+            reactions.append((t, a))
         elif verb == "hide":
             a.show(t, False)
         elif verb == "vanish":                       # gone forever: poof of sparkles and the person disappears
@@ -827,6 +1234,10 @@ def build_beat(plan, i):
             a.visible = [(0.0, False), (t, True)]
         else:
             raise ValueError("unknown verb %r in beat %d" % (verb, i))
+    for a, item, tp in puts:                         # put down: the hand lets go there
+        for h in getattr(a, "held", []):
+            if h[0] == item and h[1] - 1e-6 <= tp <= h[2] + 1e-6:
+                h[2] = round(tp, 3)
     for d in b.get("do", []):
         if d.get("do") == "turkey":                  # turkeys born from a person appear when the person vanishes
             for tk in b.get("turkeys", []):
@@ -858,6 +1269,7 @@ def build_beat(plan, i):
             A.pose(actors[d["who"]], tr, "neutral")
     add_turkeys(S, b, at, actors)
     add_followers(S, b, at, actors, cast, i)
+    _finish_doors(S, actors)
     for (na, nb, c0, c1) in b.get("contacts", []):  # intended touching: [["kai", "red", "w8", "w12"]] (holding hands)
         _contact(S, actors[na], actors[nb], at(c0), at(c1) if c1 != "end" else dur)
     for fr in b.get("frames", []):                   # invisible framing box for "prop:<name>" shots (aerials):
@@ -872,9 +1284,13 @@ def build_beat(plan, i):
         vis = [[0.0, show <= 0.0]] + ([[show, True]] if show > 0 else [])
         if "hide" in sg:
             vis.append([at(sg["hide"]), False])
-        S.props.append(dict(kind="sign", text=sg["text"], pos=pos, vis=vis, show=show, color=sg.get("color", "#facc15"),
-                            size=sg.get("size", 1.0), name="sign"))
+        sp = dict(kind="sign", text=sg["text"], pos=pos, vis=vis, show=show, color=sg.get("color", "#facc15"),
+                  size=sg.get("size", 1.0), name="sign")
+        if sg.get("follow") and sg.get("over") in actors:   # rides along over a moving person
+            sp["path"] = _follow_path(actors[sg["over"]], dur, sg.get("z", 6.4))
+        S.props.append(sp)
         S.effect(show, "sfx", name=sg.get("sfx", "ding"), gain=0.5)
+    add_countdowns(plan, S, i, actors, T0, dur)
     for pr in b.get("props", []):
         if pr.get("prop"):                           # prop library: {"prop": "cookie_jar", "on": "dining_table", "x"}
             if pr.get("on"):
@@ -942,6 +1358,9 @@ def build_beat(plan, i):
                         pn = n[5:].lower()
                         for pr in S.props:
                             if pn in ((pr.get("name") or "").lower(), (pr.get("prop") or "").lower()):
+                                if pr.get("door"):           # a door: frame the doorway, not the hinge
+                                    mx, my = _door_mid(S.doors[pr["door"]])
+                                    return dict(pos=(mx, my, 0.0), size=pr["size"], yaw=0)
                                 return dict(pos=pr["pos"], size=pr["size"], yaw=pr.get("yaw", 0))
                         raise ValueError("beat %d: shot on unknown prop %r" % (i, n))
                     return actors[n]
@@ -949,6 +1368,17 @@ def build_beat(plan, i):
             t = at(sh.get("at", 0.0))
             t = 0.0 if t < 0.06 else t
             subj_list = subj if isinstance(subj, list) else [subj]
+            if sh.get("height", "chest") in ("chest", "shoulder") and not sh.get("keep_height"):
+                # someone in the shot carries a flat item up (pizza box, tray): from chest height it is an edge-on
+                # plank across their mouth, from above it reads (2026-12-15)
+                nxt = [at(o.get("at", 0.0)) for o in b["shots"] if at(o.get("at", 0.0)) > t + 0.01]
+                t_e = min(nxt + [dur])
+                def _flat(x, tt):
+                    return any(h[0] in propinfo.FLAT_HELD and "down" not in h[3:] and h[1] <= tt <= h[2]
+                               for h in getattr(x, "held", []) or [])
+                mids = [t + (t_e - t) * k / 4.0 for k in range(5)]
+                if any(sum(_flat(x, tt) for tt in mids) >= 3 for x in subj_list if hasattr(x, "held")):
+                    sh = dict(sh, height="high")
             others = [x for x in actors.values() if x not in subj_list]
             c = None
             base_az = sh.get("az", 0)
@@ -965,6 +1395,8 @@ def build_beat(plan, i):
                 c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
                            az=base_az, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
                            follow=sh.get("follow", False), world_az=sh.get("world_az", False), width=sh.get("width"))
+            if sh.get("back_ok") and hasattr(c, "info"):   # "back_ok": "why" - a walk away into a door etc.
+                c.info["back_ok"] = sh["back_ok"]
             if "kick" in sh:
                 C.kick(c, at(sh["kick"]))
             if "punch" in sh:
@@ -972,7 +1404,136 @@ def build_beat(plan, i):
     else:
         _auto_shots(S, i, group, falls, walkers, reactions, dur)
     _lipsync(plan, S, actors, T0, dur)
+    _acting(plan, S, actors, T0, dur, i)
     return S
+
+
+# ------------------------------------------------------------------ automatic acting (2026-12-15)
+# Maki: "Make Ezutachan and Washington feel alive ... head movements, eye direction ... Avoid ... characters standing
+# motionless without purpose. Give both characters distinct personalities". Added on top of the staged actions:
+#   listen   during a dialogue line everyone else in the beat turns their head (and a little of the body) to the
+#            speaker, unless they are running/walking or the speaker is off screen-left of the room
+#   stress   the speaker's head dips a few degrees on the loud words (speech has rhythm, not a frozen head)
+#   blink    a 3-frame blink every 2.5-5 s on faces that have blink pictures (Ezutachan, Washington), never while
+#            the face is changing or the mouth is talking
+#   glance   idle characters look around now and then (Washington more often and further: restless; Ezutachan
+#            steadier); body fidget amount per personality (sit.hold / use.alive_layer read alive_scale)
+PERSONALITY = {
+    "washington": dict(alive=1.7, glance_every=(2.2, 3.6), glance_deg=22.0, stress=5.0),
+    "ezutachan": dict(alive=1.0, glance_every=(3.6, 5.5), glance_deg=12.0, stress=3.5),
+}
+DEFAULT_PERSONALITY = dict(alive=1.0, glance_every=(4.0, 6.0), glance_deg=10.0, stress=3.0)
+NO_BLINK = ("happy", "joy", "love", "laugh", "wink", "cry", "sob", "sleep")
+
+
+def _wrap(d):
+    return (d + 180.0) % 360.0 - 180.0
+
+
+def _speed(a, t, h=0.1):
+    return math.hypot(a.value("root.x", t + h) - a.value("root.x", t - h),
+                      a.value("root.y", t + h) - a.value("root.y", t - h)) / (2 * h)
+
+
+def _acting(plan, S, actors, T0, dur, i):
+    import random
+    tm = plan.tm or {}
+    lines = [ln for ln in (tm.get("lines") or []) if ln.get("kind") == "dialogue"
+             and ln["t1"] > T0 and ln["t0"] < T0 + dur]
+    cast = {n: a for n, a in actors.items() if not getattr(a, "extra", False) and a.visible != [(0.0, False)]}
+    env = _lip_env(plan)
+    for name, a in cast.items():
+        pers = PERSONALITY.get(a.avatar, DEFAULT_PERSONALITY)
+        rng = random.Random(hash((name, i)) & 0xffff)
+        talk = [(ln["t0"] - T0, ln["t1"] - T0) for ln in lines if ln.get("speaker") == name]
+        heard = [(ln["t0"] - T0, ln["t1"] - T0, actors[ln["speaker"]]) for ln in lines
+                 if ln.get("speaker") != name and ln.get("speaker") in actors]
+
+        def talking(t):
+            return any(t0 - 0.05 <= t <= t1 + 0.05 for t0, t1 in talk)
+
+        # listen: head (+ 30 % body twist) toward the speaker, eased in 0.25 s, out 0.35 s after the line
+        def listen_layer(actor, t, heard=heard):
+            out = 0.0
+            for (t0, t1, spk) in heard:
+                if not (t0 - 0.15 <= t <= t1 + 0.5) or not spk.visible_at(t) or not actor.visible_at(t):
+                    continue
+                if _speed(actor, t) > 3.0:
+                    continue
+                want = _wrap(W._heading(actor.value("root.x", t), actor.value("root.y", t),
+                                        spk.value("root.x", t), spk.value("root.y", t)) - actor.value("root.yaw", t))
+                if abs(want) > 120:                 # behind them: they would have to turn round, leave it
+                    continue
+                want = max(-50.0, min(50.0, want))
+                k = min(1.0, (t - (t0 - 0.15)) / 0.25, (t1 + 0.5 - t) / 0.35)
+                out = want * max(0.0, k)
+            return {"head.turn": out * 0.75, "torso.twist": out * 0.25} if out else {}
+        if heard:
+            a.layer(listen_layer)
+
+        # stress: the speaker's head dips on loud syllables (from the real voice loudness)
+        if talk and env is not None:
+            beats_ = []
+            for (t0, t1) in talk:
+                k0, k1 = int(max(0.0, t0 + T0) * 100), int((t1 + T0) * 100)
+                seg = env[k0:k1]
+                if len(seg) < 20:
+                    continue
+                thr = float(seg.mean() + seg.std())
+                last = -1.0
+                for k in range(1, len(seg) - 1):
+                    if seg[k] > thr and seg[k] >= seg[k - 1] and seg[k] >= seg[k + 1] and (k0 + k) / 100 - last > 0.3:
+                        last = (k0 + k) / 100
+                        beats_.append(last - T0)
+            amp = pers["stress"]
+
+            def stress_layer(actor, t, beats_=beats_, amp=amp):
+                v = 0.0
+                for tb in beats_:
+                    u = t - tb
+                    if -0.08 <= u <= 0.35:
+                        v += amp * (u + 0.08) / 0.08 if u < 0 else amp * math.exp(-u / 0.12)
+                return {"head.nod": v} if v else {}
+            a.layer(stress_layer)
+
+        # personality: idle glances (only when not talking and not listening; fidget size is set at creation)
+        g_lo, g_hi = pers["glance_every"]
+        t = rng.uniform(0.8, g_hi)
+        glances = []
+        while t < dur - 0.8:
+            busy_t = talking(t) or any(t0 - 0.3 <= t <= t1 + 0.6 for t0, t1, _s in heard) or _speed(a, t) > 1.0
+            if not busy_t:
+                glances.append((t, rng.choice((-1, 1)) * pers["glance_deg"] * rng.uniform(0.6, 1.0),
+                                rng.uniform(0.5, 0.9)))
+            t += rng.uniform(g_lo, g_hi)
+
+        def glance_layer(actor, tt, glances=glances):
+            for (t0, deg, hold) in glances:
+                u = tt - t0
+                if 0 <= u <= hold + 0.4:
+                    k = min(1.0, u / 0.15, (hold + 0.4 - u) / 0.25)
+                    return {"head.turn": deg * k, "head.tilt": 0.15 * deg * k}
+            return {}
+        if glances:
+            a.layer(glance_layer)
+
+        # blinks
+        fdir = os.path.join(B, "..", "assets", "faces_by_avatar", a.avatar)
+        if os.path.exists(os.path.join(fdir, "neutral__blink.png")):
+            keys = list(a.face_keys)
+            t = rng.uniform(0.5, 2.0)
+            while t < dur - 0.2:
+                cur = None
+                for tt, n in keys:
+                    if tt <= t:
+                        cur = n
+                base = (cur or "neutral").split("__")[0]
+                near = any(abs(tt - t) < 0.25 or t < tt < t + 0.15 for tt, _n in keys)
+                if (not near and not talking(t) and base not in NO_BLINK and a.visible_at(t)
+                        and os.path.exists(os.path.join(fdir, base + "__blink.png"))):
+                    a.face(round(t, 4), base + "__blink")
+                    a.face(round(t + 0.1, 4), cur or "neutral")
+                t += rng.uniform(2.5, 5.0)
 
 
 # ------------------------------------------------------------------ lip sync (dialogue lines only)
@@ -1131,4 +1692,5 @@ def load(clip):
         i = int(os.environ.get("SEG", "0")) if index is None else index
         return build_beat(plan, i)
 
+    build.plan = plan                                 # make_video check reads it (continuity across beats)
     return FPS, segs, frames_of, build

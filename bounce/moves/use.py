@@ -20,6 +20,7 @@ def alive_layer(a, t0, t1, deg=1.6):
     seed = sum(ord(c) for c in a.name)
     ph = [((seed * (i + 3) * 2654435761) % 1000) / 1000.0 * 2 * math.pi for i in range(8)]
     Ts = (47 * F, 71 * F, 89 * F)
+    deg = deg * getattr(a, "alive_scale", 1.0)
 
     def n(i, t):
         return 0.6 * math.sin(2 * math.pi * t / Ts[i % 3] + ph[i]) + \
@@ -107,19 +108,32 @@ def ride(scene, a, t0, t1, x1, y1, bike_color=None):
     return t1
 
 
-def give(giver, taker, t, item, hold_from=None, hold_to=None):
+def give(giver, taker, t, item, hold_from=None, hold_to=None, cheat=0.0):
     """Hand-over at t: the giver's arm reaches out holding `item`, it jumps to the taker's reaching hand, both arms
-    come back down 0.6 s later. Uses the hand-prop system (actor.held)."""
+    come back down 0.6 s later. Uses the hand-prop system (actor.held). cheat (deg): both open up that much
+    toward the camera side instead of facing each other square-on (giver +cheat, taker -cheat), so both faces read
+    in a two-shot (stage "cheat out"; the hands still meet)."""
     for a in (giver, taker):
         if not hasattr(a, "held"):
             a.held = []
-    giver.held.append([item, round(hold_from if hold_from is not None else t - 0.6, 3), round(t, 3)])
+    h0 = round(hold_from if hold_from is not None else t - 0.6, 3)
+    if not any(h[0] == item and h[1] <= h0 + 1e-6 and h[2] >= t - 1e-6 for h in giver.held):
+        giver.held.append([item, h0, round(t, 3)])   # (already holding it: a second copy z-fights, 2026-12-15)
     taker.held.append([item, round(t, 3), round(hold_to if hold_to is not None else t + 2.0, 3)])
     gx, gy = giver.value("root.x", t), giver.value("root.y", t)
     tx, ty = taker.value("root.x", t), taker.value("root.y", t)
     face_g = math.degrees(math.atan2(-(tx - gx), (ty - gy)))
-    giver.move(t - 0.7, 0.25, {"root.yaw": face_g}, ease="smooth")          # turn to each other first
-    taker.move(t - 0.6, 0.25, {"root.yaw": face_g + 180.0}, ease="smooth")
+
+    def _stops(a, t0):                               # turn once they have arrived, not crabbing in mid-walk
+        ts = t0
+        while ts < t - 0.3:
+            if math.hypot(a.value("root.x", ts + 0.1) - a.value("root.x", ts),
+                          a.value("root.y", ts + 0.1) - a.value("root.y", ts)) < 0.05:
+                return ts
+            ts += 1 / 30.0
+        return t - 0.3
+    giver.move(_stops(giver, t - 0.7), 0.25, {"root.yaw": face_g + cheat}, ease="smooth")  # turn to each other
+    taker.move(t - 0.6, 0.25, {"root.yaw": face_g + 180.0 - cheat}, ease="smooth")   # (may turn as they step)
     reach = {"rarm.swing": 88.0, "rarm.raise": -6.0}
     giver.move(t - 0.4, 0.3, reach, ease="smooth")
     taker.move(t - 0.2, 0.25, reach, ease="smooth")

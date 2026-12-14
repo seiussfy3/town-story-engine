@@ -1,0 +1,174 @@
+{
+ "about": "Direction test (2026-12-15): Maki asked for clear transitions (run to the house, open the door, go in, continue inside), a countdown that really ticks, balanced indoor light and livelier acting. Reuses the readiness test voice lines l2-l6 (no new ElevenLabs credits); the pauses before l4 and l5 hold the wordless door/arrival moments.",
+ "credits_used": 0,
+ "tail": 1.4,
+ "lines": [
+  {
+   "id": "l2",
+   "speaker": "washington",
+   "kind": "dialogue",
+   "file": "../readiness_test/audio/l2_washington.mp3",
+   "voice_id": "ujcXHLWtGPYXnqBoMBgg",
+   "text": "[nervous] Dude! Mine says ten seconds!",
+   "gap": 0.15,
+   "words": [
+    [
+     "Dude!",
+     0.09,
+     0.63
+    ],
+    [
+     "Mine",
+     0.95,
+     1.32
+    ],
+    [
+     "says",
+     1.33,
+     1.57
+    ],
+    [
+     "ten",
+     1.58,
+     2.03
+    ],
+    [
+     "seconds!",
+     2.04,
+     2.68
+    ]
+   ]
+  },
+  {
+   "id": "l3",
+   "speaker": "ezutachan",
+   "kind": "dialogue",
+   "file": "../readiness_test/audio/l3_ezutachan.mp3",
+   "voice_id": "XwoZPZxbynR76suxXMHd",
+   "text": "[shouting] Run! Get inside!",
+   "gap": 0.2,
+   "words": [
+    [
+     "Run!",
+     0.08,
+     0.61
+    ],
+    [
+     "Get",
+     0.87,
+     1.32
+    ],
+    [
+     "inside!",
+     1.33,
+     1.74
+    ]
+   ],
+   "align": "envelope"
+  },
+  {
+   "id": "l4",
+   "speaker": "ezutachan",
+   "kind": "narration",
+   "file": "../readiness_test/audio/l4_ezutachan.mp3",
+   "voice_id": "XwoZPZxbynR76suxXMHd",
+   "text": "[whispers] Three... two... one...",
+   "gap": 4.8,
+   "words": [
+    [
+     "Three...",
+     0.12,
+     0.75
+    ],
+    [
+     "two...",
+     1.25,
+     1.77
+    ],
+    [
+     "one...",
+     2.3,
+     2.6
+    ]
+   ],
+   "align": "envelope"
+  },
+  {
+   "id": "l5",
+   "speaker": "washington",
+   "kind": "dialogue",
+   "file": "../readiness_test/audio/l5_washington.mp3",
+   "voice_id": "ujcXHLWtGPYXnqBoMBgg",
+   "text": "[excited] Oh! It's just my pizza!",
+   "gap": 2.6,
+   "words": [
+    [
+     "Oh!",
+     0.09,
+     0.52
+    ],
+    [
+     "It's",
+     0.96,
+     1.11
+    ],
+    [
+     "just",
+     1.12,
+     1.31
+    ],
+    [
+     "my",
+     1.32,
+     1.47
+    ],
+    [
+     "pizza!",
+     1.47,
+     2.13
+    ]
+   ]
+  },
+  {
+   "id": "l6",
+   "speaker": "ezutachan",
+   "kind": "dialogue",
+   "file": "../readiness_test/audio/l6_ezutachan.mp3",
+   "voice_id": "XwoZPZxbynR76suxXMHd",
+   "text": "[sarcastic] You set a countdown... for pizza?",
+   "gap": 0.35,
+   "words": [
+    [
+     "You",
+     0.0,
+     0.19
+    ],
+    [
+     "set",
+     0.2,
+     0.47
+    ],
+    [
+     "a",
+     0.48,
+     0.53
+    ],
+    [
+     "countdown...",
+     0.54,
+     1.56
+    ],
+    [
+     "for",
+     1.57,
+     1.83
+    ],
+    [
+     "pizza?",
+     1.84,
+     2.64
+    ]
+   ]
+  }
+ ]
+}

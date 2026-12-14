@@ -224,7 +224,12 @@ def pose(a, t, name_or_dict, dur=None, face=None, dip=None, scene=None):
         else:
             _key(a, st, dur, ch)
     body = {c: v for c, v in tgt.items() if not c.startswith(("larm", "rarm"))}
-    _legs_comp(body)
+    if a.ch["lleg.swing"].sample(t) > 45 and a.ch["rleg.swing"].sample(t) > 45:
+        # sitting (2026-12-15): the legs stay on the seat; the leg compensation below is for standing bows and
+        # used to stand a seated character up in mid-air whenever a pose changed the torso pitch
+        body = {c: v for c, v in body.items() if not c.startswith(("lleg", "rleg"))}
+    else:
+        _legs_comp(body)
     _key(a, t, dur, body)
     if dip or (dip is None and opposite):
         weight(a, t + P["dip_delay_fr"] * F, P["switch_dip"] if dip in (None, True) else dip)
