@@ -63,6 +63,28 @@ Maki's ears.
 | test scene | `ezutachan/washington_test/` (`bash ezutachan/washington_test/make_test.sh final`), 4 lines, 82 credits. Rendered 2026-12-14: `bounce/clips/washington_test/Ezutachan_Washington_Test.mp4` (12.4 s, 1080x1920 30 fps H.264, AAC 48 kHz, -14.8 LUFS, true peak -3.7 dBTP, no black frames) |
 | default cast | both, every episode (`config/production-settings.json` "default_cast", "duo_rules") |
 
+## Production readiness check (2026-12-14, Maki asked for it after approving Washington)
+
+Every row was run on this PC, not assumed. Test source: `ezutachan/readiness_test/` (6 lines, both characters,
+school front + driveway + dining room, walking, running, sitting, phones, a pizza box, countdown signs).
+
+| item | result |
+|---|---|
+| Tools | `setup_check.py`: all ready (Python 3.12, packages, FFmpeg, Blender 5.1.2, Roblox key). ElevenLabs 310 of 40,000 credits |
+| Voices | Luke + Sheldon, eleven_v4, one take per line, 113 credits for 6 lines (227 characters) |
+| Word timing | aligner gets every word; shouted "Run! Get inside!" and whispered "Three... two... one..." now use the new speech-burst fallback (marked `"align": "envelope"` in lines.json) |
+| Staging check | 0 problems; it now also sees tall table dressing (the dining table ham hid Ezutachan in one angle) |
+| Frame inspection | 3 low-res previews, every 6th frame looked at. Fixed: countdown signs seen edge-on (signs now always turn to the camera), pink phone case (now dark), pizza box cut off / unreadable (shoot it from "high"), table edge across close-ups (shoulder height) |
+| Final render | `bounce/clips/readiness_test/out.mp4`: 18.43 s, 1080x1920, 30 fps, H.264 High yuv420p, AAC 48 kHz stereo, -14.2 LUFS, -1.9 dBTP, 0 black frames, captions = script (31 words), music 23.2 dB under the voice |
+| Re-mixed after fixes | both test videos re-muxed and re-packaged with the fixes; all rows PASS, 553 and 1,594 frames present |
+| Sleep during a render | happened for real (15:16): two Blender jobs crashed. Fixed: a crashed beat restarts by itself and keeps its frames; `make_clip.sh ... resume` kept 4 finished beats and continued the other 2 from frame 16 |
+| One-beat fix | after changing one beat, the preview re-drew only that beat (5 of 6 kept): bakes are repeatable |
+| Loudness | one-pass landed -14.8, two-pass -14.4: replaced by measure + gain + peak limiter: -14.1 (WAV), -14.2 (MP4), no added delay (checked by cross-correlation) |
+| Packaging | `package_episode.py ... next`: all 7 files, every report row PASS, thumbnail without burned-in captions (looked at) |
+| Render speed | 16 samples = same picture as 24, 2 jobs: about 4.2 s per frame (2.1 h per 60 s) |
+| Long video | 53.13 s dry run (16 existing lines: benchmark + Washington test + readiness test, no new credits): 1,594 frames rendered at final quality in 2 h 25 min including finishing (17:35-20:17, other work running alongside), every report row PASS: -14.1 LUFS, -2.0 dBTP, 0 black frames, 108 caption words = script, music 23.3 dB under the voice. Frames looked at across the whole timeline |
+| Frame count | the final mux dropped 1-3 end frames (`-shortest`): fixed (audio padded, cut at the video length); the report now has a "Video frames" row |
+
 ## Not installed (on purpose)
 
 | item | why not |

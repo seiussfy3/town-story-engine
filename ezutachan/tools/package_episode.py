@@ -20,6 +20,7 @@ Everything in the report is measured from the files (ffprobe / ffmpeg ebur128). 
 so the report always ends with what a person still has to check by eye and ear.
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -245,6 +246,9 @@ def main():
 
     def ok(cond):
         return "PASS" if cond else "**FIX**"
+    nfr = run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v", "-show_entries",
+               "stream=nb_read_frames", "-of", "csv=p=0", P(".mp4")]).stdout.strip()
+    rendered = len(glob.glob(os.path.join(clip, "frames", "*.png")))
     rows = [
         ("Resolution", "%sx%s" % (p["w"], p["h"]), "1080x1920", ok((p["w"], p["h"]) == (1080, 1920))),
         ("Frame rate", p["fps"], "30", ok(abs(p["fps"] - 30) < 0.01)),
@@ -256,6 +260,8 @@ def main():
         ("True peak", "%s dBTP" % tp, "<= -1 dBTP", ok(tp is not None and tp <= TARGET["tp"] + 0.05)),
         ("Black frames", "%d" % len(blacks) + ("" if not blacks else " at " + ", ".join("%s-%s s" % b for b in blacks[:4])),
          "0", ok(not blacks)),
+        ("Video frames", "%s (rendered %d)" % (nfr, rendered), "every rendered frame",
+         ok(nfr.isdigit() and (not rendered or int(nfr) == rendered))),
         ("Captions = script", cap_note, "same words, same order", ok(cap_ok)),
         ("Music under voice", "%s dB" % (round(gap, 1) if gap is not None else "?"), "15-25 dB (RMS)",
          ok(gap is not None and 15 <= gap <= 30) if gap is not None else "info"),
