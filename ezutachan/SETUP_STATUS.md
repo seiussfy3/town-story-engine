@@ -60,7 +60,7 @@ Maki's ears.
 | faces | 27 expressions x 4 mouths in `assets/faces_by_avatar/washington/` (`make_faces.py washington`), with his `wink` |
 | voice | ElevenLabs Sheldon `ujcXHLWtGPYXnqBoMBgg`, eleven_v4 (registry: `config/voice-registry.json`) |
 | acting verbs (all characters) | `laugh`, `dance`, `celebrate`, `scared`, `confused` (STORY_PIPELINE "Acting kit") |
-| test scene | `ezutachan/washington_test/` (`bash ezutachan/washington_test/make_test.sh final`), 4 lines, 82 credits |
+| test scene | `ezutachan/washington_test/` (`bash ezutachan/washington_test/make_test.sh final`), 4 lines, 82 credits. Rendered 2026-12-14: `bounce/clips/washington_test/Ezutachan_Washington_Test.mp4` (12.4 s, 1080x1920 30 fps H.264, AAC 48 kHz, -14.8 LUFS, true peak -3.7 dBTP, no black frames) |
 | default cast | both, every episode (`config/production-settings.json` "default_cast", "duo_rules") |
 
 ## Not installed (on purpose)

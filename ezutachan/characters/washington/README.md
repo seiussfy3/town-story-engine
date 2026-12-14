@@ -10,7 +10,7 @@ Recurring intro line (Maki's): "My name is Ezutachan, and this is my friend Wash
 ## Look (Maki's reference picture wins over this text)
 
 - Classic R6 blocky body, solid rectangular hands, skin `#F7C9A3`.
-- Messy golden-blond spiky hair: catalog 13344402340 "Blonde Spiky Hair", recoloured to `#ECB865`
+- Messy golden-blond spiky hair: catalog 13344402340 "Blonde Spiky Hair", recoloured to `#F4CF88`
   (`accessory_colors` in the recipe; backup hair 13470517204, a bigger fluffier spiky style).
 - Green pullover hoodie, white drawstrings, front pocket, white T-shirt at the neck and hem.
 - Beige cargo pants with side flap pockets, black sneakers with white soles and laces.

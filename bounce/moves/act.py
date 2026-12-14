@@ -483,6 +483,7 @@ def loop(a, t0, t1, kind="scrub", scene=None):
                10 fr cycle
     cheer      (2026-12-14) both arms up in a V, pumping together, head back; 8 fr cycle
     tremble    (2026-12-14) scared: arms folded high over the chest (cover), fast small shake (3 fr cycle)
+    scratch    (2026-12-14) confused: right hand scratching the top of the head, head tilted; 5 fr cycle
     Returns t1."""
     if kind in ("scrub", "headscrub"):
         pose(a, t0, kind, dip=False)
@@ -510,7 +511,7 @@ def loop(a, t0, t1, kind="scrub", scene=None):
         _wave_layer(a, t0 + 2 * F, t1, segs, ch, bounce=0.1, ramp_fr=1.0)
         return t1
     if kind == "laugh":
-        pose(a, t0, {"arms.swing": (36, 36), "arms.twist": (40, 40), "arms.raise": (6, 6), "torso.pitch": -7,
+        pose(a, t0, {"arms.swing": (24, 24), "arms.twist": (36, 36), "arms.raise": (2, 2), "torso.pitch": -7,
                      "head.nod": -16}, dip=False)
         segs = [(1.0, 1.5, 1.0), (-1.0, 1.5, 1.0)]
         ch = {"torso.pitch": (3.0, 0), "head.nod": (5.0, 0.5), "larm.swing": (4.0, 0), "rarm.swing": (4.0, 0)}
@@ -530,6 +531,13 @@ def loop(a, t0, t1, kind="scrub", scene=None):
         ch = {"larm.swing": (-10, 0), "rarm.swing": (-10, 0), "larm.raise": (8, 0), "rarm.raise": (8, 0),
               "head.nod": (-4, 0.5)}
         _wave_layer(a, t0 + 2 * F, t1, segs, ch, bounce=0.15)
+        return t1
+    if kind == "scratch":                    # one hand scratching the top of the head (confused)
+        pose(a, t0, {"rarm.swing": 168, "rarm.raise": 16, "rarm.twist": 20, "larm.swing": 0, "larm.raise": 4,
+                     "head.tilt": -12, "head.nod": 4}, dip=False)
+        segs = [(1.0, 1.5, 1.0), (-1.0, 1.5, 1.0)]
+        ch = {"rarm.swing": (5, 0), "rarm.raise": (3, 0.5), "head.tilt": (-1.5, 0.5)}
+        _wave_layer(a, t0 + 2 * F, t1, segs, ch, bounce=0.1)
         return t1
     if kind == "tremble":
         pose(a, t0, "cover", dip=False)

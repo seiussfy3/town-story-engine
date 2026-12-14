@@ -338,7 +338,7 @@ Built for the "cooties" video; reusable for any creature or transformation premi
   next arm action starts, then relax to rest):
   `laugh` (leans back, hands on the belly, bouncing; face `laugh`), `dance` (victory dance: arms pump overhead,
   hips and knees swap), `celebrate` (hop, then both arms up pumping, sparkle; face `joy`), `scared` (arms over the
-  chest, fast shake; face `terror`), `confused` (scratches the head, question blip; `"style": "shrug"` shrugs).
+  chest, fast shake; face `terror`), `confused` (one hand scratches the head, question blip; `"style": "shrug"` shrugs).
   Loops behind them: `A.loop(kind=laugh|dance|cheer|tremble)` in `moves/act.py`.
 - **Faces:** `wink` and `laugh` exist in Washington's own face set; other characters fall back to `happy`.
 - **Look-alikes:** `crowd.LOOKALIKES` keeps extras that resemble a cast member (jax for washington) out of the

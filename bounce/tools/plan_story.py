@@ -18,6 +18,7 @@ plan.json
             {"who": "leo", "do": "face", "face": "love", "at": "w5"},
             {"who": "leo", "do": "fall", "at": "w9"}],                          fall: the IMPACT lands at that word
      "shots": [{"at": "w0", "on": "leo", "size": "medium", "height": "chest", "az": 45, "follow": true}],  optional
+                (two-shots: "width": 1.05 = the pair fills 105 % of the frame width; default 0.9)
      "life": [4, 2],            extras: walkers, idle groups (default from the set; [0, 0] = nobody)
      "bus": "w2",               a school bus passes behind (school_front)
      "sfx": [["sparkle", "w5", 0.5]],
@@ -680,7 +681,7 @@ def build_beat(plan, i):
                 if d.get("style") == "shrug":
                     A.pose(a, t, "shrug")
                 else:
-                    A.loop(a, t, t1, kind="headscrub")
+                    A.loop(a, t, t1, kind="scratch")
                 S.effect(t, "sfx", name="ui_question", gain=0.35)
             reactions.append((t, a))
         elif verb == "loop":                         # repeated arm motion: scrub / stir / sharpen
@@ -954,7 +955,7 @@ def build_beat(plan, i):
                 c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
                            az=base_az + daz, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
                            follow=sh.get("follow", False), pose_t=at(sh["pose_at"]) if "pose_at" in sh else None,
-                           world_az=sh.get("world_az", False))
+                           world_az=sh.get("world_az", False), width=sh.get("width"))
                 if not others or not _blocked(S, t, others):
                     break
                 S.cuts.pop()
@@ -962,7 +963,7 @@ def build_beat(plan, i):
             if c is None:
                 c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
                            az=base_az, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
-                           follow=sh.get("follow", False), world_az=sh.get("world_az", False))
+                           follow=sh.get("follow", False), world_az=sh.get("world_az", False), width=sh.get("width"))
             if "kick" in sh:
                 C.kick(c, at(sh["kick"]))
             if "punch" in sh:

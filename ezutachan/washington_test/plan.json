@@ -12,12 +12,12 @@
    "set": "park",
    "place": {
     "ezutachan": [
-     2.4,
+     2.05,
      2.0,
      12
     ],
     "washington": [
-     -2.4,
+     -2.05,
      2.0,
      -12
     ]
@@ -38,7 +38,7 @@
      "who": "ezutachan",
      "do": "point",
      "xy": [
-      -2.4,
+      -2.05,
       2.0
      ],
      "face": "happy",
@@ -63,15 +63,16 @@
      "height": "chest",
      "az": 0,
      "world_az": true,
+     "width": 1.05,
      "move": "push",
-     "amount": 0.3
+     "amount": 0.25
     },
     {
      "at": "w4",
      "on": "washington",
      "size": "medium",
      "height": "chest",
-     "az": -20,
+     "az": 15,
      "world_az": true
     }
    ],
@@ -85,12 +86,12 @@
    "set": "park",
    "place": {
     "ezutachan": [
-     2.4,
+     2.05,
      2.0,
      30
     ],
     "washington": [
-     -2.4,
+     -2.05,
      2.0,
      -12
     ]
@@ -142,21 +143,30 @@
     {
      "at": 0,
      "on": "washington",
-     "size": "close",
+     "size": 0.7,
      "height": "chest",
-     "az": -15,
+     "az": 15,
      "world_az": true
     },
     {
-     "at": "w2",
+     "at": "w1",
+     "on": "washington",
+     "size": "close",
+     "height": "chest",
+     "az": 10,
+     "world_az": true
+    },
+    {
+     "at": "w5",
      "on": [
-      "washington",
-      "ezutachan"
+      "ezutachan",
+      "washington"
      ],
      "size": "medium",
      "height": "chest",
      "az": 0,
-     "world_az": true
+     "world_az": true,
+     "width": 1.05
     }
    ],
    "life": [
@@ -169,7 +179,7 @@
      "pos": [
       0,
       2.0,
-      5.9
+      7.0
      ],
      "show": "w5",
      "color": "#ef4444",
@@ -186,12 +196,12 @@
    "set": "park",
    "place": {
     "ezutachan": [
-     2.4,
+     2.05,
      2.0,
      40
     ],
     "washington": [
-     -2.4,
+     -2.05,
      2.0,
      -50
     ]
@@ -256,12 +266,12 @@
    "set": "park",
    "place": {
     "ezutachan": [
-     2.4,
+     2.35,
      2.0,
      35
     ],
     "washington": [
-     -2.4,
+     -2.35,
      2.0,
      -15
     ]
@@ -296,28 +306,33 @@
     {
      "at": 0,
      "on": "washington",
-     "size": "medium",
+     "size": "close",
      "height": "chest",
-     "az": -20,
+     "az": 15,
      "world_az": true
     },
     {
      "at": "w3",
-     "on": [
-      "washington",
-      "ezutachan"
-     ],
-     "size": "wide",
+     "on": "washington",
+     "size": 0.62,
      "height": "chest",
      "az": 0,
      "world_az": true
     },
     {
-     "at": "w4+1.1",
-     "on": "washington",
-     "size": "medium",
+     "at": "w4+0.5",
+     "on": "ezutachan",
+     "size": "close",
      "height": "chest",
-     "az": 15,
+     "az": 25,
+     "world_az": true
+    },
+    {
+     "at": "w4+1.3",
+     "on": "washington",
+     "size": 0.62,
+     "height": "chest",
+     "az": -10,
      "world_az": true
     }
    ],
