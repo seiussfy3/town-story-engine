@@ -8,6 +8,7 @@ Flags, per shot (sampled just after the cut and at its middle):
   BLOCK   another character or a box prop sits between the lens and the subject's head
   INSIDE  the camera is inside a character or a box prop
   EDGE    the subject's head is cut off or pushed to the frame edge
+  CUT     the subject's body hangs half out of the frame (group shots too)
   TINY    the subject fills less than 12 % of the frame height
   CLIP    bodies overlap a creature, or extras overlap cast/each other (the old check skipped extras)
   THROUGH a prop held up in the hand pokes through a door (2026-12-15: a pizza box stuck out through the shut
@@ -155,6 +156,14 @@ def _shot_problems(S, t, cam, subj, others):
         out.append("EDGE: %s's head is out of frame" % subj.name)
     elif abs(xv) > 0.36:
         out.append("EDGE: %s's head is at the frame edge" % subj.name)
+    mid = [(b["min"][k] + b["max"][k]) / 2 for k in range(3)]     # body centre: in a group shot too, nobody may
+    relm = _sub(mid, p)                                            # hang half out of the frame (2026-12-15)
+    dm = _dot(relm, fwd)
+    if dm > 0.1:
+        xm = _dot(relm, right) / (dm * th * ASPECT) / 2
+        if abs(xm) > 0.38:
+            out.append("CUT: %s's body is half out of the frame (centre at %d%% of the width)"
+                       % (subj.name, round((xm + 0.5) * 100)))
     zlo = max(b["min"][2], 0.0)
     span = b["top"] - zlo
     lying = (b["max"][2] - b["min"][2]) < 3.0 and b["min"][2] > -0.3

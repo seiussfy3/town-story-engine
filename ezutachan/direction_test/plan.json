@@ -636,8 +636,7 @@
      "size": "medium",
      "height": "chest",
      "az": 0,
-     "world_az": true,
-     "width": 1.15
+     "world_az": true
     },
     {
      "at": "w3+0.1",
@@ -793,8 +792,7 @@
      "size": "medium",
      "height": "shoulder",
      "az": 0,
-     "world_az": true,
-     "width": 1.2
+     "world_az": true
     }
    ],
    "life": [

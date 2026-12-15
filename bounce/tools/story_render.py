@@ -20,6 +20,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.dirname(HERE)
@@ -64,14 +65,29 @@ if not args.only_post:
             cmd += ["--reuse"]
         os.makedirs(out, exist_ok=True)
         env = dict(os.environ, SEG=str(i))
-        for attempt in range(3):         # Blender dies when Windows sleeps or the GPU driver resets: carry on from
+        waited = 0.0
+        for attempt in range(12):        # Blender dies when Windows sleeps or the GPU driver resets: carry on from
             r = subprocess.run(cmd, env=env, capture_output=True, text=True)   # the frames already made (--keep)
             ok = "done ->" in r.stdout
-            if ok or not glob.glob(os.path.join(out, "frames", "*.png")):
+            if ok:
                 break
-            print("segment %d %s stopped after %d frames, continuing it" % (
-                i, story.SEGMENTS[i][0], len(glob.glob(os.path.join(out, "frames", "*.png")))), flush=True)
-            if "--keep" not in cmd:
+            n = len(glob.glob(os.path.join(out, "frames", "*.png")))
+            text = r.stdout + r.stderr
+            # 2026-12-15: overnight the PC slept and every new Blender crashed creating its GPU context
+            # (EXCEPTION_ACCESS_VIOLATION in GPU_fence_signal); the beats that had no frames yet gave up at once.
+            # A crash like that is the machine, not the scene: wait (up to ~30 min in all) and try again.
+            gpu = "EXCEPTION_ACCESS_VIOLATION" in text and "Traceback" not in text
+            if not n and not gpu:
+                break                    # a real error in the scene or the code: report it
+            if waited >= 1800:
+                break
+            pause = 0 if (n and not gpu) else min(300, 30 * 2 ** min(attempt, 4))
+            print("segment %d %s stopped after %d frames, continuing it%s" % (
+                i, story.SEGMENTS[i][0], n, " in %d s (Blender could not start drawing)" % pause if pause else ""),
+                flush=True)
+            time.sleep(pause)
+            waited += pause
+            if n and "--keep" not in cmd:
                 cmd += ["--keep"]
         kept = " (unchanged, kept)" if "unchanged:" in r.stdout else ""
         print("segment %d %s %s%s" % (i, story.SEGMENTS[i][0], "ok" if ok else "FAILED", kept), flush=True)

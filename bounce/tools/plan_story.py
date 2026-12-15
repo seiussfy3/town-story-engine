@@ -40,7 +40,7 @@ Direction kit (2026-12-15, STORY_PIPELINE "Direction kit"): doors (enter, come_i
 next line), walk/run "via" waypoints, "sit" with "at" < 0 = already seated on frame 1, give "cheat", plan-level
 "countdowns" (tick once a second on the video clock, anchors on spoken numbers), signs "follow": true, "put" (set a
 held prop down on furniture: {"do": "put", "on": "coffee_table", "x", "y"}). Shots on someone holding a flat prop
-go "high" by themselves ("keep_height": true to keep yours). Every beat also gets automatic acting (_acting:
+go "raised" (20 deg down) by themselves ("keep_height": true to keep yours). Every beat also gets automatic acting (_acting:
 listening, word stress, blinks, glances, personality).
 Actors with no actions in a beat stay alive (breathing). Shots: omitted -> automatic coverage (a cut every
 <= 2.2 s, size/angle variety, follow on walkers, a low kick shot on every fall, a punch on reactions).
@@ -50,6 +50,7 @@ import math
 import os
 import re
 import sys
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.dirname(HERE)
@@ -1378,7 +1379,7 @@ def build_beat(plan, i):
                                for h in getattr(x, "held", []) or [])
                 mids = [t + (t_e - t) * k / 4.0 for k in range(5)]
                 if any(sum(_flat(x, tt) for tt in mids) >= 3 for x in subj_list if hasattr(x, "held")):
-                    sh = dict(sh, height="high")
+                    sh = dict(sh, height="raised")
             others = [x for x in actors.values() if x not in subj_list]
             c = None
             base_az = sh.get("az", 0)
@@ -1444,7 +1445,9 @@ def _acting(plan, S, actors, T0, dur, i):
     env = _lip_env(plan)
     for name, a in cast.items():
         pers = PERSONALITY.get(a.avatar, DEFAULT_PERSONALITY)
-        rng = random.Random(hash((name, i)) & 0xffff)
+        # zlib.crc32, not hash(): Python salts string hashes per process, so every bake came out different and a
+        # resumed render threw its finished frames away (2026-12-15)
+        rng = random.Random(zlib.crc32(("%s:%d" % (name, i)).encode()) & 0xffff)
         talk = [(ln["t0"] - T0, ln["t1"] - T0) for ln in lines if ln.get("speaker") == name]
         heard = [(ln["t0"] - T0, ln["t1"] - T0, actors[ln["speaker"]]) for ln in lines
                  if ln.get("speaker") != name and ln.get("speaker") in actors]

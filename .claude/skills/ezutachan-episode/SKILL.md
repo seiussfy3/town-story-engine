@@ -77,7 +77,9 @@ has never seen it and write a short scene timeline in `<source>/director.md`:
   notes too (STATIC = a main character with nothing to do).
 - Hook: Ezutachan big in frame and moving in the first second.
 - Duo staging that works (tested 2026-12-14):
-  - Side by side two-shot: about 4 studs apart (x = +-2.05), shot `"size": "medium", "width": 1.05`.
+  - Side by side two-shot: about 4 studs apart (x = +-2.05), shot `"size": "medium", "width": 1.05`. `width` is the
+    share of the frame the pair fills: only go above 1.0 when they stand close; farther apart, leave the default
+    (0.9) or the check reports CUT (someone half out of the frame).
   - Talking to each other: turn them 35-50 deg toward each other, never full profile (check flags BACK).
   - Singles of Washington: `"size": 0.62-0.7` (plain "medium" reads small).
   - Walking together: walk toward the camera side by side (camera in front, `az` = their facing), not across.
@@ -99,7 +101,7 @@ has never seen it and write a short scene timeline in `<source>/director.md`:
   tall lid that hides the holder's face: only for a box lying on a table or opened on purpose.
 - Walking while holding a prop switches to a two-hand carry and the prop never swings (automatic). Someone waiting
   behind a shut door with a held pizza box must stand 5+ studs back, or the check reports THROUGH.
-- Shots on someone carrying a flat item go high automatically. Before they laugh, hug or gesture, have them
+- Shots on someone carrying a flat item go "raised" (20 deg down) automatically. Before they laugh, hug or gesture, have them
   `put` it down on furniture (`{"do": "put", "on": "coffee_table", "x", "y"}`) so it does not hide their face.
 - Floating signs (`"signs"`) always turn to the camera. Over a person in a two-shot use `"size": 0.6`; a lone
   countdown number can be `1.0`. A running countdown is a plan-level `"countdowns"` entry (ticks by itself),

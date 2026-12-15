@@ -381,9 +381,11 @@ one continuous animated story rather than a collection of independently generate
   of the beat. Use it before a laugh, hug or gesture so the held thing does not hide a face, and so objects end up
   somewhere believable instead of vanishing (surfaces: `propinfo.SURFACES`).
 - **Flat things held up** (`propinfo.FLAT_HELD`: pizza boxes, trays, plates) are planks across the mouth from chest
-  height, so any shot on someone carrying one is raised to `"height": "high"` automatically (`"keep_height": true`
+  height, so any shot on someone carrying one is raised to `"height": "raised"` (20 deg down) automatically (`"keep_height": true`
   to keep yours). A held prop reaches `propinfo.reach(item)` studs ahead (a pizza box 4.7): anyone waiting behind a
   shut door with one stands further back than that, or the check reports THROUGH.
+- **Group shots:** `"width"` is how much of the frame width the group fills (default 0.9). Above 1.0 someone is
+  cut off at the side; the check reports CUT when anyone's body hangs half out of the frame.
 - **Countdowns** run on the video's own clock across beats (`plan_story.py`, "countdowns"): they tick once a second
   (click per tick, ding at zero), follow the person, and can be pinned to spoken numbers ("Three... two...
   one..." with `anchors`). Never a frozen number. Size 0.5 at z 6.4 over a person keeps it inside close-ups.

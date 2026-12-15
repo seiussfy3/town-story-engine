@@ -101,6 +101,12 @@ school front + driveway + dining room, walking, running, sitting, phones, a pizz
 - Windows puts this PC to sleep after 30 min idle on mains power. Long renders need the PC awake: before a render Claude asks the
   Claude app to keep the PC awake (request_keep_awake), or Maki sets Sleep "when plugged in" to Never.
 - Close heavy apps during a render: the 2 Blender jobs use about 2 GB RAM each.
+- 2026-12-15: when the Claude app closes, its keep-awake ends and the PC can sleep in the middle of a render. Woken
+  up again, Blender sometimes cannot start drawing (crash in GPU_fence_signal). Renders now wait and retry for up
+  to 30 minutes instead of giving up. A resumed render also threw finished frames away, because the automatic
+  acting drew its random glances from Python's per-process `hash()`: fixed (zlib.crc32), two bakes of the same
+  beat are now byte-identical, so `--resume` keeps every finished frame again.
+- The home interior (`home_living`) takes about 17 s per frame per job at final quality (outdoor sets about 9 s).
 
 ## Waiting on Maki
 

@@ -348,7 +348,8 @@ def _hole_depth(st):
 
 def _make_hole(aname):
     import random as _r
-    rng = _r.Random(hash(aname) & 0xffff)
+    import zlib as _z
+    rng = _r.Random(_z.crc32(aname.encode()) & 0xffff)    # same hole shape in every Blender process
     root = bpy.data.objects.new(aname + "_hole", None)
     scene.collection.objects.link(root)
     pit = bpy.data.meshes.new("pit")
