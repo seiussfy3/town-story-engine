@@ -85,6 +85,24 @@ school front + driveway + dining room, walking, running, sitting, phones, a pizz
 | Long video | 53.13 s dry run (16 existing lines: benchmark + Washington test + readiness test, no new credits): 1,594 frames rendered at final quality in 2 h 25 min including finishing (17:35-20:17, other work running alongside), every report row PASS: -14.1 LUFS, -2.0 dBTP, 0 black frames, 108 caption words = script, music 23.3 dB under the voice. Frames looked at across the whole timeline |
 | Frame count | the final mux dropped 1-3 end frames (`-shortest`): fixed (audio padded, cut at the video length); the report now has a "Video frames" row |
 
+## Direction upgrades (2026-12-15, after Maki's readiness-test feedback)
+
+Maki: the run to the house then a sudden cut inside was abrupt; "treat each video as one continuous animated
+story". Everything below is in the reusable system (STORY_PIPELINE "Direction kit", the episode skill, the checks),
+not just in the test. Test source `ezutachan/direction_test/` (reuses the readiness voice lines: 0 new credits).
+
+| item | result |
+|---|---|
+| Moving between places | real hinged front doors (driveway house + new set `home_living` = Ezutachan's house inside, with porch); enter / come_in / open / close; wordless bridge beats. In the test they run up the drive, open the door, go in, and come through the same door inside |
+| Continuity check | new, in every `make_video.py check`: place jumps, teleports, sit/stand jumps, props appearing or vanishing, door states, early cuts, countdown speed. It flags exactly the jump Maki saw in the old readiness test |
+| Countdown | ticks once a second on the video clock, follows the person, lands on "Three... two... one" (0:10 -> 0:00 across 5 beats) |
+| Acting | automatic on every beat: blinks, listeners turn to the speaker, head moves with stressed words, idle glances; Washington restless, Ezutachan calmer |
+| Cameras | furniture blocks cameras in the check; shots on someone carrying a flat thing go "raised"; new checks THROUGH (prop through a shut door) and CUT (someone half out of a group shot) |
+| Objects | closed pizza box for carrying, steady grip while walking/acting, hand-overs turn after arriving, new `put` (set a prop on furniture) |
+| Indoor light | neutral "home" look and grade; dining room less orange; no blown-out windows in the test frames |
+| Inspection | 6 low-res previews + the final, every frame looked at; first-time-viewer notes in `ezutachan/direction_test/viewer_qc.md` |
+| Final render | `bounce/clips/direction_test/Ezutachan_Direction_Test.mp4`: 21.83 s, 655 frames (= all 6 beats), 1080x1920, 30 fps, H.264 High yuv420p, AAC 48 kHz stereo, -14.1 LUFS, -1.8 dBTP, 0 black frames, captions = script (22 words), music 22.4 dB under the voice |
+
 ## Not installed (on purpose)
 
 | item | why not |
