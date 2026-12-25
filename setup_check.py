@@ -72,7 +72,8 @@ def check_packages(fix):
     if missing and fix:
         print("  installing Python packages: " + ", ".join(p for _, p, _ in missing))
         run([sys.executable, "-m", "pip", "install", "--upgrade", "pip"], capture_output=True)
-        run([sys.executable, "-m", "pip", "install"] + [p for _, p, _ in missing])
+        # --prefer-binary: the newest pocketsphinx has no ready-made Windows build and needs a C++ compiler
+        run([sys.executable, "-m", "pip", "install", "--prefer-binary"] + [p for _, p, _ in missing])
         importlib.invalidate_caches()
         missing = [m for m in missing if not _importable(m[0])]
     for mod, pip, why in missing:

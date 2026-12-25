@@ -108,7 +108,7 @@ has never seen it and write a short scene timeline in `<source>/director.md`:
   `"size": 0.5, "z": 6.4` over a person so it stays inside close-ups.
 - Dining table: seat two people two chairs apart (`chair2` + `chair4`) and shoot across the table at `"az": 0`,
   `"height": "shoulder"` (lower puts the table edge across the picture; at an angle the ham hides a face).
-- Then `bash ezutachan/tools/make_clip.sh <source> <clip name> preview` (about 8 min for 18 s the first time;
+- Then `bash ezutachan/tools/make_clip.sh <source> <clip name> preview` (first time: about 18 min for 12 s on the new laptop, about 8 min for 18 s on the old PC;
   after a fix only the beats that changed are drawn again): low-res render, contact sheets and the empty-frame
   check. LOOK at sheets of every 6th frame and at full frames of each shot: faces visible, nobody tiny, props in
   hands and readable, signs readable and inside the frame, no wall, post or table dressing in front of a face,
@@ -121,8 +121,13 @@ has never seen it and write a short scene timeline in `<source>/director.md`:
 
 ## 4. Render (Maki's computer)
 
-About 2.1 h per 60 s at final quality (16 samples, 2 jobs: measured 2026-12-14). Windows sleeps after 30 min idle:
-first ask the Claude app to keep the PC awake (`request_keep_awake`), and run the render in the background.
+Time per 60 s at final quality (16 samples): about 4.7 h (outdoors) to 8 h (indoors) on the new laptop
+(4 GB of memory, measured 2026-12-25), about 2.1 h on the old PC. Tell Maki the expected time
+before starting. Windows sleeps when idle (after 15 min on the laptop): first ask the Claude app to keep the computer
+awake (`request_keep_awake`), and run the render in the background.
+
+The new laptop has 4 GB of memory: one Blender job at a time (the scripts see to it), never a second render or other
+heavy work next to it. Ask Maki to close Chrome and Telegram, keep it plugged in and leave the lid open.
 
 `bash ezutachan/tools/make_clip.sh <source> <clip name> final` -> `bounce/clips/<name>/out.mp4` + `out.srt`. It
 refuses to start while the staging check has problems. The mix ducks the music 21 dB under the voice, fades it

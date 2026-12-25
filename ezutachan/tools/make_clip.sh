@@ -5,7 +5,8 @@
 #
 #   check    voice track + music + staging check only (default)
 #   preview  + quick 540x960 render with contact sheets (minutes; only beats that changed are drawn again)
-#   final    + full 1080x1920 render of every beat (about 2.1 h per 60 s on Maki's PC; keep the PC awake)
+#   final    + full 1080x1920 render of every beat (per 60 s: 4.7-8 h on Maki's new laptop, 2.1 h on the old PC;
+#            keep the computer awake). --jobs is an upper limit: less memory means fewer jobs (settings.fit_jobs)
 #   resume   final render that keeps every finished, unchanged beat: after a stop (sleep, crash, power) or
 #            after fixing one beat. Use final (not resume) after changing a character's look or assets/.
 #

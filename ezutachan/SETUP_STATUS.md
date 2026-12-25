@@ -1,10 +1,40 @@
 # Ezutachan setup status
 
-Last updated: 2026-12-14 (Asia/Shanghai). Maki APPROVED benchmark v2 on 2026-12-14: Ezutachan's look, voice,
-captions and music level are locked and script-only production is on. Washington added as co-main character the
-same day; Maki approved his look and voice (Sheldon) and how Luke says "Ezutachan" after the test scene.
+Last updated: 2026-12-25 (moved to Maki's new laptop). Maki APPROVED benchmark v2 on 2026-12-14: Ezutachan's look,
+voice, captions and music level are locked and script-only production is on. Washington added as co-main character
+the same day; Maki approved his look and voice (Sheldon) and how Luke says "Ezutachan" after the test scene.
 
-## Verified working on Maki's computer (checked 2026-12-13, every row tested, not assumed)
+**Which computer is this?** Intel i5-10310U with 4 GB of memory = the new laptop (next section). Ryzen 5 2500U with
+15 GB = the old PC (the section after it).
+
+## Moved to the new laptop (2026-12-25, every row tested on it)
+
+| item | result | how it was checked |
+|---|---|---|
+| Machine | Fujitsu FMVU28041Z, Windows 11 Pro 22631, Core i5-10310U (4 cores / 8 threads), **4 GB RAM (3.65 usable, one onboard module, cannot be upgraded)**, Intel UHD, 256 GB SSD (about 190 GB free) | system query |
+| Git 2.56.1, Python 3.12.10 + the 7 engine packages, FFmpeg 9.1, Blender 5.1.2 | OK, installed for all users in `C:\Program Files` from the official downloads (winget on this laptop crashes) | signatures or checksums, `python setup_check.py` |
+| pocketsphinx | 5.0.4 (5.1.1 has no ready-made Windows package; `setup_check.py` now asks for ready-made ones) | word times identical to the stored ones on the readiness lines |
+| Private files | official music, 12 Ezutachan sheets, animation-style reference (project library), 13 voice lines (ElevenLabs flows, 0 credits) | sizes match, FFprobe |
+| ElevenLabs connector | OK, 310 of 40,000 credits used | `account_get_usage` |
+| Staging check | `direction_test`: 0 problems, continuity ok | `make_clip.sh ... check` |
+| Final-quality frames | outdoors about 9.4 s per frame, inside the house about 16 s, 1 job, 16 samples; looked at, correct | 3 frames each at 1080x1920 |
+| Test video, start to finish (preview size) | OK in 17.7 min: 12.43 s, 373 frames, 540x960, 30 fps, H.264 High yuv420p, AAC 48 kHz stereo, -14.1 LUFS, -1.9 dBTP, 0 black sections, captions = script, music 23.6 dB under the voice | `make_clip.sh ezutachan/washington_test washington_test preview`, FFprobe, contact sheets looked at |
+
+What is different here:
+- **One Blender job at a time.** A final-quality job takes about 2.2 GB; two would not fit. The scripts work this out from
+  the memory (`settings.fit_jobs`), so the job counts in `render-settings.json` stay as upper limits.
+- **A 60 s final takes about 4.7 hours (outdoors) to 8 hours (indoors)**, against 2.1 hours on the old PC. Plan it for
+  the night. 8 samples would take about 2.8 to 4.3 hours (mean pixel difference 0.4 of 255, slightly more grain in
+  the shadows when zoomed in); not used unless Maki chooses it. The Vulkan setting gave no gain.
+- Free memory drops to almost nothing during a final: ask Maki to close Chrome and Telegram first, keep it plugged in
+  with the lid open. Windows sleeps after 15 min idle on mains power, so use `request_keep_awake`.
+- The Windows time zone was US Pacific with a China clock (16 hours off in UTC, seen 2026-12-25). Check `Get-TimeZone`
+  before trusting a date from this laptop.
+- Only on the old PC, not here: `keys.env` with the Roblox key (needed only for NEW characters with Roblox catalog
+  items), `ezutachan/assets/references/washington/washington_reference_01.png` (model already built), full-size old
+  test videos in `bounce/clips/`. The Roblox app is not installed (not needed for videos).
+
+## Verified working on the OLD PC (checked 2026-12-13, every row tested, not assumed)
 
 | item | result | how it was checked |
 |---|---|---|
@@ -111,7 +141,7 @@ not just in the test. Test source `ezutachan/direction_test/` (reuses the readin
 | ELEVENLABS_API_KEY in keys.env | empty; not needed while Claude makes voices through the connector |
 | Whisper | not needed: the script is known, so forced alignment is more exact and free |
 
-## Limits to know
+## Limits to know (measured on the old PC; the new laptop's numbers are in its own section above)
 
 - A full-quality render takes about 2.1 hours per 60 s episode (1.6 h for 45 s, 3.2 h for 90 s) on this PC (16 samples, 2 jobs; changed 2026-12-14 from 3.2 h). A Blender job killed by a sleep restarts by itself from its last frame; if the whole render stops, `make_clip.sh ... resume` carries on and keeps every finished beat.
   Low-res previews are much faster. Renders keep about 1.5 GB of frames per 11 s, so about 8 GB per 60 s episode

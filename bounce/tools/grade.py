@@ -89,7 +89,12 @@ def _one(job):
 def grade_files(pairs, preset="vivid", jobs=None):
     """pairs: (src, dst) or (src, dst, preset) - a third value overrides the preset for that frame."""
     # threads, not processes: numpy/cv2 release the GIL, and this is safe to call from any script on Windows
-    with ThreadPoolExecutor(jobs or max(1, (os.cpu_count() or 2) - 1)) as ex:
+    if not jobs:                                      # one thread per core, fewer when memory is small (0.35 GB each)
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+        import settings
+        jobs = settings.fit_jobs(max(1, (os.cpu_count() or 2) - 1), gb_each=0.35, reserve=2.5)
+    with ThreadPoolExecutor(jobs) as ex:
         list(ex.map(_one, [(p[0], p[1], p[2] if len(p) > 2 else preset) for p in pairs]))
 
 

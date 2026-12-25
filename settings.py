@@ -71,6 +71,33 @@ def blender_exe(required=True):
     return None
 
 
+def ram_gb():
+    """Memory installed in this computer, in GB (0 when it cannot be read)."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+
+            class MS(ctypes.Structure):
+                _fields_ = [("len", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+                    (n, ctypes.c_ulonglong) for n in ("total", "avail", "ptotal", "pavail", "vtotal", "vavail", "ext")]
+            m = MS()
+            m.len = ctypes.sizeof(MS)
+            ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+            return m.total / 2 ** 30
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2 ** 30
+    except Exception:
+        return 0.0
+
+
+def fit_jobs(want, gb_each=2.2, reserve=1.5):
+    """How many jobs of gb_each fit in this computer's memory next to Windows (at least 1, never more than want).
+
+    Measured 2026-12-25 on a 4 GB laptop: one final-quality Blender job uses 2.2 GB, two would not fit.
+    """
+    ram = ram_gb()
+    return max(1, min(int(want), int((ram - reserve) / gb_each))) if ram else max(1, int(want))
+
+
 def _ver(path):
     import re
     m = re.search(r"Blender\s*([\d.]+)", path)

@@ -26,7 +26,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.dirname(HERE)
 ROOT = os.path.dirname(B)
 sys.path.insert(0, HERE)
+sys.path.insert(0, ROOT)
 import post  # noqa: E402
+import settings  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("clip")
@@ -44,6 +46,10 @@ ap.add_argument("--resume", action="store_true",
                      "half-done ones (after a stop, or after fixing one beat)")
 args = ap.parse_args()
 clip = os.path.abspath(args.clip)
+jobs = settings.fit_jobs(args.jobs)          # never start more Blenders than this computer's memory can hold
+if jobs < args.jobs and not args.only_post:
+    print("drawing %d beat(s) at a time instead of %d: this computer has %.0f GB of memory"
+          % (jobs, args.jobs, settings.ram_gb()), flush=True)
 
 spec = importlib.util.spec_from_file_location("story", os.path.join(clip, "story.py"))
 story = importlib.util.module_from_spec(spec)
@@ -95,7 +101,7 @@ if not args.only_post:
             print(r.stdout[-2000:], r.stderr[-2000:], flush=True)
         return ok
 
-    with ThreadPoolExecutor(max(1, args.jobs)) as ex:
+    with ThreadPoolExecutor(jobs) as ex:
         results = list(ex.map(render_seg, segs))
     if not all(results):
         sys.exit(1)

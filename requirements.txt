@@ -1,4 +1,5 @@
 # Installed for you by:  python setup_check.py --fix
+--prefer-binary
 numpy
 scipy
 pillow

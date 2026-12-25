@@ -20,6 +20,8 @@
   "blender_min_version": "5.0",
   "where_to_render": "Maki chose: Maki's computer with a graphics card for character building and final renders (via Remote Control). Cloud for writing, voices, staging and quick checks.",
   "speed_measured": "2026-12-14 on Maki's PC (same 14 frames, 1080x1920 final): 24 samples 6.5 s/frame (1 job), 5.4 (2 jobs), 6.0 (3 jobs); 16 samples 4.1-4.2 s/frame with 1 or 2 jobs (the Vega 8 is the limit, more jobs do not help). 16 vs 24 samples: mean pixel difference 0.3/255 outdoors and indoors, no visible change. Chosen: 16 samples, 2 jobs = about 2.1 h per 60 s.",
+  "speed_measured_new_laptop": "2026-12-25 on Maki's new laptop (4 GB RAM, Intel UHD), 1080x1920 final, 1 job: 16 samples 9.4 s/frame outdoors, 16 s/frame inside the house = about 4.7 to 8 h per 60 s; 8 samples 5.6 and 8.5 s/frame = about 2.8 to 4.3 h per 60 s. 8 vs 16 samples: mean pixel difference 0.4/255, slightly more shadow grain when zoomed in.",
+  "jobs_note": "The jobs values are upper limits: the scripts lower them to what the computer's memory holds (settings.fit_jobs, about 2.2 GB per Blender job). The new laptop always runs 1.",
   "changed": "2026-12-14 final samples 24 -> 16 and jobs 3 -> 2 (Maki asked to optimise render speed; picture unchanged)",
   "resume": "bash ezutachan/tools/make_clip.sh <source> <clip> resume (keeps finished segments and frames)"
 }
