@@ -18,6 +18,7 @@ DEFAULTS = {
               "edge_voice": "en-US-AndrewNeural", "kokoro_voice": "am_puck", "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"},
     "blender": "",
     "render_jobs": 3,
+    "final_samples": 16,    # drawing passes per frame in a full-quality video; fewer = faster, a little shadow grain
 }
 
 
@@ -96,6 +97,27 @@ def fit_jobs(want, gb_each=2.2, reserve=1.5):
     """
     ram = ram_gb()
     return max(1, min(int(want), int((ram - reserve) / gb_each))) if ram else max(1, int(want))
+
+
+def stay_awake():
+    """Windows: no idle sleep while this program runs (it ends with the program; no Windows setting is changed).
+
+    Closing the lid or choosing Sleep still sleeps. Returns a warning to print when on battery, else "".
+    """
+    if sys.platform != "win32":
+        return ""
+    import ctypes
+
+    class PS(ctypes.Structure):
+        _fields_ = [("ac", ctypes.c_ubyte), ("flag", ctypes.c_ubyte), ("percent", ctypes.c_ubyte),
+                    ("saver", ctypes.c_ubyte), ("life", ctypes.c_ulong), ("full", ctypes.c_ulong)]
+    k = ctypes.windll.kernel32
+    k.SetThreadExecutionState.argtypes = [ctypes.c_uint]
+    k.SetThreadExecutionState(0x80000000 | 0x00000001)          # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+    p = PS()
+    if k.GetSystemPowerStatus(ctypes.byref(p)) and p.ac == 0:
+        return "on battery (%d%%): plug the computer in, a long render can empty it" % p.percent
+    return ""
 
 
 def _ver(path):

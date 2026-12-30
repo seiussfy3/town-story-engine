@@ -1,6 +1,6 @@
 # Ezutachan setup status
 
-Last updated: 2026-12-25 (moved to Maki's new laptop). Maki APPROVED benchmark v2 on 2026-12-14: Ezutachan's look,
+Last updated: 2026-12-30 (moved to Maki's new laptop on 2026-12-25). Maki APPROVED benchmark v2 on 2026-12-14: Ezutachan's look,
 voice, captions and music level are locked and script-only production is on. Washington added as co-main character
 the same day; Maki approved his look and voice (Sheldon) and how Luke says "Ezutachan" after the test scene.
 
@@ -19,15 +19,20 @@ the same day; Maki approved his look and voice (Sheldon) and how Luke says "Ezut
 | Staging check | `direction_test`: 0 problems, continuity ok | `make_clip.sh ... check` |
 | Final-quality frames | outdoors about 9.4 s per frame, inside the house about 16 s, 1 job, 16 samples; looked at, correct | 3 frames each at 1080x1920 |
 | Test video, start to finish (preview size) | OK in 17.7 min: 12.43 s, 373 frames, 540x960, 30 fps, H.264 High yuv420p, AAC 48 kHz stereo, -14.1 LUFS, -1.9 dBTP, 0 black sections, captions = script, music 23.6 dB under the voice | `make_clip.sh ezutachan/washington_test washington_test preview`, FFprobe, contact sheets looked at |
+| Test video at full quality, 8 samples | OK: 12.43 s, 373 frames, 1080x1920, 12.0 MB, 5.2-5.4 s per frame outdoors; every report row PASS (-14.1 LUFS, -1.9 dBTP, 0 black frames, captions = script). Four frames compared with 16 samples: 0.1-0.3 of 255 apart, no pixel off by more than 20 | `make_clip.sh ... final` + `package_episode.py` into a temporary folder |
+| Sleep during a render | happened 3 times in that test (Start menu sleep and idle sleep). Each time the beat restarted by itself and kept its frames; the finished video has no gap | event log against the frame times |
 
 What is different here:
 - **One Blender job at a time.** A final-quality job takes about 2.2 GB; two would not fit. The scripts work this out from
   the memory (`settings.fit_jobs`), so the job counts in `render-settings.json` stay as upper limits.
-- **A 60 s final takes about 4.7 hours (outdoors) to 8 hours (indoors)**, against 2.1 hours on the old PC. Plan it for
-  the night. 8 samples would take about 2.8 to 4.3 hours (mean pixel difference 0.4 of 255, slightly more grain in
-  the shadows when zoomed in); not used unless Maki chooses it. The Vulkan setting gave no gain.
+- **8 samples per frame on this laptop only** (Maki said yes on 2026-12-25): `"final_samples": 8` in this laptop's
+  `settings.json` (private, not in git; without the line the engine uses 16). A 60 s final then takes about 2.8 hours
+  (outdoors) to 4.3 hours (indoors) instead of 4.7 to 8 hours; the old PC stays on 16 samples (2.1 hours). Difference
+  to 16 samples: 0.4 of 255 on average, slightly more grain in the shadows when zoomed in. Vulkan gave no gain.
 - Free memory drops to almost nothing during a final: ask Maki to close Chrome and Telegram first, keep it plugged in
-  with the lid open. Windows sleeps after 15 min idle on mains power, so use `request_keep_awake`.
+  with the lid open. The Claude app's keep-awake did not stop an idle sleep on 2026-12-25, so `story_render.py` now
+  asks Windows itself to stay awake while it runs (`settings.stay_awake`, checked with `powercfg /requests`) and warns
+  when the laptop is on battery. Closing the lid or choosing Sleep still stops the render until it wakes up.
 - The Windows time zone was US Pacific with a China clock (16 hours off in UTC, seen 2026-12-25). Check `Get-TimeZone`
   before trusting a date from this laptop.
 - Only on the old PC, not here: `keys.env` with the Roblox key (needed only for NEW characters with Roblox catalog

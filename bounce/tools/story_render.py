@@ -33,7 +33,8 @@ import settings  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("clip")
 ap.add_argument("--res", default="540x960")
-ap.add_argument("--samples", type=int, default=12)
+ap.add_argument("--samples", type=int, default=None,
+                help="default: settings.json final_samples for --quality final (16), otherwise 12")
 ap.add_argument("--quality", default=None)
 ap.add_argument("--segs", default=None)
 ap.add_argument("--only-post", action="store_true")
@@ -45,6 +46,13 @@ ap.add_argument("--resume", action="store_true",
                 help="keep segments whose baked animation, settings and render code are unchanged; finish "
                      "half-done ones (after a stop, or after fixing one beat)")
 args = ap.parse_args()
+if args.samples is None:
+    args.samples = int(settings.load()["final_samples"]) if args.quality == "final" else 12
+    if not args.only_post:
+        print("drawing passes per frame: %d" % args.samples, flush=True)
+warn = settings.stay_awake()                 # 2026-12-25: the laptop fell asleep in the middle of a render
+if warn:
+    print("WARNING:", warn, flush=True)
 clip = os.path.abspath(args.clip)
 jobs = settings.fit_jobs(args.jobs)          # never start more Blenders than this computer's memory can hold
 if jobs < args.jobs and not args.only_post:

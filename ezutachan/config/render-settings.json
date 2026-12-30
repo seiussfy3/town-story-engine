@@ -15,7 +15,9 @@
     "res": "1080x1920",
     "samples": 16,
     "quality": "final",
-    "jobs": 2
+    "jobs": 2,
+    "samples_new_laptop": 8,
+    "samples_note": "Maki said yes to 8 on the new laptop, 2026-12-25. Set per computer: \"final_samples\" in settings.json (private); without it the engine uses 16."
   },
   "blender_min_version": "5.0",
   "where_to_render": "Maki chose: Maki's computer with a graphics card for character building and final renders (via Remote Control). Cloud for writing, voices, staging and quick checks.",

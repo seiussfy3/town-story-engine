@@ -5,8 +5,9 @@
 #
 #   check    voice track + music + staging check only (default)
 #   preview  + quick 540x960 render with contact sheets (minutes; only beats that changed are drawn again)
-#   final    + full 1080x1920 render of every beat (per 60 s: 4.7-8 h on Maki's new laptop, 2.1 h on the old PC;
-#            keep the computer awake). --jobs is an upper limit: less memory means fewer jobs (settings.fit_jobs)
+#   final    + full 1080x1920 render of every beat (per 60 s: 3-4.5 h on Maki's new laptop, 2.1 h on the old PC;
+#            keep the computer awake). --jobs is an upper limit: less memory means fewer jobs (settings.fit_jobs).
+#            Drawing passes per frame: "final_samples" in settings.json (16; Maki's new laptop: 8)
 #   resume   final render that keeps every finished, unchanged beat: after a stop (sleep, crash, power) or
 #            after fixing one beat. Use final (not resume) after changing a character's look or assets/.
 #
@@ -39,9 +40,9 @@ case "$MODE" in
   preview) python bounce/tools/story_render.py "$C" --res 540x960 --samples 8 --jobs 3 --resume
            python bounce/tools/frame_qc.py "$C" || echo "frame QC found empty frames: fix the staging before a final render" ;;
   final)   [ "$CHECK" = 0 ] || { echo "staging check has problems: fix them before a final render"; exit 1; }
-           python bounce/tools/story_render.py "$C" --res 1080x1920 --samples 16 --quality final --jobs 2 ;;
+           python bounce/tools/story_render.py "$C" --res 1080x1920 --quality final --jobs 2 ;;
   resume)  [ "$CHECK" = 0 ] || { echo "staging check has problems: fix them before a final render"; exit 1; }
-           python bounce/tools/story_render.py "$C" --res 1080x1920 --samples 16 --quality final --jobs 2 --resume ;;
+           python bounce/tools/story_render.py "$C" --res 1080x1920 --quality final --jobs 2 --resume ;;
   *)       echo "unknown mode $MODE"; exit 2 ;;
 esac
 echo "clip -> $C/out.mp4  (+ out.srt)"

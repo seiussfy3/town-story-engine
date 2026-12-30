@@ -121,10 +121,12 @@ has never seen it and write a short scene timeline in `<source>/director.md`:
 
 ## 4. Render (Maki's computer)
 
-Time per 60 s at final quality (16 samples): about 4.7 h (outdoors) to 8 h (indoors) on the new laptop
-(4 GB of memory, measured 2026-12-25), about 2.1 h on the old PC. Tell Maki the expected time
-before starting. Windows sleeps when idle (after 15 min on the laptop): first ask the Claude app to keep the computer
-awake (`request_keep_awake`), and run the render in the background.
+Time per 60 s at final quality: about 2.8 h (outdoors) to 4.3 h (indoors) on the new laptop (4 GB of memory, 8 samples:
+Maki's choice for this laptop, 2026-12-25), about 2.1 h on the old PC (16 samples). The number of samples comes from
+`"final_samples"` in that computer's `settings.json`; do not pass `--samples` by hand. Tell Maki the expected time before
+starting. The render keeps Windows from idle sleep by itself (since 2026-12-30); closing the lid or choosing Sleep
+still pauses it, and it carries on after waking up. Run it in the background, and if it prints a battery WARNING, ask
+Maki to plug the laptop in.
 
 The new laptop has 4 GB of memory: one Blender job at a time (the scripts see to it), never a second render or other
 heavy work next to it. Ask Maki to close Chrome and Telegram, keep it plugged in and leave the lid open.
