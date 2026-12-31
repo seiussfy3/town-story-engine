@@ -43,15 +43,21 @@ def bed(d):  # 112 bpm, C major I-V-vi-IV, marimba plucks + soft bass + shaker. 
     return out[:int(d * SR)]
 vo = load('audio/vo.wav'); n = int(float(sys.argv[1]) * SR) if len(sys.argv) > 1 else len(vo) + int(0.35 * SR); pad = lambda x: np.pad(x, (0, max(0, n - len(x))))[:n]; vo = pad(vo)
 mfile = next((f for f in sorted(glob.glob('audio/music.*'))), None)
-music = pad(np.tile(load(mfile), 1 + n // max(1, len(load(mfile))))) if mfile else bed(n / SR)
+def loop(x, n, xf=1.5):  # repeat a track with an equal-power crossfade at every join (no click, no gap)
+    f = min(int(xf * SR), len(x) // 4); out = x
+    while len(out) < n:
+        u = np.linspace(0, np.pi / 2, f); out = np.concatenate([out[:-f], out[-f:] * np.cos(u) + x[:f] * np.sin(u), x[f:]])
+    return out[:n].copy()
+music = loop(load(mfile), n) if mfile else bed(n / SR)
 # ---- sound effects: assets/sfx samples first (name_0..k.wav random variant, or name.wav), synth SFX as fallback
 LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "sfx")
+LIB2 = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ezutachan", "assets", "audio", "sound-effects")  # Maki's own sounds (private)
 ALIAS = {"thud": "hit_soft", "pop": "ui_pop", "tick": "ui_toggle", "whoosh": "whoosh"}
 _lib = {}
 def sample(name, t):
     name = ALIAS.get(name, name)
     if name not in _lib:
-        fs = sorted(glob.glob(os.path.join(LIB, name + "_[0-9]*.wav"))) or sorted(glob.glob(os.path.join(LIB, name + ".wav")))
+        fs = next((f for L in (LIB, LIB2) for pat in ("_[0-9]*.wav", ".wav") for f in [sorted(glob.glob(os.path.join(L, name + pat)))] if f), [])
         _lib[name] = [load(f) for f in fs]
     v = _lib[name]
     if not v:
@@ -66,7 +72,7 @@ for ev in (json.load(open('sfx.json')) if os.path.exists('sfx.json') else []):
     if x is None and name in SFX:
         x = SFX[name](); x = x / (np.abs(x).max() + 1e-9) * 0.9
     if x is None:
-        continue
+        print("no sound called %r: skipped" % name); continue
     if len(ev) > 3 and ev[3]:                     # optional length (s): trim with a 0.25 s fade
         L = int(ev[3] * SR)
         if L < len(x):

@@ -90,8 +90,12 @@ def _importable(mod):
 
 
 def check_ffmpeg(fix):
-    if shutil.which("ffmpeg"):
-        return ok("FFmpeg (puts the video and sound together)")
+    if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+        enc = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
+        lacks = [e for e in ("libx264", "aac", "libmp3lame") if " %s " % e not in enc]
+        if not lacks:
+            return ok("FFmpeg + FFprobe (H.264, AAC and MP3 encoders)")
+        return bad("FFmpeg has no " + ", ".join(lacks), "Install the full build:  winget install Gyan.FFmpeg")
     if fix:
         if have_winget():
             run(["winget", "install", "-e", "--id", "Gyan.FFmpeg", "--accept-source-agreements",
@@ -146,8 +150,8 @@ def check_voice(kokoro):
         if settings.key("ELEVENLABS_API_KEY"):
             ok("Voice: ElevenLabs (key found in keys.env)")
         else:
-            bad("Voice is set to ElevenLabs but there is no key",
-                "Put ELEVENLABS_API_KEY=... in keys.env, or set \"provider\": \"edge\" in settings.json (free).")
+            ok("Voice: ElevenLabs through Claude's connector (no key needed; other providers are %s)"
+               % ("allowed as fallback" if cfg.get("allow_fallback") else "off"))
     elif p == "kokoro":
         kokoro = True
     else:
@@ -207,7 +211,7 @@ def main():
         if not a.fix:
             print("Tip: run  python setup_check.py --fix  to install them automatically.")
         sys.exit(1)
-    print("ALL READY! Make the test video with:  python make_video.py demo")
+    print("ALL READY! (No test video needed: send Claude a script to make the next episode.)")
 
 
 if __name__ == "__main__":

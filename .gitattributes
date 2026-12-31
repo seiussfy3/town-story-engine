@@ -9,3 +9,5 @@
 *.mp4 binary
 *.ttf binary
 *.onnx binary
+# scripts must keep Unix line ends, or bash cannot run them
+*.sh text eol=lf

@@ -22,7 +22,7 @@ plan.json); `python make_video.py demo` renders it. The steps are:
 | captions | ONE word at a time, lowercase. Fredoka Bold, white, thick black outline, soft shadow, pop-in. Cap height 34/540 of the width, baseline 61 % down. No speech bubbles. |
 | colour | Vivid but not crunchy: `tools/grade.py` preset `vivid` (v2: slightly brighter, less contrast/saturation than v1). Applied to every frame in post. |
 | music | Instrumental only: no sung words. Check a downloaded track with faster-whisper and cut around any vocals. Bed 21 dB under the voice, ducked under speech. |
-| sound | Foley on everything visible: footsteps per surface, body falls, cloth, landings. Story accents (sparkle, ding, boing) on the beats. Quality samples only (assets/sfx). **No ambience beds** (street/hallway/park noise reads as hiss): `story_render.py` leaves them out unless `--ambience` is passed. |
+| sound | Foley on everything visible: footsteps per surface, body falls, cloth, landings. Story accents (sparkle, ding, boing) on the beats. Quality samples only (assets/sfx). **No ambience beds** (street/hallway/park noise reads as hiss): `story_render.py` leaves them out unless `--ambience` is passed. Ezutachan episodes do use them, 4 dB quieter (Maki asked for ambience 2026-12-31; `ezutachan/config/audio-settings.json`). |
 | voice | `python make_video.py voice <name>` makes it from script.txt with the voice in settings.json (free Microsoft voice by default; Kokoro offline; ElevenLabs with a key). A recording at `audio/vo_raw.mp3` always wins. |
 
 ## 0b. The hook: motion from frame 1 (rule 2026-11-18)
@@ -346,13 +346,19 @@ Built for the "cooties" video; reusable for any creature or transformation premi
 - **Checks:** `picture_words.json` now knows dance, celebrate/cheer, scared/afraid, confused, wink, and accepts
   `verb:laugh` for laugh.
 
-### Direction kit (2026-12-15): one continuous story
+### Direction kit: clean direct cuts, one clear story (2026-12-15, rule changed 2026-12-31)
 
-Maki, after the readiness test: the run to the house followed by a sudden cut inside was abrupt. "Treat each video as
-one continuous animated story rather than a collection of independently generated scenes." So, for every video:
+**The rule now (Maki, 2026-12-31):** "Use clean, direct cuts between scenes. Do not create unnecessary connecting
+scenes, extended walking animations, entrances, exits, door-opening sequences ..." The next scene explains itself by
+its composition, place and action. This replaces the 2026-12-15 rule to show every move between places. So:
 
-- **Show every move between places.** Run to the house -> reach the door -> it opens -> they go in -> they come in
-  on the inside. Never cut from outside to inside (or room to room) with nobody showing how they got there.
+- **Change of place = a straight cut.** End the old scene on its last useful action and open the new one with the
+  characters already there, already doing what the line says. Open wide or medium with the place readable at once.
+- **No filler.** No walk, entrance, exit, door or wordless beat unless the script tells it, or it is the story (a
+  chase, someone at the door, a hiding place). The tools below stay for those moments only.
+- **Inside one place everything still matches.** Positions, sitting or standing, held props and doors carry over from
+  shot to shot (the continuity check reports it).
+
 - **Doors** (`core/propinfo.py` DOORS; a set's doors are swinging `house_door` props, shut unless the beat says
   `"doors": {"front": "open"}`):
   - `{"who", "do": "enter", "door": "front", "gait": "run"}`: go to the door, open it if shut, go through, and
@@ -365,7 +371,7 @@ one continuous animated story rather than a collection of independently generate
     hinge) and who-less `{"do": "door", "open": true}`.
   - Sets with doors: `driveway` (front door + a hallway behind it), `home_living` (Ezutachan's house from inside:
     front door + porch, sofa, TV, dining corner). Shot `"on": "prop:front door"` frames a doorway.
-- **Bridge beats** = wordless moments between lines for the transition: `{"bridge": 2.4, "text": "", "set": ...}`.
+- **Bridge beats** = wordless moments the script itself needs (a reveal, a silent reaction), never travel: `{"bridge": 2.4, "text": "", "set": ...}`.
   They take their time from the pause before the next line, so give that line a `"gap"` in `lines.json` at least
   as long (no new voice credits: the same audio, more silence). The check reports CUT EARLY when a bridge starts
   before the previous line has finished.
@@ -404,14 +410,13 @@ one continuous animated story rather than a collection of independently generate
 
 | tag | what it means | fix |
 |---|---|---|
-| PLACE JUMP | the set changes and nothing shows how | `enter` a door / walk off, `come_in`, a bridge beat, or open the new place on an establishing wide (`"establish": true`); a deliberate time-skip: `"cut_ok": "why"` (printed) |
-| TELEPORT | someone ends a beat in one spot and starts the next elsewhere (same place) | start where they ended (copy the end spot into `place`), or show the move |
+| TELEPORT | someone ends a beat in one spot and starts the next elsewhere (same place) | start where they ended (copy the end spot into `place`); a deliberate time-skip: `"cut_ok": "why"` (printed) |
 | REAPPEAR | someone went out (door) and is simply back | bring them back in, or keep them out |
 | POSTURE | sitting at the end of a beat, standing at the start of the next (or the reverse) | `sit` with `"at": -0.6`, or show them standing up |
 | PROP JUMP | an item in a hand vanishes or appears across a cut | keep holding it, or show it put down / handed over |
 | DOOR | a door is open at the end of a beat and shut at the start of the next | `"doors": {"front": "open"}` |
 | CUT EARLY | a bridge beat starts before the last line finished | more `"gap"` before the next line |
-| notes | OPENING (new place not opened wide), TURN (facing flips across a cut), STATIC (a cast member with nothing to do), TICK (a countdown far from once a second) | look and fix when it hurts the story |
+| notes | OPENING (a cut to a new place opens on a tight shot), CARRIED (new place, different thing in the hand), TURN (facing flips across a cut), STATIC (a cast member with nothing to do), TICK (a countdown far from once a second) | look and fix when it hurts the story |
 
 ### Maze kit: maze sets, the Gatekeeper, moving walls (2026-11-20)
 
@@ -496,8 +501,8 @@ placeholder. `preview` also runs `tools/frame_qc.py`, which flags frames that ar
 inside a wall or counter). Then:
 
 - **Watch it as a first-time viewer** (Maki 2026-12-15). For every shot of the contact sheets ask: where are they,
-  what are they doing, why, and what changed since the last shot? Any shot where that is unclear (a cut to a new
-  room with no entrance, someone suddenly elsewhere, an object that appeared, a number that did not move, a face
+  what are they doing, why, and what changed since the last shot? Any shot where that is unclear (a new place that
+  does not read at once, someone suddenly elsewhere in the same room, an object that appeared, a number that did not move, a face
   hidden by furniture) is a problem to fix, even when the check says 0 problems. Write the answers per beat in
   `bounce/clips/<name>/viewer_qc.md`; the Ezutachan episode report includes it.
 - Look at the contact sheets (`sheet_*.jpg`). Check that every shot shows the place the line names, that extras

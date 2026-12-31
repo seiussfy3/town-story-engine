@@ -1,0 +1,9 @@
+# The exact versions checked together on Maki's PC (2026-12-31, Python 3.12.10, Blender 5.1.2, FFmpeg 8.0.1).
+# Only needed to repair a broken install:  python -m pip install -r ezutachan/requirements-verified.txt
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0
+opencv-python-headless==5.1.0.95
+soundfile==0.14.0
+pocketsphinx==5.0.4
+edge-tts==7.4.2

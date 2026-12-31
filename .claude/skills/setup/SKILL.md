@@ -5,6 +5,11 @@ description: First-time setup for the Town Story Engine, explained like to a tot
 
 # Setup: get a beginner from zero to their first video
 
+> **This copy is Maki's Ezutachan system and it is already set up.** Read `ezutachan/SETUP_STATUS.md` and run
+> `python ezutachan/tools/doctor.py` instead of the steps below. Fix only what it reports. Keep ElevenLabs as the
+> voice (never `edge` or Kokoro), and never make the test video of step 4 or any other demo: Maki does not want them.
+> The steps below are for a brand-new user of the plain engine.
+
 The person may be 12 years old and has maybe never used a terminal. Your job: do everything you can yourself, explain
 each step in one or two plain sentences, and only ask them to do the things you truly can't (click an installer,
 approve something, sign in on a website).

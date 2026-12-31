@@ -6,12 +6,25 @@
     "format": "mp3 320 kbps 44.1 kHz stereo",
     "verified_readable": true,
     "rights": "CONFIRMED by Maki 2026-12-15: Maki has the rights to use it on monetized videos",
-    "do_not_change_pitch_or_speed": true
+    "do_not_change_pitch_or_speed": true,
+    "sha256": "54c1967e2aae18d7bca7f554f1585fb1206dd64659bbe516775d496ae1b0cb0c"
   },
   "music_db_under_voice": 21,
   "ducking": true,
   "target_lufs": -14,
   "true_peak_db": -1,
-  "note": "the engine's audio_tools/mix.py already ducks music and masters to -14 LUFS / -1 dBTP",
-  "music_note": "21 = story_render.py --music-db default, the level in the approved benchmark v2 (measured: music bed about 24 dB RMS under the voice). Locked 2026-12-14."
+  "note": "audio_tools/mix.py ducks the music under speech and masters to -14 LUFS / -1 dBTP; this file's numbers are read by ezutachan/tools/brand.py",
+  "music_note": "21 = story_render.py --music-db default, the level in the approved benchmark v2 (measured: music bed about 24 dB RMS under the voice). Locked 2026-12-14.",
+  "music_db_under_voice_note": "Maki's range is 20-23 dB under speech; 21 is the approved level (measured in finished mixes: 22-24 dB under the voice)",
+  "ambience": {
+    "enabled": true,
+    "extra_db_quieter": 4,
+    "note": "quiet place sound (street, hallway, rain...) from the set, kept 4 dB under the engine's own level so it never competes with the voice. New 2026-12-31: the approved benchmark had none. Turn off: enabled false, or \"ambience\": false in one episode's plan.json"
+  },
+  "sound_effects": {
+    "engine": "assets/sfx/ (bundled)",
+    "extra": "assets/audio/sound-effects/ (private: 9 CC0 sounds from Maki's project files, sources in credits.json there)",
+    "rule": "a sound the engine does not have stops the episode check; nothing is left out silently"
+  },
+  "looping": "music shorter than the video repeats with a crossfade (audio_tools/mix.py loop); it fades out at the end; pitch and speed never change"
 }

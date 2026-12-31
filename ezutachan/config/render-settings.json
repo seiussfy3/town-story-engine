@@ -18,8 +18,15 @@
     "jobs": 2
   },
   "blender_min_version": "5.0",
-  "where_to_render": "Maki chose: Maki's computer with a graphics card for character building and final renders (via Remote Control). Cloud for writing, voices, staging and quick checks.",
+  "where_to_render": "Maki's computer only. No cloud or paid rendering without Maki's clear yes.",
   "speed_measured": "2026-12-14 on Maki's PC (same 14 frames, 1080x1920 final): 24 samples 6.5 s/frame (1 job), 5.4 (2 jobs), 6.0 (3 jobs); 16 samples 4.1-4.2 s/frame with 1 or 2 jobs (the Vega 8 is the limit, more jobs do not help). 16 vs 24 samples: mean pixel difference 0.3/255 outdoors and indoors, no visible change. Chosen: 16 samples, 2 jobs = about 2.1 h per 60 s.",
   "changed": "2026-12-14 final samples 24 -> 16 and jobs 3 -> 2 (Maki asked to optimise render speed; picture unchanged)",
-  "resume": "bash ezutachan/tools/make_clip.sh <source> <clip> resume (keeps finished segments and frames)"
+  "resume": "run the same command again (episode.py final <n>): finished frames are kept, broken or half-written ones are drawn again, and a beat is only redrawn when its animation, cast or assets changed. Fresh start: make_clip.py <source> <clip> fresh",
+  "blender": {
+    "version": "5.1.2",
+    "path": "C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe",
+    "engine": "EEVEE",
+    "device": "Radeon Vega 8 (Windows graphics setting for blender.exe: GpuPreference=1)"
+  },
+  "awake": "the render keeps Windows awake while it runs (no Windows setting is changed); closing the laptop lid or the Claude app can still stop it"
 }

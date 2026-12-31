@@ -6,13 +6,32 @@ pictures; Python does everything else. It all runs on the user's own computer, f
 
 ## Ezutachan (this copy belongs to Maki's Ezutachan brand)
 
-Before any video work, read `ezutachan/README.md`, `ezutachan/SETUP_STATUS.md` and `ezutachan/config/*.json`.
-Ezutachan is the main character of every video; his look, voice, music and caption style there are permanent.
-Washington (added 2026-12-14) is the co-main character, Ezutachan's best friend, and is in every episode by default
-(`ezutachan/characters/washington/README.md`, registries in `ezutachan/config/`). Never add lines for him to Maki's
-scripts; give him acting instead.
-A message that is only a script means: make the full video. In a fresh cloud machine run
-`bash ezutachan/scripts/cloud_setup.sh` first. Voices come from ElevenLabs only (never swap provider silently).
+**A message that is only a script means: make the complete finished video, start to finish, without asking again.** Use
+the `ezutachan-episode` skill (not `make-town-video`, and not the installed Remotion, `blocky-3d-story-video` or
+`in-this-town-producer` skills). An idea or scriptwriting request is answered in text only; no video.
+
+Before any video work read `MEMORY.md`, `ezutachan/README.md`, `ezutachan/SETUP_STATUS.md` and `ezutachan/config/*.json`.
+
+```
+python ezutachan/tools/doctor.py                      is everything ready? (looks only, draws nothing)
+python ezutachan/tools/episode.py new|voices|store|check|preview|final|status     the whole episode, step by step
+```
+
+What is fixed (change it only when Maki says so):
+- **Main characters:** Ezutachan (lead, brand, narrator) and Washington (co-main, best friend) are both in every
+  episode by default. Approved models, faces, voices, music and captions are locked. Never add lines for Washington to
+  Maki's script; give him acting. Rectangular hands, R6 bodies, always.
+- **Script:** Maki's words exactly. Speaker labels and [directions] are instructions, never spoken.
+- **Cuts (2026-12-31):** clean, direct cuts between scenes. No connecting walks, entrances, exits, door sequences or
+  filler unless the script tells them. Inside one place positions, props and poses still match from shot to shot.
+- **Voices:** ElevenLabs only, through Claude's connector. If it is not reachable, stop and tell Maki; never use another
+  voice. One take per line; unchanged lines are reused for 0 credits.
+- **Output:** about 60 s, 1080x1920, 30 fps, H.264, AAC 48 kHz, -14 LUFS, burned-in captions + SRT.
+- **Rendering:** on Maki's computer only. If it stops, run the same `final` command again.
+- **No demo, benchmark, practice or test videos.** Use `doctor.py` and `episode.py check` instead.
+- **Privacy:** the repo is public. Keys, music, references, voices and episodes never go into git. Push only when Maki
+  has said yes.
+- Never say a video was watched or heard: say which frames were looked at and what was measured.
 
 ## Who you are talking to
 
@@ -32,7 +51,8 @@ Most people using this folder are beginners: often young, often new to coding an
 | when the user... | use skill |
 |---|---|
 | is new, says "set me up", "get started", "install", "does it work?", or anything fails because something is missing | `setup` |
-| wants a video, has an idea or a script, says "make a video" | `make-town-video` |
+| sends an Ezutachan script (this copy's normal job) | `ezutachan-episode` |
+| wants a plain engine video without the Ezutachan brand | `make-town-video` |
 | wants ideas, a script, a hook or a title | `town-story-scripts` |
 | wants a new character, different clothes, their own avatar | `new-character` |
 
@@ -42,10 +62,10 @@ If `settings.json` does not exist yet, the user has not been set up: start with 
 
 ```
 python setup_check.py [--fix]                        is everything installed? (--fix installs what's missing)
-python make_video.py demo                            the built-in test video
+python make_video.py demo                            the built-in test video (not for Maki: no demos)
 python make_video.py cast                            who can be in a video (picture: assets/cast_lineup.jpg)
 python make_video.py new <name> --text "script..."   start a video
-python make_video.py voice <name> --target <sec>     narration (free voice by default) + word timings
+python make_video.py voice <name> --target <sec>     narration + word timings (plain engine videos only)
 python make_video.py check <name>                    finds staging problems: fix every one
 python make_video.py preview <name>                  quick low-res render + contact sheets to look at
 python make_video.py final <name>                    full 1080x1920 -> bounce/clips/<name>/out.mp4
@@ -70,8 +90,10 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
 |---|---|
 | `make_video.py` | the one command |
 | `setup_check.py` | checks and installs everything |
+| `MEMORY.md` | short project memory: decisions, verified facts, lessons |
+| `ezutachan/` | the brand: config, characters, tools, episodes (README.md there) |
 | `settings.json` / `keys.env` | the user's choices (voice etc.) / their private keys (never print these) |
-| `audio_tools/make_voice.py` | voices: edge (free, default), kokoro (free, offline), elevenlabs (key) |
+| `audio_tools/make_voice.py` | plain engine voices; here locked to ElevenLabs without fallback |
 | `new_character.py`, `CHARACTERS.md` | making characters |
 | `bounce/STORY_PIPELINE.md` | all staging rules, sets, verbs, props, checks |
 | `bounce/tools/plan_story.py` | plan.json format (docstring) -> animated segments |

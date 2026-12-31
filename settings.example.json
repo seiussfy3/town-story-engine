@@ -1,11 +1,13 @@
 {
   "voice": {
-    "provider": "edge",
-    "speed": 1.1,
+    "provider": "elevenlabs",
+    "allow_fallback": false,
+    "speed": 1.0,
+    "elevenlabs_voice": "XwoZPZxbynR76suxXMHd",
+    "elevenlabs_model": "eleven_v4",
     "edge_voice": "en-US-AndrewNeural",
-    "kokoro_voice": "am_puck",
-    "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"
+    "kokoro_voice": "am_puck"
   },
   "blender": "",
-  "render_jobs": 3
+  "render_jobs": 2
 }

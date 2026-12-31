@@ -11,10 +11,7 @@
     "Instagram Reels"
   ],
   "engine": "town-story-engine (Blender 3D, R6 blocky rigs) - see ezutachan/README.md",
-  "default_duration_s": [
-    45,
-    60
-  ],
+  "default_duration_s": 60,
   "max_duration_s": 90,
   "script_only_message_means": "full video production",
   "user_script_rule": "use the user's words exactly; no added lines, no calls to action",
@@ -37,5 +34,9 @@
     "the intro line 'My name is Ezutachan, and this is my friend Washington.' is used only when the script contains it (it is Maki's recurring line, not something to insert)",
     "when Claude writes scripts (ideas or scriptwriting requests), Washington joins the plot, reacts and complicates things; Ezutachan stays the lead",
     "thumbnails: put Washington beside Ezutachan when he matters to the story; Ezutachan is always the bigger face"
-  ]
+  ],
+  "duration_note": "about 60 s, following the real length of the script and the voices (Maki 2026-12-31); never pad with filler, never cut words",
+  "editing_rule": "clean, direct cuts between scenes (Maki 2026-12-31, replaces the 2026-12-15 'show every move between places' rule). No connecting walks, entrances, exits, door sequences or wordless filler unless the script tells them. Inside one place positions, props and poses still have to match from shot to shot",
+  "workflow": "ezutachan/tools/episode.py (new, voices, store, check, preview, final, status); skill ezutachan-episode",
+  "provider_rule": "ElevenLabs only; no automatic fallback to another voice (settings.json voice.allow_fallback false)"
 }

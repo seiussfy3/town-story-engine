@@ -1,8 +1,46 @@
 # Ezutachan setup status
 
-Last updated: 2026-12-14 (Asia/Shanghai). Maki APPROVED benchmark v2 on 2026-12-14: Ezutachan's look, voice,
-captions and music level are locked and script-only production is on. Washington added as co-main character the
-same day; Maki approved his look and voice (Sheldon) and how Luke says "Ezutachan" after the test scene.
+Last updated: 2026-12-31 (Asia/Shanghai). The system is ready for scripts. No episode exists yet: the first is 001.
+Quick check any time, draws nothing: `python ezutachan/tools/doctor.py`.
+
+## Full technical setup (2026-12-31, Maki's setup brief)
+
+No video was made in this pass, as Maki asked. "Tested" = really run on this PC on 2026-12-31.
+
+| item | result | how |
+|---|---|---|
+| Programs | Windows 10 Pro 19045, Python 3.12.10, 7 packages at the versions in `requirements-verified.txt`, FFmpeg/FFprobe 8.0.1 (H.264, AAC, MP3), Blender 5.1.2 | tested: `setup_check.py`, `pip check` |
+| Graphics | Blender draws with OpenGL on the Radeon Vega 8 (driver 31.0.21927.6001) | tested: one 64x64 still, the only picture drawn |
+| Radeon 530 | Windows does not see it right now (listed as not present). Not needed: the Vega 8 is the approved card for rendering | device query |
+| Characters | Ezutachan 25 expressions, Washington 27, all with 3 talking mouths; R6, rectangular hands | files tested, turnaround pictures looked at next to the references |
+| ElevenLabs | Starter, active, 310 of 40,000 credits; Luke, Sheldon and `eleven_v4` available | asked the account; no speech made |
+| Provider lock | no key and no connector audio = it stops; no other voice is used | tested |
+| Voice cache and timing | 6 old lines through new -> store -> voices: 6 of 6 timed, 0 credits; one changed word asks for that one line only; changed back = from the cache | tested on a scratch copy |
+| Script reader | labels, [directions], thoughts, curly quotes, numbering; Maki's words compared one by one with lines and plan | tested on scratch scripts |
+| Preflight | 14 planted mistakes (wrong voice, extra word, missing set, face, prop, sound...) all found, exit 1 | tested |
+| Mix | -14.0 LUFS, -1.8 dBTP, music about 22 dB under the voice, a 9 s track looped with crossfades, quiet place sound | tested on existing audio |
+| Resume | empty, half-written and newest frames are dropped and redrawn; the stamp covers animation, code, cast and assets | tested on scratch frames, not in a real interrupted render |
+| Render lock, keep-awake | a second render of the same clip is refused; Windows accepts the keep-awake call | tested; not yet over a 2 h render |
+| Packaging | all 7 files and every report row PASS on the existing direction test video | tested into a scratch folder |
+| Direct cuts | old "show every move between places" rule removed from the check, skill and pipeline | direction test 0 problems, Washington test 0. The old readiness test now shows 6 (it is an old source, left as it is) |
+| Privacy | keys, settings, music, references, voices, episodes ignored by git; none tracked; no key-shaped text found in the history | tested |
+
+**Not tested, on purpose:** a complete script-to-MP4 run with the new commands. Episode 001 will be the first one. Its
+parts have worked before (tables below) or were tested one by one (table above).
+
+Changed for Maki to know: quiet place sound (street, hallway, rain) is now on, 4 dB under the engine's level. The
+approved videos had none, and it can read as hiss. Maki should listen for it in episode 001; one switch turns it off
+(`config/audio-settings.json` "ambience").
+
+Speaking speed: 2.4 words per second in 83 finished words, so **about 130-150 words make 60 s**.
+
+---
+
+# Earlier checks (2026-12-12 to 2026-12-15)
+
+Maki APPROVED benchmark v2 on 2026-12-14: Ezutachan's look, voice, captions and music level are locked and script-only
+production is on. Washington added as co-main character the same day; Maki approved his look and voice (Sheldon) and
+how Luke says "Ezutachan" after the test scene.
 
 ## Verified working on Maki's computer (checked 2026-12-13, every row tested, not assumed)
 
@@ -93,7 +131,7 @@ not just in the test. Test source `ezutachan/direction_test/` (reuses the readin
 
 | item | result |
 |---|---|
-| Moving between places | real hinged front doors (driveway house + new set `home_living` = Ezutachan's house inside, with porch); enter / come_in / open / close; wordless bridge beats. In the test they run up the drive, open the door, go in, and come through the same door inside |
+| Moving between places (the rule changed 2026-12-31 to direct cuts; the doors stay for scripts that need them) | real hinged front doors (driveway house + new set `home_living` = Ezutachan's house inside, with porch); enter / come_in / open / close; wordless bridge beats. In the test they run up the drive, open the door, go in, and come through the same door inside |
 | Continuity check | new, in every `make_video.py check`: place jumps, teleports, sit/stand jumps, props appearing or vanishing, door states, early cuts, countdown speed. It flags exactly the jump Maki saw in the old readiness test |
 | Countdown | ticks once a second on the video clock, follows the person, lands on "Three... two... one" (0:10 -> 0:00 across 5 beats) |
 | Acting | automatic on every beat: blinks, listeners turn to the speaker, head moves with stressed words, idle glances; Washington restless, Ezutachan calmer |
@@ -113,7 +151,7 @@ not just in the test. Test source `ezutachan/direction_test/` (reuses the readin
 
 ## Limits to know
 
-- A full-quality render takes about 2.1 hours per 60 s episode (1.6 h for 45 s, 3.2 h for 90 s) on this PC (16 samples, 2 jobs; changed 2026-12-14 from 3.2 h). A Blender job killed by a sleep restarts by itself from its last frame; if the whole render stops, `make_clip.sh ... resume` carries on and keeps every finished beat.
+- A full-quality render takes about 2.1 hours per 60 s episode (1.6 h for 45 s, 3.2 h for 90 s) on this PC (16 samples, 2 jobs; changed 2026-12-14 from 3.2 h). A Blender job killed by a sleep restarts by itself from its last frame; if the whole render stops, running the same command again carries on and keeps every finished frame.
   Low-res previews are much faster. Renders keep about 1.5 GB of frames per 11 s, so about 8 GB per 60 s episode
   until the episode is packaged and its frames are cleaned up.
 - Windows puts this PC to sleep after 30 min idle on mains power. Long renders need the PC awake: before a render Claude asks the
@@ -136,7 +174,9 @@ Nothing. Music rights confirmed by Maki 2026-12-15 (monetized videos OK).
   video needs), finals and character building on Maki's computer, repo stays public (fork), Roblox key in keys.env.
 - 2026-12-14 Maki: benchmark v2 approved (settings locked). Washington added as recurring co-main character,
   Ezutachan's best friend; recurring line "My name is Ezutachan, and this is my friend Washington."
-- Code is pushed to GitHub branch `claude/project-thread-w3idaf` (push works from this PC).
+- 2026-12-31 Maki: clean direct cuts, about 60 s, ElevenLabs with no fallback, music 20-23 dB under speech, local
+  rendering only, no demo or test videos, nothing published without Maki's yes. Work is on branch
+  `claude/project-thread-ufxv7i`.
 - Engine additions: Ezutachan face set + lip sync, 2-4 word captions (white, black outline, yellow active word,
   Montserrat ExtraBold) + SRT, 30 fps, voice track joiner, episode packager with measured report, free word aligner.
 - Official clothing: black zip-up hoodie (sheets -2, -4, -6, -8, -10, -12 + the written brief agree). Navy jacket

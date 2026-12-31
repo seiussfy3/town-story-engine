@@ -13,11 +13,12 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = os.path.join(ROOT, "settings.json")
 KEYS = os.path.join(ROOT, "keys.env")
 
-DEFAULTS = {
-    "voice": {"provider": "edge", "speed": 1.1,
-              "edge_voice": "en-US-AndrewNeural", "kokoro_voice": "am_puck", "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"},
+DEFAULTS = {     # Ezutachan (2026-12-31): ElevenLabs only, and never another provider unless "allow_fallback" is true
+    "voice": {"provider": "elevenlabs", "allow_fallback": False, "speed": 1.0,
+              "elevenlabs_voice": "XwoZPZxbynR76suxXMHd", "elevenlabs_model": "eleven_v4",
+              "edge_voice": "en-US-AndrewNeural", "kokoro_voice": "am_puck"},
     "blender": "",
-    "render_jobs": 3,
+    "render_jobs": 2,
 }
 
 
