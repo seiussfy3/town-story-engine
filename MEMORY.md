@@ -11,7 +11,9 @@ repo: never write keys, passwords, tokens, account or payment details here.
 - About 60 s, 1080x1920, 30 fps. Never pad, never cut words.
 - ElevenLabs only, no silent fallback; up to 40,000 credits a month, one take per line, reuse unchanged lines.
 - Official music in every episode, 20-23 dB under speech (set to 21). Maki confirmed the rights (2026-12-15).
-- Local rendering on Maki's PC only. No purchases, no cloud rendering, no demo, benchmark or practice videos.
+- Two laptops (2026-12-31): laptop 1 = final renders and final outputs; laptop 2 = previews and the other production
+  work. Hand-over with `ezutachan/tools/share.py` (see the `ezutachan-episode` skill, section 0).
+- Local rendering on Maki's laptops only. No purchases, no cloud rendering, no demo, benchmark or practice videos.
 - The repo is public: no publishing, pushing or sharing of private files without Maki's yes. Never force-push.
 
 ## Locked (approved 2026-12-12 to 2026-12-15)
@@ -19,7 +21,7 @@ repo: never write keys, passwords, tokens, account or payment details here.
 - Washington: blond spiky hair, green hoodie, beige cargo pants. Voice Sheldon `ujcXHLWtGPYXnqBoMBgg`.
 - Both `eleven_v4`. Captions: Montserrat ExtraBold, white, yellow active word, 2-4 words, 70% down.
 
-## Verified facts
+## Verified facts (speed and graphics: laptop 1 only)
 - Final render about 4.2 s per frame, 2.1 h per 60 s (16 samples, 2 jobs, Vega 8; measured 2026-12-14). Indoor
   `home_living` is about twice as slow per frame.
 - `eleven_v4` costs 0.5 credits per character. The connector gives no word times: `align_lines.py` makes them.

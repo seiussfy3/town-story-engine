@@ -9,5 +9,6 @@
     "kokoro_voice": "am_puck"
   },
   "blender": "",
-  "render_jobs": 2
+  "render_jobs": 2,
+  "machine_role": "final"
 }

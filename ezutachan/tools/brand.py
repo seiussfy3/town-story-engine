@@ -28,8 +28,16 @@ def music():
     return os.path.join(EZU, *load("audio-settings")["official_music"]["file"].split("/"))
 
 
+def local():
+    """This computer's own settings.json (machine_role, preview_jobs...)."""
+    sys.path.insert(0, ROOT)
+    import settings
+    return settings.load()
+
+
 def render_args(mode):
-    r, a = load("render-settings")[mode], load("audio-settings")
+    r, a = dict(load("render-settings")[mode]), load("audio-settings")
+    r["jobs"] = local().get(mode + "_jobs", r["jobs"])     # only the speed may differ per computer, never the picture
     out = ["--res", r["res"], "--samples", str(r["samples"]), "--jobs", str(r["jobs"]),
            "--music-db", str(a["music_db_under_voice"])]
     if r.get("quality"):

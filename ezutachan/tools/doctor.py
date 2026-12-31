@@ -122,14 +122,21 @@ def machine():
     if sys.platform == "win32":
         import winreg
         import settings
+        role = settings.load().get("machine_role")
+        print("  [OK ] %-22s %s" % ("this laptop's job", "previews and production, no final renders" if role == "production"
+                                    else "final renders and everything else"))
+        cards = out("powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_VideoController).Name").split("\n")
         exe = settings.blender_exe(required=False) or ""
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\DirectX\UserGpuPreferences") as k:
                 val = winreg.QueryValueEx(k, exe)[0]
         except OSError:
             val = ""
-        row("GpuPreference=1" in val, "graphics for Blender", "Radeon Vega 8" if val else "no setting for " + exe,
-            "see SETUP_STATUS.md, \"Windows GPU setting\"")
+        if any("Vega 8" in x for x in cards):              # laptop 1: Blender must use the Vega 8, the Radeon 530 crashed
+            row("GpuPreference=1" in val, "graphics for Blender", "Radeon Vega 8" if val else "no setting for " + exe,
+                "see SETUP_STATUS.md, \"Windows GPU setting\"")
+        else:
+            row(bool(cards[0]), "graphics", ", ".join(x.strip() for x in cards))
         running = out("tasklist", "/FI", "IMAGENAME eq blender.exe", "/NH", "/FO", "CSV").count("blender.exe")
         print("  [%s] %-22s %s" % ("OK " if not running else "..", "running renders",
                                    "none" if not running else "%d Blender process(es) open: do not start another" % running))

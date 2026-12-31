@@ -32,6 +32,10 @@ Changed for Maki to know: quiet place sound (street, hallway, rain) is now on, 4
 approved videos had none, and it can read as hiss. Maki should listen for it in episode 001; one switch turns it off
 (`config/audio-settings.json` "ambience").
 
+**Two laptops (2026-12-31):** this page describes laptop 1 (final renders). Laptop 2 does previews and production. The
+transfer tool `share.py` was tested here with scratch folders (round trip, damaged zip, wrong files, finished episode,
+same number with another story), not yet between the two real laptops.
+
 Speaking speed: 2.4 words per second in 83 finished words, so **about 130-150 words make 60 s**.
 
 ---

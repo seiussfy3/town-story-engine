@@ -19,7 +19,8 @@ DEFAULTS = {     # Ezutachan (2026-12-31): ElevenLabs only, and never another pr
               "edge_voice": "en-US-AndrewNeural", "kokoro_voice": "am_puck"},
     "blender": "",
     "render_jobs": 2,
-}
+    "machine_role": "final",      # "final": this computer may do everything, final renders included (laptop 1);
+}                                 # "production": everything except final renders (laptop 2)
 
 
 def load():
