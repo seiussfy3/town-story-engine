@@ -30,7 +30,7 @@ repo: never write keys, passwords, tokens, account or payment details here.
 - Windows sleep crashed renders before; run the same `final` command again to continue.
 
 ## Laptop 2 (`DESKTOP-VKRMBR2`, i5-10310U, Intel UHD, 4 GB RAM that cannot be upgraded)
-- One Blender job at a time; the scripts work it out from the memory (`settings.fit_jobs`). Close Chrome and Telegram first.
+- One Blender job at a time; the scripts work it out from the memory (`settings.fit_jobs`). Close Chrome and other apps first.
 - First preview of a scene: about 18 min for 12 s (2026-12-25). Finals are refused here (`machine_role`). If Maki ever
   wants one here: 8 samples (Maki's yes, 2026-12-25), 2.8 to 4.3 h per 60 s.
 - Same Python packages and Blender as laptop 1; FFmpeg is 9.1 there and 8.0.1 on laptop 1.

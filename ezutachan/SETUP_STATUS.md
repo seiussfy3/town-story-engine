@@ -46,7 +46,7 @@ What is different on laptop 2:
   `settings.json` (private, not in git; without the line the engine uses 16). A 60 s final then takes about 2.8 hours
   (outdoors) to 4.3 hours (indoors) instead of 4.7 to 8 hours; the old PC stays on 16 samples (2.1 hours). Difference
   to 16 samples: 0.4 of 255 on average, slightly more grain in the shadows when zoomed in. Vulkan gave no gain.
-- Free memory drops to almost nothing during a final: ask Maki to close Chrome and Telegram first, keep it plugged in
+- Free memory drops to almost nothing during a final: ask Maki to close Chrome and other apps first, keep it plugged in
   with the lid open. The Claude app's keep-awake did not stop an idle sleep on 2026-12-25, so `story_render.py` now
   asks Windows itself to stay awake while it runs (`settings.stay_awake`, checked with `powercfg /requests`) and warns
   when the laptop is on battery. Closing the lid or choosing Sleep still stops the render until it wakes up.

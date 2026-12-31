@@ -36,7 +36,8 @@ python ezutachan/tools/episode.py status         where every episode stands
 - Everything is made and rendered on Maki's two laptops. No cloud or paid rendering without Maki's clear yes.
 - **Laptop 2** ("machine_role": "production") does steps 1-3: lines, voices, staging, checks, previews. **Laptop 1**
   ("final") does steps 4-5: final render, package, delivery. Hand-over when the preview is clean:
-  1. laptop 2: commit and push any engine change, `python ezutachan/tools/share.py pack <n>`, send the zip with
+  1. laptop 2: commit any engine change (it has no GitHub sign-in: send it as a `git bundle` through the library; laptop 1
+     reviews, merges and pushes it, laptop 2 can `git pull` the public branch), `python ezutachan/tools/share.py pack <n>`, send the zip with
      SendUserFile (it lands in the private project library), and name the zip and the branch in the thread;
   2. laptop 1: get the zip with `read_project_file`, `git pull` that branch, `share.py unpack <zip>`,
      `episode.py check <n>`, then `episode.py final <n>`.
@@ -156,7 +157,7 @@ expected time and to keep the laptop plugged in with the lid open. The render ke
 and if it prints a battery WARNING, ask Maki to plug the laptop in.
 
 The 4 GB laptop draws one beat at a time (the scripts see to it): never a second render or other heavy work next to
-it, and ask Maki to close Chrome and Telegram first.
+it, and ask Maki to close Chrome and other apps first.
 
 `python ezutachan/tools/episode.py final <n> --title "..."` -> `bounce/clips/episode_NNN/out.mp4` + `out.srt`, then the
 package. It refuses to start while a check has problems. The mix ducks the music 21 dB under the voice, fades it out at

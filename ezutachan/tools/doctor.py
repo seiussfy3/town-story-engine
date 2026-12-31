@@ -114,6 +114,11 @@ def sound_and_picture():
     fin = r["final"]
     row(fin["res"] == "1080x1920" and r["fps"] == 30 and r["audio_sample_rate"] == 48000 and r["pixel_format"] == "yuv420p",
         "output", "%s, %s fps, H.264 %s, AAC %s Hz" % (fin["res"], r["fps"], r["pixel_format"], r["audio_sample_rate"]))
+    if brand.local().get("machine_role") != "production":      # the laptop that makes finals keeps the approved picture
+        use = brand.render_args("final")
+        use = int(use[use.index("--samples") + 1])
+        row(use == fin["samples"], "final picture", "%d passes per frame" % use,
+            "remove \"final_samples\" from this laptop's settings.json (approved: %d)" % fin["samples"])
 
 
 def machine():

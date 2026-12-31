@@ -38,5 +38,5 @@
     "DESKTOP-VKRMBR2": "laptop 2, Core i5-10310U, 4 GB: voices, staging, checks and preview renders (Maki 2026-12-31)"
   },
   "awake": "the render keeps Windows awake while it runs (no Windows setting is changed); closing the laptop lid or the Claude app can still stop it",
-  "speed_per_laptop": "settings.json \"preview_jobs\" / \"final_jobs\" override the number of jobs on one laptop; resolution and samples stay the same everywhere"
+  "speed_per_laptop": "settings.json \"preview_jobs\" / \"final_jobs\" override the number of jobs on one laptop; resolution never changes; samples only through \"final_samples\", agreed for laptop 2 and never set on laptop 1"
 }
