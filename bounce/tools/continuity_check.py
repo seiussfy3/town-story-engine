@@ -1,21 +1,21 @@
-"""Continuity check across beats (2026-12-15). Maki: "Treat each video as one continuous animated story rather than a
-collection of independently generated scenes ... Avoid unexplained teleportation, sudden location changes, confusing
-cuts, and missing actions."
+"""Continuity check across beats (2026-12-15, rules changed 2026-12-31). Maki, 2026-12-31: "Use clean, direct cuts
+between scenes. Do not create unnecessary connecting scenes, extended walking animations, entrances, exits,
+door-opening sequences ... The next scene should communicate the new situation clearly through its composition,
+environment, and character actions." So a cut to a new PLACE needs nothing in between (it only gets a note when the
+new place opens on a tight shot); inside ONE place people, props and doors still have to match across a cut.
 
     problems, notes = check(beats, scenes)      # beats = plan["beats"] (timed by plan_story), scenes = built Scenes
 
 Problems (must be fixed or waived with "cut_ok": "why" on the later beat, which is printed for the user):
-  PLACE JUMP   the set changes and nothing shows how: nobody goes out a door / walks off at the end of the earlier
-               beat, nobody comes in at the start of the later one, no bridge beat, and the new place does not open
-               on an establishing wide ("establish": true + a wide first shot)
   TELEPORT     same place, someone ends one beat in one spot and starts the next somewhere else (> 1.5 studs)
   REAPPEAR     someone went out of the picture (through a door) and is simply back in the next beat
   POSTURE      sitting at the end of one beat and standing at the start of the next (or the other way round)
-  PROP JUMP    an item in someone's hand at the end of a beat is gone at the start of the next (or appears)
+  PROP JUMP    same place: an item in someone's hand at the end of a beat is gone at the start of the next (or appears)
   DOOR         a door that was open is shut in the next beat in the same place (or the other way round)
   CUT EARLY    a bridge beat starts before the previous line has finished: lengthen the pause before the next line
 Notes (look at them, fix when they hurt the story):
-  OPENING      the first shot in a new place is not a wide: the viewer may not know where they are
+  OPENING      a direct cut to a new place opens on a tight shot: the viewer may not see where they are
+  CARRIED      new place: someone holds something else than before the cut (fine when the story moved on)
   TURN         someone faces a very different way across a cut in the same place
   STATIC       a main character is on screen for a long beat with nothing to do (no action, no reaction)
   TICK         a countdown ticks much faster or slower than once a second somewhere
@@ -52,12 +52,9 @@ def _state(S, t):
     return st, doors
 
 
-def _first_shot(S):
-    cuts = sorted(S.cuts, key=lambda c: c[0])
-    if not cuts:
-        return None
-    info = getattr(cuts[0][1], "info", None) or {}
-    return info
+def _opening(b):
+    """The first planned shot of a beat (None = automatic coverage, which opens medium or wide)."""
+    return (b.get("shots") or [None])[0]
 
 
 def _verbs(b, *names):
@@ -74,28 +71,17 @@ def check(beats, scenes):
         A, Bb = beats[i], beats[i + 1]
         SA, SB = scenes[i], scenes[i + 1]
         waived = Bb.get("cut_ok")
+        same_place = A.get("set") == Bb.get("set")
         tag = "beat %d -> %d" % (i, i + 1)
         if A.get("_cut_early", 0) > 0:
             probs.append("%s CUT EARLY: beat %d starts %.2f s before beat %d's last word ends: add that much more "
                          "\"gap\" before the next line in lines.json" % (tag, i + 1, A["_cut_early"], i))
         (ea, da), (sb, db) = ends[i], starts[i + 1]
-        if A.get("set") != Bb.get("set"):
-            gone = _verbs(A, "enter", "exit") or [d for d in A.get("do", []) if d.get("do") in ("walk", "run")
-                                                  and d.get("off")]
-            came = _verbs(Bb, "come_in", "arrive") or Bb.get("bridge") is not None and _verbs(Bb, "walk", "run")
-            est = Bb.get("establish") and (_first_shot(SB) or {}).get("size", "wide") in ("wide",)
-            bridge = Bb.get("bridge") is not None
-            if not (gone or came or est or bridge):
-                (notes if waived else probs).append(
-                    "%s PLACE JUMP: %s -> %s and nothing shows how they got there: end beat %d with them leaving "
-                    "(enter a door / walk off), start beat %d with them arriving (come_in) or add a bridge beat, or "
-                    "open beat %d on an establishing wide (\"establish\": true)%s" % (
-                        tag, A.get("set"), Bb.get("set"), i, i + 1, i + 1,
-                        ("  [waived: %s]" % waived) if waived else ""))
-            info = _first_shot(SB) or {}
-            if not est and not bridge and not came:
-                k = (info.get("frame") or {}) if isinstance(info.get("frame"), dict) else {}
-                notes.append("%s OPENING: the first shot in %s is not an establishing wide" % (tag, Bb.get("set")))
+        if not same_place:                             # a clean direct cut: the new picture has to explain itself
+            size = (_opening(Bb) or {}).get("size", "wide")
+            if size in ("close", "xclose") or isinstance(size, (int, float)) and size < 0.7:
+                notes.append("%s OPENING: %s opens on a tight shot (%s): start wider so the place reads at once" % (
+                    tag, Bb.get("set"), size))
             continue
         for n, s1 in ea.items():
             s2 = sb.get(n)
@@ -125,14 +111,20 @@ def check(beats, scenes):
                              "(\"doors\": {\"%s\": \"%s\"} keeps it)" % (
                                  tag, n, "open" if d1 else "shut", i, "open" if db[n] else "shut", i + 1, n,
                                  "open" if d1 else "closed"))
-    # props across every cut (also between places: what you hold, you still hold)
+    # props across cuts: a problem inside one place, only a note across a cut to a new one
     for i in range(len(beats) - 1):
         ea, sb = ends[i][0], starts[i + 1][0]
+        same_place = beats[i].get("set") == beats[i + 1].get("set")
         for n, s1 in ea.items():
             s2 = sb.get(n)
             if not s2 or not s1["present"] or not s2["present"] or beats[i + 1].get("cut_ok"):
                 continue
             lost, new = s1["held"] - s2["held"], s2["held"] - s1["held"]
+            if not same_place:
+                if lost or new:
+                    notes.append("beat %d -> %d CARRIED: %s holds %s before the cut and %s after it" % (
+                        i, i + 1, n, ", ".join(sorted(s1["held"])) or "nothing", ", ".join(sorted(s2["held"])) or "nothing"))
+                continue
             for it in sorted(lost):
                 probs.append("beat %d -> %d PROP JUMP: %s holds %s at the end of beat %d but not at the start of "
                              "beat %d (hold it on, or show it being put down / given)" % (i, i + 1, n, it, i, i + 1))

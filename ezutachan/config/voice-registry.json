@@ -35,11 +35,13 @@
     ]
   },
   "supporting": {
-    "friend_benchmark": {
+    "mia": {
       "name": "Jessica - Playful, Bright, Warm",
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "model_id": "eleven_v4",
-      "used_for": "benchmark friend (cast: mia)"
+      "used_for": "Mia (cast: mia), Ezutachan's classmate in the approved benchmark"
     }
-  }
+  },
+  "rules": "one registered voice per character, never swapped. A new recurring character is added under \"supporting\" with their cast name. The episode check stops when a line uses a different voice id than this file",
+  "cache": "ezutachan/assets/audio/voice-cache/ (private): a line with the same text, voice, model and settings is reused for 0 credits"
 }

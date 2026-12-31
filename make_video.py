@@ -2,15 +2,18 @@
 
     python make_video.py new <name> --script my_script.txt      start a video from YOUR script (or --text "...")
     python make_video.py new <name>                             empty folder; write script.txt yourself / with the skill
-    python make_video.py voice <name> [--target 89]             makes the narration from script.txt (free voice by
-                                                                default, see settings.json) -> vo.wav + word timings.
+    python make_video.py voice <name> [--target 60]             makes the narration from script.txt (the provider in
+                                                                settings.json, no silent fallback) -> vo.wav + timings.
+                                                                Ezutachan episodes: ezutachan/tools/episode.py instead.
                                                                 Your own recording at audio/vo_raw.mp3 always wins.
                                                                 --redo makes a new voice even if one exists.
     python make_video.py check <name>                           every beat: picture matches the line, collisions
                                                                 (incl. extras/creatures), hook motion, cut rate,
                                                                 camera (back of head, blocked, tiny, edge, inside)
     python make_video.py preview <name>                         540x960 render + contact sheets (fast)
-    python make_video.py final <name>                           1080x1920 final -> bounce/clips/<name>/out.mp4
+    python make_video.py final <name> [--fresh]                 1080x1920 final -> bounce/clips/<name>/out.mp4
+                                                                Run it again after a stop: finished frames are kept
+                                                                (--fresh draws everything again)
     python make_video.py cast                                   list the characters you can use
     python make_video.py demo [--final]                         make the built-in test video (checks everything works)
     python make_video.py post <name>                            redo grade / captions / sound mix only
@@ -67,10 +70,10 @@ def cmd_new(a):
           "   (or put your own recording at audio/vo_raw.mp3 first)")
 
 
-def make_voice(d):
+def make_voice(d, provider=None):
     sys.path.insert(0, os.path.join(ROOT, "audio_tools"))
     import make_voice as MV
-    MV.make(d)
+    MV.make(d, provider)
     return True
 
 
@@ -188,11 +191,11 @@ def cmd_check(a):
         bad += len(msgs)
     plan = getattr(st.build, "plan", None)
     if plan is not None and len(scenes) == len(plan.p["beats"]):
-        # one continuous story (Maki 2026-12-15): no teleporting, place jumps, vanished props, motionless cast
+        # clean cuts between places; no teleporting or vanished props inside one; nobody motionless (Maki 2026-12-31)
         import continuity_check
         probs, notes = continuity_check.check(plan.p["beats"], scenes)
         notes += continuity_check.countdown_notes(plan)
-        print("\ncontinuity (the story reads as one piece):", "ok" if not probs else "")
+        print("\ncontinuity (people, props and doors match across cuts):", "ok" if not probs else "")
         for m in probs:
             print("    - " + m)
         for m in notes:
@@ -217,7 +220,9 @@ def cmd_demo(a):
     if not os.path.exists(os.path.join(d, "story.py")):
         open(os.path.join(d, "story.py"), "w").write(STUB)
     a.name, a.target, a.redo = "demo", 15.0, False
-    print("1/3 making the voice...")
+    print("1/3 making the voice (the engine demo always uses the free Microsoft voice)...")
+    if not glob.glob(os.path.join(d, "audio", "vo_raw.*")):
+        make_voice(d, "edge")
     cmd_voice(a)
     print("2/3 checking the staging...")
     cmd_check(a)
@@ -225,7 +230,7 @@ def cmd_demo(a):
     if a.final:
         _render(a, ["--res", "1080x1920", "--quality", "final", "--jobs", a.jobs])
     else:
-        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
+        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "3"])
     print()
     print("YOUR TEST VIDEO IS READY: " + os.path.join(d, "out.mp4"))
 
@@ -250,10 +255,12 @@ def main():
     ap.add_argument("name", nargs="?")
     ap.add_argument("--script")
     ap.add_argument("--text")
-    ap.add_argument("--target", type=float, default=89.0)
+    ap.add_argument("--target", type=float, default=60.0)
     ap.add_argument("--jobs", default=None)
     ap.add_argument("--redo", action="store_true", help="voice: make a new voice even if one exists")
     ap.add_argument("--final", action="store_true", help="demo: full quality 1080x1920")
+    ap.add_argument("--fresh", action="store_true", help="preview/final: draw every frame again (default: keep finished "
+                                                         "frames whose animation, settings, code and assets are unchanged)")
     a = ap.parse_args()
     if a.cmd == "cast":
         return cmd_cast()
@@ -265,6 +272,7 @@ def main():
         return cmd_demo(a)
     if not a.name:
         ap.error("give the video's name, e.g.  python make_video.py %s my_video" % a.cmd)
+    keep = [] if a.fresh else ["--resume"]
     if a.cmd == "new":
         cmd_new(a)
     elif a.cmd == "voice":
@@ -272,10 +280,10 @@ def main():
     elif a.cmd == "check":
         sys.exit(1 if cmd_check(a) else 0)       # non-zero when there are problems (scripts stop before a render)
     elif a.cmd == "preview":
-        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
+        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "3"] + keep)
         subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
-        _render(a, ["--res", "1080x1920", "--quality", "final", "--jobs", a.jobs])
+        _render(a, ["--res", "1080x1920", "--quality", "final", "--jobs", a.jobs] + keep)
     elif a.cmd == "dub":
         cmd_dub(a)
     elif a.cmd == "post":

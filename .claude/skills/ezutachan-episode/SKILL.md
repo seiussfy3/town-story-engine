@@ -8,8 +8,9 @@ description: Make a full Ezutachan episode from a script (a message that is only
 Read first: `ezutachan/README.md`, `ezutachan/SETUP_STATUS.md`, `ezutachan/config/*.json`, `bounce/STORY_PIPELINE.md`.
 Ezutachan's look, voice (Luke, `XwoZPZxbynR76suxXMHd`), music and caption style are locked. Washington's look and
 voice (Sheldon, `ujcXHLWtGPYXnqBoMBgg`) are locked too (Maki approved them 2026-12-14). Never swap any of them, or
-the voice provider, without Maki saying so. Setup is done and verified (production readiness 2026-12-14): do not
-redo it; start producing.
+the voice provider, without Maki saying so. Setup is done (`ezutachan/SETUP_STATUS.md`): do not redo it and never make
+demo, benchmark or practice videos; start producing. Use this repo's engine only, not the installed Remotion,
+`blocky-3d-story-video` or `in-this-town-producer` skills: they build a different look.
 
 Washington (co-main, Ezutachan's best friend) is in the cast of every episode by default:
 `"cast": {"ezutachan": "ezutachan", "washington": "washington"}`. Maki's words stay exact: never write lines for
@@ -18,23 +19,36 @@ him into Maki's script. Stage him beside Ezutachan, reacting and complicating th
 dialogue. Never cast `jax` with him.
 
 The whole run, start to finish, is below. The worked example is `ezutachan/readiness_test/` (lines.json, plan.json):
-copy its patterns.
+copy its patterns (its cuts between places are older than the direct-cut rule).
+
+```
+python ezutachan/tools/episode.py new --script script.txt --title "..."   next number, source folder, lines, voices
+python ezutachan/tools/episode.py voices <n>     which lines still need a voice, and the credits
+python ezutachan/tools/episode.py store <n>      after downloading them: word times + voice cache
+python ezutachan/tools/episode.py check <n>      preflight + staging + continuity, no drawing
+python ezutachan/tools/episode.py preview <n>    540x960 + contact sheets
+python ezutachan/tools/episode.py final <n>      1080x1920, then packages and measures; the same command resumes
+python ezutachan/tools/episode.py status         where every episode stands
+```
 
 ## 0. Machine
 
-- Finals (1080x1920) and character building run on Maki's computer. Cloud: `bash ezutachan/scripts/cloud_setup.sh`
-  then `bash ezutachan/scripts/sync_assets.sh`; the cloud has no graphics card, so use it for staging, checks and
-  low-res stills only.
-- Episode source folder: `ezutachan/episodes/Ezutachan_Episode_NNN/` (private, not in git). NNN = the next free
-  number (`ls ezutachan/episodes`); never reuse a finished one.
+- Everything is made and rendered on Maki's computer. No cloud or paid rendering without Maki's clear yes.
+- Source folder: `ezutachan/episodes/Ezutachan_Episode_NNN/` (private, not in git), clip: `bounce/clips/episode_NNN/`.
+  `episode.py new` takes the next free number and never touches a finished episode.
+- New thread, episode half done? `episode.py status` first, then continue at the step it stopped.
 
 ## 1. Script -> lines
 
-- Use Maki's words exactly. No added lines, no calls to action.
-- Split into lines in `<source>/lines.json` (format: `ezutachan/readiness_test/lines.json`): `id`, `speaker`,
-  `kind` (`narration` | `dialogue` | `thought`), `text`, `voice_id`, `file`, optional `gap` (silence before the line,
-  s), top-level `tail` (silence after the last line, about 1.2 s) and `credits_used`. Narration is Ezutachan's voice
-  and never moves a mouth; only `dialogue` lines get lip sync.
+- Save Maki's message as a text file (scratchpad) and run `episode.py new --script <file>`. It keeps `script.txt`
+  untouched, writes the spoken words to `spoken.txt`, and makes `lines.json` and an empty `plan.json`. Speaker labels
+  and [directions] are kept as production notes ("direction") and never spoken.
+- READ the printed list: right speaker, right kind, no direction spoken, no word lost. Fix `lines.json` (and
+  `spoken.txt`, only if the reader made a mistake). Maki's words stay exact: no added lines, no calls to action. The
+  preflight stops everything when lines, plan and script differ by one word.
+- Kinds: `narration` (Ezutachan's voice, never moves a mouth), `dialogue` (lip sync), `thought`. Optional per line:
+  `gap` (silence before it, s). Top level: `tail` (silence after the last line, about 1.2 s), `credits_used`.
+- Length: about 60 s. If the script reads much shorter or longer, make it at its natural length and tell Maki; never pad.
 - Delivery tags (eleven_v4, one word in brackets at the start) are fine and help a lot: `[excited]`, `[nervous]`,
   `[shouting]`, `[whispers]`, `[sarcastic]`. Captions and timings drop them.
 - Supporting voices: reuse the one in `voice-registry.json` for that character; for a new character pick one from
@@ -42,39 +56,41 @@ copy its patterns.
 
 ## 2. Budget, then voices
 
-- About 0.5 credits per character (eleven_v4). Target 1,500 credits or less per 60-90 s episode. Check
-  `account_get_usage` first; stop and ask Maki if the episode would pass the monthly 40,000.
-- One take per line (`generations_count` 1). Never regenerate an unchanged line. At most one retake for a clearly
-  broken line.
-- `creative_get_generations` gives a `full_res_url`; download each line next to lines.json:
-  `curl -s -f -o <source>/audio/<id>_<speaker>.mp3 "<url>"` (works on Maki's PC).
-- Word times: `python ezutachan/tools/align_lines.py <source>/lines.json` (free, offline). Every line should say
+- `episode.py voices <n>` lists the lines to make and the credits (about 0.5 per character, eleven_v4). Cached lines
+  cost nothing. Check `account_get_usage` first; stop and ask Maki if the episode would pass the monthly 40,000.
+- `creative_generate_speech` with exactly the printed voice id and model, one take per line (`generations_count` 1).
+  Never regenerate an unchanged line; at most one retake for a clearly broken line. If ElevenLabs is not reachable:
+  stop and tell Maki. Never use another provider or voice.
+- `creative_get_generations` gives a `full_res_url`; download each line to the printed file:
+  `curl -s -f -o <source>/audio/<id>_<speaker>.mp3 "<url>"`. Then `episode.py store <n>` and write `credits_used`.
+- `store` runs the word timing (`align_lines.py`, free, offline). Every line should say
   `missed 0`. Shouted, whispered or very short lines may say "timed from the speech bursts": that is the built-in
   fallback, fine for lines of up to 6 words. A line it still FAILS: fix the times by hand from the speech envelope
   (see `ezutachan/washington_test/lines.json` "words_note") or use Scribe on the connector (costs credits).
 
 ## 3. Stage
 
-**Director's pass first (Maki 2026-12-15, every video).** Before writing plan.json, read the script as a viewer who
-has never seen it and write a short scene timeline in `<source>/director.md`:
-- Where each line happens, and how the characters get from each place to the next (walk/run path, the door they
-  open, entrance and exit). Every change of place is SHOWN: approach, door, through, arrive. Use a bridge beat
-  (wordless, 1.5-3 s) for the move and give the next line a matching `"gap"` in lines.json (silence only: no
-  new credits).
+**Director's pass first (every video).** Before writing plan.json, read the script as a viewer who has never seen it
+and write a short scene timeline in `<source>/director.md`:
+- Where each line happens. **Change of place = a clean, direct cut** (Maki 2026-12-31): the new scene opens with the
+  characters already there and already doing what the line says, wide or medium so the place reads at once. No
+  connecting walks, entrances, exits, door sequences or wordless filler, unless the script tells that moment.
 - For every line: what Ezutachan and Washington DO (a gesture, a reaction, a look), not just stand. Washington
   never gets lines Maki did not write; he gets acting. Washington restless and loud, Ezutachan calmer and dry.
 - Every object: who holds it, when it is picked up, handed over, put down. Story effects (countdowns, notifications,
   numbers) follow the script exactly: a countdown ticks once a second and hits the spoken numbers.
-- Camera plan: open each new place on a wide, close-ups for reactions, follow shots for movement, reveals on cuts.
-  A new visual every 2-3 s, but hold a reveal long enough to read. End on a clear payoff shot.
+- Camera plan: open each new place on a wide or medium, close-ups for reactions, follow shots for movement, reveals on
+  cuts. A new visual every 1.5-3 s, but hold a reveal long enough to read. End on a clear payoff shot. Maki's style
+  reference (private): `ezutachan/assets/references/animation-style/animation-style-reference.mp4`, about 1.5 s per
+  shot with straight cuts.
 - Then stage it (full kit and rules: `bounce/STORY_PIPELINE.md`, "Direction kit").
 
 - Write `<source>/plan.json`: `"fps": 30, "face_style": "classic", "caption_style": "group"`, the cast, one beat
   per line (or per sentence). Format: `bounce/tools/plan_story.py` docstring; rules: `bounce/STORY_PIPELINE.md`.
-- `bash ezutachan/tools/make_clip.sh <source> <clip name> check` builds the voice track (`audio/vo.wav`,
-  `timings.json`), copies the official music and runs the staging check plus the continuity check (place jumps,
-  teleports, sit/stand jumps, vanished props, door states, countdown speed). It must say `0 problem(s)`; read the
-  notes too (STATIC = a main character with nothing to do).
+- `episode.py check <n>` runs the preflight (exact words, registered voices, faces, props, sounds, sets, output
+  settings), builds the voice track, copies the official music and runs the staging and continuity checks (teleports,
+  sit/stand jumps, vanished props and door states inside one place, countdown speed). It must say `0 problem(s)`; read
+  the notes too (STATIC = a main character with nothing to do, OPENING = a new place opens too tight).
 - Hook: Ezutachan big in frame and moving in the first second.
 - Duo staging that works (tested 2026-12-14):
   - Side by side two-shot: about 4 studs apart (x = +-2.05), shot `"size": "medium", "width": 1.05`. `width` is the
@@ -83,7 +99,8 @@ has never seen it and write a short scene timeline in `<source>/director.md`:
   - Talking to each other: turn them 35-50 deg toward each other, never full profile (check flags BACK).
   - Singles of Washington: `"size": 0.62-0.7` (plain "medium" reads small).
   - Walking together: walk toward the camera side by side (camera in front, `az` = their facing), not across.
-  - Going into a house: `enter` the `driveway` front door (it opens, they run in, it shuts), then a bridge beat in
+  - Going into a house, only when the script itself tells it: `enter` the `driveway` front door (it opens, they
+    run in, it shuts), then a bridge beat in
     `home_living` with `come_in` (they burst in and run to the sofa or wherever the next line plays). Tested in
     `ezutachan/direction_test` (2026-12-15).
   - Running across a room: approach the target from the side the camera is on (`via` points), so faces stay
@@ -108,45 +125,46 @@ has never seen it and write a short scene timeline in `<source>/director.md`:
   `"size": 0.5, "z": 6.4` over a person so it stays inside close-ups.
 - Dining table: seat two people two chairs apart (`chair2` + `chair4`) and shoot across the table at `"az": 0`,
   `"height": "shoulder"` (lower puts the table edge across the picture; at an angle the ham hides a face).
-- Then `bash ezutachan/tools/make_clip.sh <source> <clip name> preview` (first time: about 18 min for 12 s on the new laptop, about 8 min for 18 s on the old PC;
+- Then `episode.py preview <n>` (first time: about 18 min for 12 s on the 4 GB laptop, about 8 min for 18 s on the Ryzen laptop;
   after a fix only the beats that changed are drawn again): low-res render, contact sheets and the empty-frame
   check. LOOK at sheets of every 6th frame and at full frames of each shot: faces visible, nobody tiny, props in
   hands and readable, signs readable and inside the frame, no wall, post or table dressing in front of a face,
   captions not over faces, mouths moving only on dialogue. Fix and repeat until clean. The check cannot see
   everything (it missed edge-on signs and a cut-off pizza box in the readiness test): the frames decide.
 - **First-time viewer pass** on the preview sheets: for each shot, where are they, what are they doing, why, what
-  changed? Anything unclear is a problem (sudden place, someone teleported, object appeared, a stuck number, a face
-  behind furniture, someone frozen). Write the answers per beat in `bounce/clips/<name>/viewer_qc.md` (it goes into
-  the episode report) and fix before the final render.
+  changed? Anything unclear is a problem (a new place that does not read at once, someone teleported inside a room,
+  object appeared, a stuck number, a face behind furniture, someone frozen). Write the answers per beat in
+  `<source>/viewer_qc.md` (it goes into the episode report) and fix before the final render.
 
 ## 4. Render (Maki's computer)
 
-Time per 60 s at final quality: about 2.8 h (outdoors) to 4.3 h (indoors) on the new laptop (4 GB of memory, 8 samples:
-Maki's choice for this laptop, 2026-12-25), about 2.1 h on the old PC (16 samples). The number of samples comes from
-`"final_samples"` in that computer's `settings.json`; do not pass `--samples` by hand. Tell Maki the expected time before
-starting. The render keeps Windows from idle sleep by itself (since 2026-12-30); closing the lid or choosing Sleep
-still pauses it, and it carries on after waking up. Run it in the background, and if it prints a battery WARNING, ask
-Maki to plug the laptop in.
+Maki has two laptops (2026-12-31). `DESKTOP-FHKOHCV` (Ryzen 5 2500U, 15 GB) makes the finals; `DESKTOP-VKRMBR2`
+(i5-10310U, 4 GB) does the other work: voices, staging, checks and previews. Look at the computer name first.
 
-The new laptop has 4 GB of memory: one Blender job at a time (the scripts see to it), never a second render or other
-heavy work next to it. Ask Maki to close Chrome and Telegram, keep it plugged in and leave the lid open.
+Time per 60 s at final quality: about 2.1 h on the Ryzen laptop (16 samples, 2 jobs: measured 2026-12-14). If a final
+ever has to run on the 4 GB laptop: 2.8 h (outdoors) to 4.3 h (indoors) at 8 samples, Maki's choice for that laptop
+(2026-12-25), set by `"final_samples"` in its private `settings.json`; do not pass `--samples` by hand. Tell Maki the
+expected time and to keep the laptop plugged in with the lid open. The render keeps Windows from idle sleep by itself
+(also ask the Claude app: `request_keep_awake`); closing the lid or choosing Sleep pauses it. Run it in the background,
+and if it prints a battery WARNING, ask Maki to plug the laptop in.
 
-`bash ezutachan/tools/make_clip.sh <source> <clip name> final` -> `bounce/clips/<name>/out.mp4` + `out.srt`. It
-refuses to start while the staging check has problems. The mix ducks the music 21 dB under the voice, fades it
-out at the end and masters to -14 LUFS (two-pass), true peak under -1 dBTP.
+The 4 GB laptop draws one beat at a time (the scripts see to it): never a second render or other heavy work next to
+it, and ask Maki to close Chrome and Telegram first.
 
-A Blender job that dies mid-beat (it happens when Windows sleeps: seen 2026-12-14) is restarted by itself up to
-twice and continues from its last frame. If the whole render stops (power, app closed), or after fixing one beat:
-`bash ezutachan/tools/make_clip.sh <source> <clip name> resume` keeps every finished beat whose animation did not
-change and continues a half-done one from its last frame. Check `tasklist` for blender.exe first: a render started
-earlier may still be running. After changing a character's look or anything in `assets/`, use `final` instead.
+`python ezutachan/tools/episode.py final <n> --title "..."` -> `bounce/clips/episode_NNN/out.mp4` + `out.srt`, then the
+package. It refuses to start while a check has problems. The mix ducks the music 21 dB under the voice, fades it out at
+the end and masters to -14 LUFS, true peak under -1 dBTP.
+
+**Stopped (sleep, crash, power, restart) or one beat fixed? Run the same command again.** Every good finished frame is
+kept, half-written ones are drawn again, and only beats whose animation, cast or assets changed are redrawn. A Blender
+job that dies mid-beat restarts by itself. A second render of the same clip is refused while one is running.
 
 ## 5. Package and report
 
-`python ezutachan/tools/package_episode.py bounce/clips/<name> next --title "..." --lines <source>/lines.json`
-writes the seven `Ezutachan_Episode_NNN*` files (MP4, SRT, clean thumbnail without captions, voiceover MP3, script,
-timeline, report). It refuses to overwrite a finished episode. The report measures resolution, fps, codecs,
-loudness, true peak, black frames, captions against the script and the music level: fix every **FIX** row.
+`final` packages by itself: seven `Ezutachan_Episode_NNN*` files in the episode folder (MP4, SRT, clean thumbnail
+without captions, voiceover MP3, script, timeline, report). It refuses to overwrite a finished episode (`--replace` only
+for a redo Maki asked for). The report measures resolution, fps, codecs, loudness, true peak, black frames, captions
+against the script and the music level: fix every **FIX** row.
 
 Before sending: look at frames from every shot of the final MP4 (not only the preview). Say plainly that you cannot
 watch or listen, and ask Maki to check the voices, music level and lip sync. Send the MP4 and thumbnail with

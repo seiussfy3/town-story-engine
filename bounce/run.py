@@ -48,14 +48,44 @@ def load_scene(path):
     return mod.build()
 
 
-def render_stamp(args, bake):
-    """Fingerprint of everything that decides the pictures: render settings, the baked animation, the render code."""
+def _hash_assets(h, data):
+    """The files the pictures are made of: the cast's own characters and faces by content, shared assets by size."""
+    A = os.path.join(ROOT, "assets")
+    for av in sorted(set((data.get("actors") or {}).values())):
+        for d in ("avatars_classic", "avatars", "faces_by_avatar"):
+            for f in sorted(glob.glob(os.path.join(A, d, str(av), "*"))):
+                if os.path.isfile(f):
+                    h.update(os.path.basename(f).encode() + open(f, "rb").read())
+    for d in ("models", "textures", "fonts", "generated"):
+        for f in sorted(glob.glob(os.path.join(A, d, "**", "*"), recursive=True)):
+            if os.path.isfile(f):
+                h.update(("%s %d" % (os.path.relpath(f, A).replace(os.sep, "/"), os.path.getsize(f))).encode())
+
+
+def drop_broken_frames(fdir):
+    """After a crash or power cut: delete the newest frame and every PNG that is empty or cut short, keep the rest."""
+    done = sorted(glob.glob(os.path.join(fdir, "*.png")))
+    bad = set(done[-1:])
+    for f in done:
+        with open(f, "rb") as fh:
+            fh.seek(max(0, os.path.getsize(f) - 12))
+            if b"IEND" not in fh.read():
+                bad.add(f)
+    for f in bad:
+        os.remove(f)
+    return len(done) - len(bad)
+
+
+def render_stamp(args, bake, data):
+    """Fingerprint of everything that decides the pictures: render settings, the baked animation, the render code,
+    the characters and the shared assets. Same stamp = finished frames can be kept."""
     import hashlib
     h = hashlib.sha1(json.dumps([args.res, args.samples, args.quality, args.look, args.blur, args.dof,
                                  args.frames]).encode())
     h.update(open(bake, "rb").read())
     for f in sorted(glob.glob(os.path.join(HERE, "render", "**", "*.py"), recursive=True)):
         h.update(open(f, "rb").read())
+    _hash_assets(h, data)
     return h.hexdigest()
 
 
@@ -92,7 +122,7 @@ def main():
         return
 
     fdir = os.path.join(out, "frames")
-    stamp, st = render_stamp(args, bake), os.path.join(out, "stamp.txt")
+    stamp, st = render_stamp(args, bake, data), os.path.join(out, "stamp.txt")
     if args.reuse:
         same = os.path.exists(st) and open(st).read().split()[:1] == [stamp]
         have = len(glob.glob(os.path.join(fdir, "*.png")))
@@ -102,10 +132,8 @@ def main():
             return
         args.keep = same and have > 0
     open(st, "w").write(stamp + "\n")          # what these frames were drawn from (for a later --reuse)
-    if os.path.isdir(fdir) and args.keep:              # resume: the newest frame may be half-written, redo it
-        done = sorted(glob.glob(os.path.join(fdir, "*.png")))
-        if done:
-            os.remove(done[-1])
+    if os.path.isdir(fdir) and args.keep:              # resume: redo half-written frames, keep every good one
+        print("resuming: %d good frames kept" % drop_broken_frames(fdir))
     elif os.path.isdir(fdir) and not args.frames:
         for f in glob.glob(os.path.join(fdir, "*.png")):
             os.remove(f)

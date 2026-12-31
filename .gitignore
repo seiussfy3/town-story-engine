@@ -23,3 +23,14 @@ ezutachan/benchmark/audio/
 # Washington test scene audio (private)
 ezutachan/washington_test/audio/
 ezutachan/readiness_test/audio/
+
+# more kinds of private files (keys, takes, exports), whatever folder they land in
+.env
+*.env
+!keys.example.env
+*.pem
+credentials*.json
+ezutachan/**/audio/*.mp3
+ezutachan/**/audio/*.wav
+*.srt
+render.lock

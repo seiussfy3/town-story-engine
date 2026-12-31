@@ -49,4 +49,4 @@ Never cast `jax` next to him: same hair family and a hoodie. Background extras s
 ## Voice
 
 ElevenLabs "Sheldon - Quirky, Clever, Enthusiastic" `ujcXHLWtGPYXnqBoMBgg`, eleven_v4, one take per line.
-Waiting for Maki's approval (see `ezutachan/config/voice-registry.json` for two alternatives).
+APPROVED by Maki 2026-12-14, locked (`ezutachan/config/voice-registry.json`).

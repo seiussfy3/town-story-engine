@@ -36,6 +36,9 @@ beginners. Show them the script as plain text and ask before building.
 
 Count the words; don't estimate. Stay within 5%.
 
+**Ezutachan episodes:** Luke and Sheldon speak slower than this table (measured on 83 finished words: 2.4 words per
+second; a 53 s video held 108 words). For about 60 s write **130-150 words**, with parts for both Ezutachan and Washington.
+
 **What hit videos in this format tend to do, in order:**
 1. **The rule + a cartoon-deadly or permanent consequence in sentence 1-2.** "In this town, kids who lie turn to
    stone." The consequence is what stops the swipe.

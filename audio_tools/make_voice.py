@@ -10,7 +10,10 @@ Three ways to make the voice (pick one in settings.json -> "voice" -> "provider"
     kokoro      FREE. Runs on your own computer, works offline. Downloads ~340 MB the first time.
     elevenlabs  The best voices. Needs an ElevenLabs key in keys.env (free plan: about 10 minutes a month).
 
-If the picked one fails, the free ones are tried next, so you always get a voice.
+Ezutachan (2026-12-31): the provider is ElevenLabs and there is NO silent fallback. If the picked one fails this stops
+with the reason. The free ones are tried next only when settings.json has "voice": {"allow_fallback": true}.
+Episode voices do not come from here: Claude makes them line by line through the ElevenLabs connector
+(ezutachan/tools/episode.py voices), so no key is needed in keys.env.
 """
 import argparse
 import asyncio
@@ -80,12 +83,15 @@ def kokoro(text, voice, speed, out_dir):
 def elevenlabs(text, voice, speed, out_dir):
     key = settings.key("ELEVENLABS_API_KEY")
     if not key:
-        raise RuntimeError("no ELEVENLABS_API_KEY in keys.env")
+        raise RuntimeError("no ELEVENLABS_API_KEY in keys.env. Episode voices are made by Claude through the ElevenLabs "
+                           "connector instead: python ezutachan/tools/episode.py voices <episode>")
+    model = settings.load()["voice"].get("elevenlabs_model", "eleven_v4")
+    vs = dict(stability=0.5)
+    if not model.startswith(("eleven_v3", "eleven_v4")):         # v3/v4 take their pace from the text, not a speed
+        vs = dict(stability=0.45, similarity_boost=0.8, speed=max(0.7, min(1.2, speed)))
     req = urllib.request.Request(
         "https://api.elevenlabs.io/v1/text-to-speech/%s" % voice,
-        data=json.dumps(dict(text=text, model_id="eleven_multilingual_v2",
-                             voice_settings=dict(stability=0.45, similarity_boost=0.8,
-                                                 speed=max(0.7, min(1.2, speed))))).encode(),
+        data=json.dumps(dict(text=text, model_id=model, voice_settings=vs)).encode(),
         headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"})
     path = os.path.join(out_dir, "vo_raw.mp3")
     try:
@@ -106,21 +112,22 @@ def make(clip, provider=None, voice=None, speed=None):
     text = open(os.path.join(clip, "script.txt"), encoding="utf8").read().strip()
     out_dir = os.path.join(clip, "audio")
     os.makedirs(out_dir, exist_ok=True)
-    for old in ("vo_raw.mp3", "vo_raw.wav"):
-        if os.path.exists(os.path.join(out_dir, old)):
-            os.remove(os.path.join(out_dir, old))
-    order = [provider] + [p for p in ("edge", "kokoro") if p != provider]
+    old = [os.path.join(out_dir, f) for f in ("vo_raw.mp3", "vo_raw.wav") if os.path.exists(os.path.join(out_dir, f))]
+    order = [provider] + [p for p in ("edge", "kokoro") if p != provider and cfg.get("allow_fallback")]
     for i, p in enumerate(order):
         v = (voice or cfg.get(p + "_voice")) if i == 0 else cfg.get(p + "_voice")
         v = (v or DEFAULT_VOICE[p]).split(" ")[0]
         try:
             path = PROVIDERS[p](text, v, speed, out_dir)
+            for f in old:                        # the old take goes only once the new one exists
+                if os.path.abspath(f) != os.path.abspath(path):
+                    os.remove(f)
             print("voice made with %s (%s) -> %s" % (p, v, path))
             return path
-        except Exception as e:  # noqa: BLE001  (try the next free one)
+        except Exception as e:  # noqa: BLE001  (the next one only with allow_fallback)
             print("the %s voice did not work: %s" % (p, e))
-    sys.exit("No voice could be made. Check your internet, or record yourself and save it as "
-             + os.path.join(out_dir, "vo_raw.mp3"))
+    sys.exit("No voice was made, and no other voice provider was used (settings.json voice.allow_fallback is %s)."
+             % str(bool(cfg.get("allow_fallback"))).lower())
 
 
 def main():

@@ -16,19 +16,41 @@ ElevenLabs voice, the official music and the per-episode records.
 | Remotion | **not used for now** | the engine already does the timeline, captions and mix; add it only if a caption style needs it |
 | Three.js / React Three Fiber | **not used** | Blender gives better lighting and uses the real Roblox meshes |
 
-Gaps the engine does not have yet (to be built during the benchmark):
-1. Ezutachan's character (`assets/avatars_classic/ezutachan`) from the official design.
-2. Lip sync: talking mouth shapes driven by each speaker's dialogue audio (narration keeps mouths closed).
-3. ElevenLabs as the voice route via the connector, with multi-speaker dialogue and caching.
-4. 2-5 word caption groups with a yellow active word + an SRT export (the engine does one word at a time).
-5. Episode packaging: `Ezutachan_Episode_NNN.*` files + report.
+Added to the engine for this brand (all built): both main characters, lip sync, ElevenLabs lines with a cache, 2-4
+word captions with a yellow active word + SRT, resumable renders, checks before drawing, episode packaging + report.
+
+## How an episode is made
+
+Maki sends a script in the chat. Claude does the rest with `tools/episode.py`:
+
+| step | command | what happens |
+|---|---|---|
+| 1 | `episode.py new --script <file>` | next episode number, exact spoken lines, speakers, voices |
+| 2 | `episode.py voices <n>` | which lines need a voice and the credits; Claude makes them on ElevenLabs |
+| 3 | `episode.py store <n>` | real word times (free, offline) and the voice cache |
+| 4 | staging | Claude writes `director.md` and `plan.json` |
+| 5 | `episode.py check <n>` | exact words, voices, faces, props, sounds, staging, continuity: nothing is drawn |
+| 6 | `episode.py preview <n>` | small version; Claude looks at the frames and fixes what is wrong |
+| 7 | `episode.py final <n>` | 1080x1920, packaged and measured. Stopped? The same command continues |
+
+`episode.py status` shows where every episode stands; `doctor.py` checks the whole system without drawing.
+
+| tool | job |
+|---|---|
+| `tools/brand.py` | reads `config/*.json` for the others: change a setting there, not in the code |
+| `tools/preflight.py` | finds missing or wrong things in an episode's files in seconds |
+| `tools/make_clip.py` | one source folder -> checked, rendered clip (`make_clip.sh` calls it) |
+| `tools/align_lines.py`, `dialogue_track.py` | word times, voice track |
+| `tools/package_episode.py` | the seven delivery files + measured report |
+| `tools/make_faces.py` | the characters' faces and talking mouths |
+| `requirements-verified.txt` | the exact package versions that were checked together |
 
 ## Main cast
 
 | who | role | model | voice |
 |---|---|---|---|
 | **Ezutachan** | lead, brand identity, narrator | `assets/avatars_classic/ezutachan` | Luke `XwoZPZxbynR76suxXMHd` (approved) |
-| **Washington** (2026-12-14) | co-main, Ezutachan's best friend: funny, loyal, a bit chaotic | `assets/avatars_classic/washington` | Sheldon `ujcXHLWtGPYXnqBoMBgg` (waiting for approval) |
+| **Washington** (2026-12-14) | co-main, Ezutachan's best friend: funny, loyal, a bit chaotic | `assets/avatars_classic/washington` | Sheldon `ujcXHLWtGPYXnqBoMBgg` (approved 2026-12-14) |
 
 Both are in every episode by default (`config/production-settings.json` "default_cast" and "duo_rules"). Each
 has his own face set in `assets/faces_by_avatar/<name>/`. Details: `characters/<name>/README.md`.
@@ -39,12 +61,14 @@ Acting verbs added for the duo (any character can use them): `laugh`, `dance`, `
 ## Where things live
 
 - `config/` - permanent settings (character, voices, captions, audio, render, budget)
-- `assets/references`, `assets/audio` - Maki's private files, copied from the project folder by
-  `scripts/sync_assets.sh` (NOT in git: this repo is public)
-- `episodes/episode-NNN/` - one folder per episode, never overwritten
+- `assets/references`, `assets/audio` - Maki's private files (NOT in git: this repo is public): character sheets, the
+  animation style reference, official music, extra sound effects, voice cache
+- `readiness_test/`, `direction_test/`, `washington_test/`, `benchmark/` - finished test sources from setup, kept as
+  examples of the file formats; do not render them again
+- `episodes/Ezutachan_Episode_NNN/` - one folder per episode, never overwritten (private, not in git)
 - `SETUP_STATUS.md` - what is installed, verified and still missing
 
-## New cloud machine?
+## New cloud machine? (only if Maki asks for it: rendering stays on Maki's PC)
 
 `bash ezutachan/scripts/cloud_setup.sh` installs Blender 5.1 (official `bpy` package), the graphics library it
 needs without a GPU, the Python packages, and copies the private assets. About 3 minutes.

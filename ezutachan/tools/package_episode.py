@@ -188,8 +188,8 @@ def main():
     src = os.path.join(clip, "out.mp4")
     if not os.path.isfile(src):
         sys.exit("no %s: render the clip first" % src)
-    plan = json.load(open(os.path.join(clip, "plan.json")))
-    tm = json.load(open(os.path.join(clip, "timings.json")))
+    plan = json.load(open(os.path.join(clip, "plan.json"), encoding="utf8"))
+    tm = json.load(open(os.path.join(clip, "timings.json"), encoding="utf8"))
 
     # video: copy, or re-mux the audio to AAC 48 kHz stereo if needed (picture is never re-encoded here)
     p = probe(src)
@@ -210,7 +210,7 @@ def main():
         run(["ffmpeg", "-v", "error", "-y", "-i", vo, "-ar", "48000", "-b:a", "192k", P("_Voiceover.mp3")],
             check=True)
     lines = tm.get("lines", [])
-    with open(P("_Script.txt"), "w") as f:
+    with open(P("_Script.txt"), "w", encoding="utf8") as f:
         if lines:
             for ln in lines:
                 f.write("%s (%s): %s\n" % (ln["speaker"].upper(), ln["kind"], ln["text"]))
@@ -246,7 +246,7 @@ def main():
     cont_ok = any(ln.startswith("continuity") and ln.rstrip().endswith("ok") for ln in chk_all)
     chars, used = None, None
     if a.lines and os.path.isfile(a.lines):
-        L = json.load(open(a.lines))
+        L = json.load(open(a.lines, encoding="utf8"))
         used = L.get("credits_used") if isinstance(L, dict) else None     # what the account actually spent
         L = L.get("lines", L) if isinstance(L, dict) else L
         chars = sum(len(x.get("text", "")) for x in L)
@@ -274,11 +274,11 @@ def main():
          ok(gap is not None and 15 <= gap <= 30) if gap is not None else "info"),
         ("Staging check", "%s problem(s)" % (n_bad if n_bad is not None else "?"), "0 (or waived with a reason)",
          ok(n_bad == 0)),
-        ("Continuity", "ok" if cont_ok else "see below", "one continuous story: no jumps, teleports, vanished props",
+        ("Continuity", "ok" if cont_ok else "see below", "clean cuts; no teleports or vanished props inside a place",
          ok(cont_ok)),
-        ("Duration", "%s s" % p["duration"], "about 45-90 s (the script decides)", "info"),
+        ("Duration", "%s s" % p["duration"], "about 60 s (the script and the voices decide)", "info"),
     ]
-    with open(P("_Report.md"), "w") as f:
+    with open(P("_Report.md"), "w", encoding="utf8") as f:
         f.write("# %s%s\n\n" % (name, (" - " + a.title) if a.title else ""))
         f.write("## Measured specs\n\n| check | measured | target | result |\n|---|---|---|---|\n")
         for r in rows:
