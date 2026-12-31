@@ -33,7 +33,14 @@ python ezutachan/tools/episode.py status         where every episode stands
 
 ## 0. Machine
 
-- Everything is made and rendered on Maki's computer. No cloud or paid rendering without Maki's clear yes.
+- Everything is made and rendered on Maki's two laptops. No cloud or paid rendering without Maki's clear yes.
+- **Laptop 2** ("machine_role": "production") does steps 1-3: lines, voices, staging, checks, previews. **Laptop 1**
+  ("final") does steps 4-5: final render, package, delivery. Hand-over when the preview is clean:
+  1. laptop 2: commit and push any engine change, `python ezutachan/tools/share.py pack <n>`, send the zip with
+     SendUserFile (it lands in the private project library), and name the zip and the branch in the thread;
+  2. laptop 1: get the zip with `read_project_file`, `git pull` that branch, `share.py unpack <zip>`,
+     `episode.py check <n>`, then `episode.py final <n>`.
+  Only one laptop works on an episode at a time. If laptop 2 is off, laptop 1 can do every step.
 - Source folder: `ezutachan/episodes/Ezutachan_Episode_NNN/` (private, not in git), clip: `bounce/clips/episode_NNN/`.
   `episode.py new` takes the next free number and never touches a finished episode.
 - New thread, episode half done? `episode.py status` first, then continue at the step it stopped.

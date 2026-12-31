@@ -10,5 +10,6 @@
   },
   "blender": "",
   "render_jobs": 2,
-  "final_samples": 0
+  "final_samples": 0,
+  "machine_role": "final"
 }

@@ -34,6 +34,9 @@ def make(src, name, mode="check"):
     """-> exit code (0 = fine)"""
     if mode not in ("check", "preview", "final", "resume", "fresh"):
         sys.exit("unknown mode %s" % mode)
+    if mode in ("final", "resume", "fresh") and brand.local().get("machine_role") == "production":
+        sys.exit("final renders run on laptop 1. Here: share.py pack <n>, then on laptop 1: share.py unpack <zip> and "
+                 "episode.py final <n>")
     src = os.path.abspath(src)
     clip = os.path.join(ROOT, "bounce", "clips", name)
     os.makedirs(os.path.join(clip, "audio"), exist_ok=True)

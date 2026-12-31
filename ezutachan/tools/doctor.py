@@ -122,24 +122,26 @@ def machine():
     if sys.platform == "win32":
         import winreg
         import settings
+        role = settings.load().get("machine_role")
+        print("  [OK ] %-22s %s" % ("this laptop's job", "previews and production, no final renders" if role == "production"
+                                    else "final renders and everything else"))
+        cards = out("powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_VideoController).Name").split("\n")
         exe = settings.blender_exe(required=False) or ""
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\DirectX\UserGpuPreferences") as k:
                 val = winreg.QueryValueEx(k, exe)[0]
         except OSError:
             val = ""
-        cards = [c.strip() for c in out("powershell", "-NoProfile", "-Command",
-                                        "(Get-CimInstance Win32_VideoController).Name").splitlines() if c.strip()]
-        chosen = "GpuPreference=1" in val
-        row(chosen or len(cards) == 1, "graphics for Blender", ", ".join(cards) + (
-            " (Windows uses the power-saving one for Blender)" if chosen else " (the only one, no Windows setting needed)"
-            if len(cards) == 1 else ": no Windows setting for " + exe), "see SETUP_STATUS.md, \"Windows GPU setting\"")
-        final = brand.render_args("final")
-        want, gb = int(final[final.index("--jobs") + 1]), settings.ram_gb()
-        fit = settings.fit_jobs(want)
-        print("  [OK ] %-22s %.0f GB: %d Blender job(s) at a time, %s drawing passes per frame in a final%s" % (
-            "memory", gb, fit, final[final.index("--samples") + 1],
-            "" if fit == want else " (small memory: close Chrome and other apps before drawing)"))
+        if any("Vega 8" in x for x in cards):              # laptop 1: Blender must use the Vega 8, the Radeon 530 crashed
+            row("GpuPreference=1" in val, "graphics for Blender", "Radeon Vega 8" if val else "no setting for " + exe,
+                "see SETUP_STATUS.md, \"Windows GPU setting\"")
+        else:
+            row(bool(cards[0]), "graphics", ", ".join(x.strip() for x in cards))
+        want = [int(a[a.index("--jobs") + 1]) for a in (brand.render_args("preview"), brand.render_args("final"))]
+        fit = [settings.fit_jobs(w) for w in want]
+        print("  [OK ] %-22s %.0f GB: %d Blender job(s) at a time for previews, %d for finals%s" % (
+            "memory", settings.ram_gb(), fit[0], fit[1],
+            " (small: close Chrome and other apps before drawing)" if settings.ram_gb() < 7 else ""))
         running = out("tasklist", "/FI", "IMAGENAME eq blender.exe", "/NH", "/FO", "CSV").count("blender.exe")
         print("  [%s] %-22s %s" % ("OK " if not running else "..", "running renders",
                                    "none" if not running else "%d Blender process(es) open: do not start another" % running))

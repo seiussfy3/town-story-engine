@@ -28,14 +28,20 @@ def music():
     return os.path.join(EZU, *load("audio-settings")["official_music"]["file"].split("/"))
 
 
+def local():
+    """This computer's own settings.json (machine_role, preview_jobs...)."""
+    sys.path.insert(0, ROOT)
+    import settings
+    return settings.load()
+
+
 def render_args(mode):
-    r, a = load("render-settings")[mode], load("audio-settings")
-    samples = r["samples"]
-    if mode == "final":                         # one computer can have its own number (private settings.json)
-        sys.path.insert(0, ROOT)
-        import settings
-        samples = int(settings.load().get("final_samples") or samples)
-    out = ["--res", r["res"], "--samples", str(samples), "--jobs", str(r["jobs"]),
+    r, a = dict(load("render-settings")[mode]), load("audio-settings")
+    mine = local()
+    r["jobs"] = mine.get(mode + "_jobs", r["jobs"])        # an upper limit: story_render.py lowers it to the memory
+    if mode == "final" and mine.get("final_samples"):      # only where Maki agreed to it (laptop 2: 8, 2026-12-25)
+        r["samples"] = int(mine["final_samples"])
+    out = ["--res", r["res"], "--samples", str(r["samples"]), "--jobs", str(r["jobs"]),
            "--music-db", str(a["music_db_under_voice"])]
     if r.get("quality"):
         out += ["--quality", r["quality"]]

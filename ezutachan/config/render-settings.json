@@ -20,7 +20,7 @@
     "samples_note": "Maki said yes to 8 on the new laptop, 2026-12-25. Set per computer: \"final_samples\" in settings.json (private); 0 or no line = \"samples\" above."
   },
   "blender_min_version": "5.0",
-  "where_to_render": "Maki's computer only. No cloud or paid rendering without Maki's clear yes.",
+  "where_to_render": "Maki's two laptops: finals on laptop 1, previews and production on laptop 2 (settings.json machine_role). No cloud or paid rendering without Maki's clear yes.",
   "speed_measured": "2026-12-14 on Maki's PC (same 14 frames, 1080x1920 final): 24 samples 6.5 s/frame (1 job), 5.4 (2 jobs), 6.0 (3 jobs); 16 samples 4.1-4.2 s/frame with 1 or 2 jobs (the Vega 8 is the limit, more jobs do not help). 16 vs 24 samples: mean pixel difference 0.3/255 outdoors and indoors, no visible change. Chosen: 16 samples, 2 jobs = about 2.1 h per 60 s.",
   "speed_measured_new_laptop": "2026-12-25 on Maki's new laptop (4 GB RAM, Intel UHD), 1080x1920 final, 1 job: 16 samples 9.4 s/frame outdoors, 16 s/frame inside the house = about 4.7 to 8 h per 60 s; 8 samples 5.6 and 8.5 s/frame = about 2.8 to 4.3 h per 60 s. 8 vs 16 samples: mean pixel difference 0.4/255, slightly more shadow grain when zoomed in.",
   "jobs_note": "The jobs values are upper limits: the scripts lower them to what the computer's memory holds (settings.fit_jobs, about 2.2 GB per Blender job). The new laptop always runs 1.",
@@ -37,5 +37,6 @@
     "DESKTOP-FHKOHCV": "laptop 1, Ryzen 5 2500U, 15 GB: final renders and finished videos (Maki 2026-12-31)",
     "DESKTOP-VKRMBR2": "laptop 2, Core i5-10310U, 4 GB: voices, staging, checks and preview renders (Maki 2026-12-31)"
   },
-  "awake": "the render keeps Windows awake while it runs (no Windows setting is changed); closing the laptop lid or the Claude app can still stop it"
+  "awake": "the render keeps Windows awake while it runs (no Windows setting is changed); closing the laptop lid or the Claude app can still stop it",
+  "speed_per_laptop": "settings.json \"preview_jobs\" / \"final_jobs\" override the number of jobs on one laptop; resolution and samples stay the same everywhere"
 }

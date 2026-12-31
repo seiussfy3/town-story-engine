@@ -17,7 +17,8 @@ Nothing was drawn in this pass. "Tested" = really run on laptop 2 on 2026-12-31.
 | Engine | laptop 1's setup and laptop 2's own two commits (memory-based job limits, per-computer samples, keep-awake) joined on branch `claude/laptop-2-setup` | both test sources: check gives 0 problems |
 | Jobs | 1 Blender job at a time for previews, worked out from the memory | tested |
 | Render lock | a second render of the same clip is refused, the lock is removed at the end | tested without drawing |
-| Private files | official music (hash = laptop 1's), 9 extra sounds + credits, 12 Ezutachan sheets, Washington's picture, style reference video | hash, FFprobe, sizes |
+| Role | `"machine_role": "production"` in this laptop's `settings.json`: `final` stops with a message and points to laptop 1 | tested |
+| Private files | official music, 9 extra sounds + credits, 12 Ezutachan sheets, Washington's picture (laptop 1's three zips, unpacked with `share.py`: every file hash right), style reference video | tested between the two real laptops: laptop 1 -> library -> laptop 2 |
 | ElevenLabs | same account through Claude's connector: active, 310 of 40,000 credits; Luke and Sheldon available; no key needed | asked the account; no speech made |
 
 Not tested here on purpose: drawing with the joined version. The last pictures drawn on laptop 2 are from 2026-12-25 to
@@ -83,6 +84,10 @@ parts have worked before (tables below) or were tested one by one (table above).
 Changed for Maki to know: quiet place sound (street, hallway, rain) is now on, 4 dB under the engine's level. The
 approved videos had none, and it can read as hiss. Maki should listen for it in episode 001; one switch turns it off
 (`config/audio-settings.json` "ambience").
+
+**Two laptops (2026-12-31):** this section describes laptop 1 (final renders). Laptop 2 does previews and production. The
+transfer tool `share.py` was tested here with scratch folders (round trip, damaged zip, wrong files, finished episode,
+same number with another story). The asset zips reached laptop 2 intact; an episode has not travelled yet.
 
 Speaking speed: 2.4 words per second in 83 finished words, so **about 130-150 words make 60 s**.
 

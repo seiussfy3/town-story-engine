@@ -34,3 +34,6 @@ ezutachan/**/audio/*.mp3
 ezutachan/**/audio/*.wav
 *.srt
 render.lock
+# zips that carry private work between the two laptops
+ezutachan/share/
+*.before-unpack

@@ -42,6 +42,7 @@ Maki sends a script in the chat. Claude does the rest with `tools/episode.py`:
 | `tools/make_clip.py` | one source folder -> checked, rendered clip (`make_clip.sh` calls it) |
 | `tools/align_lines.py`, `dialogue_track.py` | word times, voice track |
 | `tools/package_episode.py` | the seven delivery files + measured report |
+| `tools/share.py` | carries private assets and episode sources between the two laptops as a checked zip |
 | `tools/make_faces.py` | the characters' faces and talking mouths |
 | `requirements-verified.txt` | the exact package versions that were checked together |
 

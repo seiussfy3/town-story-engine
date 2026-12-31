@@ -20,7 +20,8 @@ DEFAULTS = {     # Ezutachan (2026-12-31): ElevenLabs only, and never another pr
     "blender": "",
     "render_jobs": 2,
     "final_samples": 0,     # drawing passes per frame in a final on THIS computer; 0 = config/render-settings.json (16)
-}
+    "machine_role": "final",      # "final": this computer may do everything, final renders included (laptop 1);
+}                                 # "production": everything except final renders (laptop 2)
 
 
 def load():

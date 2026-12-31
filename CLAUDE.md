@@ -27,7 +27,10 @@ What is fixed (change it only when Maki says so):
 - **Voices:** ElevenLabs only, through Claude's connector. If it is not reachable, stop and tell Maki; never use another
   voice. One take per line; unchanged lines are reused for 0 credits.
 - **Output:** about 60 s, 1080x1920, 30 fps, H.264, AAC 48 kHz, -14 LUFS, burned-in captions + SRT.
-- **Rendering:** on Maki's computer only. If it stops, run the same `final` command again.
+- **Two laptops (2026-12-31):** laptop 1 makes the final renders and final outputs; laptop 2 does previews and the other
+  production work. `settings.json` "machine_role" says which one this is (`final` = laptop 1, `production` = laptop 2,
+  where `final` refuses to run). Private files move between them with `ezutachan/tools/share.py` and the project library.
+- **Rendering:** on Maki's laptops only. If it stops, run the same `final` command again.
 - **No demo, benchmark, practice or test videos.** Use `doctor.py` and `episode.py check` instead.
 - **Privacy:** the repo is public. Keys, music, references, voices and episodes never go into git. Push only when Maki
   has said yes.
