@@ -1,6 +1,6 @@
 """Moves private work between Maki's two laptops (the GitHub repo is public, so these files never go there).
 
-    python ezutachan/tools/share.py assets              music, references, extra sounds -> one zip
+    python ezutachan/tools/share.py assets              music, references, extra sounds -> zips of up to 18 MB
     python ezutachan/tools/share.py pack <n>            episode n's source (script, voices, plan) -> one zip
     python ezutachan/tools/share.py unpack <zip>        put either zip in its place on this laptop
 
@@ -8,6 +8,7 @@ The zips land in ezutachan/share/ (not in git). Claude carries them through the 
 Keys, settings.json and finished videos are never packed. unpack never touches a finished episode, keeps the files it
 replaces as *.before-unpack, and says when this laptop needs a "git pull" first.
 """
+import glob
 import hashlib
 import json
 import os
@@ -21,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import brand  # noqa: E402
 
+PART = 18e6                                   # bytes per zip
 SHARE = os.path.join(brand.EZU, "share")
 ASSETS = ("assets/audio/background-music", "assets/audio/sound-effects", "assets/references/ezutachan",
           "assets/references/washington")
@@ -45,14 +47,27 @@ def pack(name, folders, what):
     odd = [r for r in sums if not ALLOWED.fullmatch(r)]
     if odd:
         sys.exit("cannot pack these file names: " + ", ".join(odd))
-    info = dict(what=what, engine=git("rev-parse", "HEAD").stdout.strip(), files=sums)
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("manifest.json", json.dumps(info, indent=1))
-        for r in sums:
-            z.write(os.path.join(brand.EZU, *r.split("/")), r)
+    parts, size = [[]], 0
+    for r in sums:                                         # the project library takes files up to 20 MB
+        b = os.path.getsize(os.path.join(brand.EZU, *r.split("/")))
+        if parts[-1] and size + b > PART:
+            parts.append([])
+            size = 0
+        parts[-1].append(r)
+        size += b
+    for old in glob.glob(out[:-4] + "*.zip"):
+        os.remove(old)
+    for i, part in enumerate(parts, 1):
+        f = out if len(parts) == 1 else "%s_%dof%d.zip" % (out[:-4], i, len(parts))
+        info = dict(what=what if len(parts) == 1 else "%s, part %d of %d" % (what, i, len(parts)),
+                    engine=git("rev-parse", "HEAD").stdout.strip(), files={r: sums[r] for r in part})
+        with zipfile.ZipFile(f, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("manifest.json", json.dumps(info, indent=1))
+            for r in part:
+                z.write(os.path.join(brand.EZU, *r.split("/")), r)
+        print("%s (%d files, %.1f MB)" % (f, len(part), os.path.getsize(f) / 1e6))
     if git("status", "--porcelain").stdout.strip():
         print("  ! this laptop has engine changes that are not committed: the other laptop will not have them")
-    print("%s (%d files, %.1f MB)" % (out, len(files), os.path.getsize(out) / 1e6))
 
 
 def unpack(path):
